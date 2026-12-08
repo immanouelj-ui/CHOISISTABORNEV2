@@ -12,21 +12,22 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "CHOISISTABORNE — Choisissez la borne qui vous correspond",
+    default: "CHOISISTABORNE — Accessoires & gadgets pour la recharge électrique",
     template: "%s — CHOISISTABORNE",
   },
   description:
-    "CHOISISTABORNE sélectionne et vend les meilleures bornes de recharge pour véhicules électriques : comparateur, simulateur de puissance, et installation simplifiée.",
+    "Accessoires premium, gadgets pratiques et solutions de rangement pour organiser et simplifier la recharge de votre véhicule électrique.",
   keywords: [
     "borne de recharge",
     "voiture électrique",
-    "wallbox",
-    "recharge électrique",
-    "installation borne",
+    "accessoires recharge voiture électrique",
+    "accessoires câble type 2",
+    "gadgets voiture électrique",
+    "rangement câble recharge",
   ],
   openGraph: {
-    title: "CHOISISTABORNE — Choisissez la borne qui vous correspond",
-    description: "La recharge électrique, simplement.",
+    title: "CHOISISTABORNE — Accessoires & gadgets pour la recharge",
+    description: "Des accessoires utiles et bien pensés pour la recharge électrique.",
     url: SITE_URL,
     siteName: "CHOISISTABORNE",
     images: [{ url: "/images/misc/og-cover.jpg", width: 1200, height: 630, alt: "Borne de recharge CHOISISTABORNE installée sur un mur en briques" }],
@@ -47,7 +48,7 @@ const organizationJsonLd = {
   name: "CHOISISTABORNE",
   url: SITE_URL,
   logo: `${SITE_URL}/images/misc/og-cover.jpg`,
-  slogan: "Choisissez votre borne. Nous pouvons aussi l'installer.",
+  slogan: "La recharge, bien pensée.",
 };
 
 const websiteJsonLd = {
