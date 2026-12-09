@@ -43,12 +43,19 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
     });
   }, [product.id]);
 
-  const specs = [
-    { label: "Puissance", value: `${product.powerKw} kW` },
-    { label: "Phase", value: phaseLabel[product.phase] ?? product.phase },
-    { label: "Connectivité", value: connectivityLabel[product.connectivity] ?? product.connectivity },
-    { label: "Installation", value: installationLabel[product.installation] ?? product.installation },
-  ];
+  const specs =
+    product.productType === "CHARGER"
+      ? [
+          { label: "Puissance", value: `${product.powerKw ?? "—"} kW` },
+          { label: "Phase", value: phaseLabel[product.phase] ?? product.phase },
+          { label: "Connectivité", value: connectivityLabel[product.connectivity] ?? product.connectivity },
+          { label: "Installation", value: installationLabel[product.installation] ?? product.installation },
+        ]
+      : [
+          { label: "Marque", value: product.brand.name },
+          { label: "Référence", value: product.reference },
+          { label: "Disponibilité", value: product.inStock ? "En stock" : "Sur commande" },
+        ];
 
   return (
     <div ref={ref}>

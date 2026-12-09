@@ -104,7 +104,8 @@ model Product {
   stock             Int      @default(0)
   inStock           Boolean  @default(true)
   leadTimeDays      Int      @default(2)
-  powerKw           Float
+  powerKw           Float?
+  productType       String   @default("CHARGER") // CHARGER | ACCESSORY
   phaseType         String   @default("MONO")
   connectorType     String   @default("T2S")
   cableLengthMeters Float?

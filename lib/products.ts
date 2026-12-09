@@ -31,7 +31,12 @@ function toProductDTO(product: PrismaProduct): ProductDTO {
     description: product.description,
     price: product.priceTTC,
     compareAtPrice: product.compareAtPrice ?? null,
-    powerKw: product.powerKw,
+    powerKw: product.powerKw ?? null,
+    productType: product.productType,
+    sku: product.sku,
+    reference: product.reference,
+    updatedAt: product.updatedAt.toISOString(),
+    inStock: product.inStock,
     phase: product.phaseType === "MONO" ? "monophase" : "triphase",
     connectivity: product.has4G
       ? "wifi_4g"
@@ -68,6 +73,7 @@ function toProductDTO(product: PrismaProduct): ProductDTO {
 
 export async function getAllProducts(): Promise<ProductDTO[]> {
   const products = await prisma.product.findMany({
+    where: { isActive: true },
     include,
     orderBy: { createdAt: "asc" },
   });
@@ -76,7 +82,7 @@ export async function getAllProducts(): Promise<ProductDTO[]> {
 
 export async function getFeaturedProducts(limit = 5): Promise<ProductDTO[]> {
   const featured = await prisma.product.findMany({
-    where: { isFeatured: true },
+    where: { isFeatured: true, isActive: true },
     include,
     take: limit,
     orderBy: { createdAt: "asc" },
@@ -89,6 +95,7 @@ export async function getFeaturedProducts(limit = 5): Promise<ProductDTO[]> {
   const rest = await prisma.product.findMany({
     where: {
       isFeatured: false,
+      isActive: true,
       id: { notIn: featured.map((product) => product.id) },
     },
     include,
@@ -104,8 +111,8 @@ export async function getFeaturedProducts(limit = 5): Promise<ProductDTO[]> {
 export async function getProductBySlug(
   slug: string,
 ): Promise<ProductDTO | null> {
-  const product = await prisma.product.findUnique({
-    where: { slug },
+  const product = await prisma.product.findFirst({
+    where: { slug, isActive: true },
     include,
   });
 
@@ -132,6 +139,7 @@ export async function getRelatedProducts(
 
 export type ProductFilters = {
   q?: string;
+  type?: "CHARGER" | "ACCESSORY";
   category?: string;
   brand?: string;
   minPower?: number;
@@ -155,6 +163,10 @@ export async function getFilteredProducts(
 
   if (filters.category) {
     where.category = { slug: filters.category };
+  }
+
+  if (filters.type) {
+    where.productType = filters.type;
   }
 
   if (filters.brand) {
@@ -185,7 +197,7 @@ export async function getFilteredProducts(
       : filters.sort === "price-desc"
         ? { priceTTC: "desc" as const }
         : filters.sort === "power-desc"
-          ? { powerKw: "desc" as const }
+          ? { powerKw: { sort: "desc" as const, nulls: "last" as const } }
           : { isFeatured: "desc" as const };
 
   const products = await prisma.product.findMany({
@@ -204,4 +216,46 @@ export async function getBrandsAndCategories() {
   ]);
 
   return { brands, categories };
+}
+
+/**
+ * Catégories avec leur nombre de produits actifs. Sert à la page boutique, aux
+ * pages catégories et au sitemap (une catégorie vide ne doit jamais être indexée).
+ */
+export async function getCategoriesWithCounts() {
+  const categories = await prisma.category.findMany({
+    orderBy: { displayOrder: "asc" },
+    include: { _count: { select: { products: { where: { isActive: true } } } } },
+  });
+  return categories.map((c) => ({
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+    image: c.image,
+    description: c.description,
+    count: c._count.products,
+  }));
+}
+
+export async function getProductsByCategorySlug(slug: string): Promise<ProductDTO[]> {
+  const products = await prisma.product.findMany({
+    where: { isActive: true, category: { slug } },
+    include,
+    orderBy: [{ isFeatured: "desc" }, { createdAt: "asc" }],
+  });
+  return products.map((product) => toProductDTO(product as PrismaProduct));
+}
+
+/**
+ * Vente additionnelle : sur une fiche borne on propose des accessoires,
+ * sur une fiche accessoire on propose d'autres accessoires puis des bornes.
+ */
+export async function getCrossSellProducts(product: ProductDTO, limit = 4): Promise<ProductDTO[]> {
+  const accessories = await prisma.product.findMany({
+    where: { isActive: true, productType: "ACCESSORY", NOT: { id: product.id } },
+    include,
+    take: limit,
+    orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+  });
+  return accessories.map((item) => toProductDTO(item as PrismaProduct));
 }

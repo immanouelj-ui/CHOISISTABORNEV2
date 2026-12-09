@@ -78,7 +78,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
 
         <div data-reveal-meta className="mt-8 flex flex-wrap items-center gap-6">
           <span className="font-display text-2xl text-paper">{formatPrice(product.price)}</span>
-          <span className="text-sm text-paper/60">{product.powerKw} kW</span>
+          {product.powerKw ? <span className="text-sm text-paper/60">{product.powerKw} kW</span> : null}
         </div>
         <div data-reveal-meta className="mt-6 flex flex-wrap items-center gap-4">
           <Button onClick={buyNow} size="lg">Acheter maintenant</Button>

@@ -31,7 +31,7 @@ function recommend(answers: Answers, products: ProductDTO[]): ProductDTO | null 
 
   const scored = products.map((p) => {
     let score = 0;
-    score -= Math.abs(p.powerKw - powerTarget);
+    score -= Math.abs((p.powerKw ?? 0) - powerTarget);
     if (wantsConnected && p.connectivity !== "none") score += 2;
     if (!wantsConnected && p.connectivity === "none") score += 1;
     if (answers.location === "Copropriété" && p.category.slug === "copropriete") score += 2;

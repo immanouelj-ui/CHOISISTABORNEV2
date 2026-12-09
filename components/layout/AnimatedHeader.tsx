@@ -68,7 +68,7 @@ export default function AnimatedHeader() {
           </Link>
 
           <nav className="hidden items-center gap-8 text-sm text-paper/80 md:flex">
-            <Link href="/produits" className="transition-colors hover:text-paper">Produits</Link>
+            <Link href="/produits" className="transition-colors hover:text-paper">Boutique</Link>
             <Link href="/installation" className="transition-colors hover:text-paper">Installation</Link>
             <Link href="/simulateur" className="transition-colors hover:text-paper">Simulateur</Link>
             <Link href="/guides" className="transition-colors hover:text-paper">Conseils</Link>

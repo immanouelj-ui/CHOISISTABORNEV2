@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SimulateurPage() {
-  const products = await getAllProducts();
+  const products = (await getAllProducts()).filter((p) => p.productType === "CHARGER");
 
   return (
     <div className="min-h-screen bg-ink px-6 pb-32 pt-40 md:px-12">

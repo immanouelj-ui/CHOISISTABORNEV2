@@ -7,7 +7,15 @@ import { Search } from "lucide-react";
 
 type Option = { name: string; slug: string };
 
-export default function Filters({ brands, categories }: { brands: Option[]; categories: Option[] }) {
+export default function Filters({
+  brands,
+  categories,
+  showPower = true,
+}: {
+  brands: Option[];
+  categories: Option[];
+  showPower?: boolean;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const ref = useRef<HTMLDivElement>(null);
@@ -37,7 +45,7 @@ export default function Filters({ brands, categories }: { brands: Option[]; cate
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Rechercher une borne"
+          placeholder="Rechercher un produit"
           className="w-full bg-transparent text-sm text-paper placeholder:text-fog focus:outline-none"
         />
       </form>
@@ -65,16 +73,18 @@ export default function Filters({ brands, categories }: { brands: Option[]; cate
           ))}
         </select>
 
-        <select
-          defaultValue={searchParams.get("minPower") ?? ""}
-          onChange={(e) => updateParam("minPower", e.target.value || null)}
-          className="rounded-full border border-line bg-transparent px-4 py-2.5 text-sm text-paper/85"
-        >
-          <option value="" className="bg-ink">Puissance min.</option>
-          <option value="7.4" className="bg-ink">7,4 kW+</option>
-          <option value="11" className="bg-ink">11 kW+</option>
-          <option value="22" className="bg-ink">22 kW+</option>
-        </select>
+        {showPower && (
+          <select
+            defaultValue={searchParams.get("minPower") ?? ""}
+            onChange={(e) => updateParam("minPower", e.target.value || null)}
+            className="rounded-full border border-line bg-transparent px-4 py-2.5 text-sm text-paper/85"
+          >
+            <option value="" className="bg-ink">Puissance min.</option>
+            <option value="7.4" className="bg-ink">7,4 kW+</option>
+            <option value="11" className="bg-ink">11 kW+</option>
+            <option value="22" className="bg-ink">22 kW+</option>
+          </select>
+        )}
 
         <select
           defaultValue={searchParams.get("connectivity") ?? ""}

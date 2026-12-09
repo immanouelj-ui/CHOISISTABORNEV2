@@ -11,10 +11,9 @@ const COLUMNS = [
   {
     title: "Acheter",
     links: [
-      { label: "Toutes les bornes", href: "/produits" },
-      { label: "Bornes 7,4 kW", href: "/produits?minPower=7.4" },
-      { label: "Bornes 11 kW", href: "/produits?minPower=11" },
-      { label: "Bornes 22 kW", href: "/produits?minPower=22" },
+      { label: "Toute la boutique", href: "/produits" },
+      { label: "Bornes pour la maison", href: "/boutique/bornes-residentielles" },
+      { label: "Bornes pour entreprises", href: "/boutique/bornes-professionnelles" },
       { label: "Simulateur", href: "/simulateur" },
     ],
   },

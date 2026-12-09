@@ -82,3 +82,12 @@ export async function getFaqItems(category?: string) {
     orderBy: { order: "asc" },
   });
 }
+
+export async function getPostsBySlugs(slugs: string[]) {
+  if (slugs.length === 0) return [];
+  const posts = await prisma.blogPost.findMany({
+    where: { slug: { in: slugs }, isPublished: true },
+  });
+  // Conserve l'ordre demandé.
+  return slugs.map((s) => posts.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => Boolean(p));
+}

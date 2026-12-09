@@ -5,7 +5,7 @@ export default function ProductGrid({ products }: { products: ProductDTO[] }) {
   if (products.length === 0) {
     return (
       <div className="py-24 text-center text-paper/60">
-        Aucune borne ne correspond à ces critères pour le moment.
+        Aucun produit ne correspond à ces critères pour le moment.
       </div>
     );
   }

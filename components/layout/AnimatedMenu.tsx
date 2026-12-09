@@ -6,7 +6,7 @@ import { gsap } from "gsap";
 import { X } from "lucide-react";
 
 const LINKS = [
-  { href: "/produits", label: "Produits" },
+  { href: "/produits", label: "Boutique" },
   { href: "/installation", label: "Installation" },
   { href: "/simulateur", label: "Simulateur" },
   { href: "/guides", label: "Conseils" },

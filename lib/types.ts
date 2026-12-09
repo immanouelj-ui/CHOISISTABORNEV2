@@ -14,7 +14,12 @@ export type ProductDTO = {
   description: string;
   price: number;
   compareAtPrice: number | null;
-  powerKw: number;
+  powerKw: number | null;
+  productType: string;
+  sku: string;
+  reference: string;
+  updatedAt: string;
+  inStock: boolean;
   phase: string;
   connectivity: string;
   installation: string;
@@ -25,6 +30,8 @@ export type ProductDTO = {
   category: { id: string; name: string; slug: string };
   images: ProductImageDTO[];
 };
+
+export const isCharger = (p: { productType: string }) => p.productType === "CHARGER";
 
 export const formatPrice = (value: number) =>
   new Intl.NumberFormat("fr-FR", {

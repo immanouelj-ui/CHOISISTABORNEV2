@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
-import { getAllProducts } from "@/lib/products";
+import { getAllProducts, getCategoriesWithCounts } from "@/lib/products";
 import { getAllDepartments, getPublishedBlogPosts } from "@/lib/content";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { SITE_URL } from "@/lib/site";
 
 // Le sitemap lit Prisma/Supabase : il doit être généré à la demande,
 // pas pendant le build Vercel.
@@ -15,17 +15,20 @@ export const dynamic = "force-dynamic";
 // aléa transitoire sur l'une n'empêche pas de servir les autres URLs
 // (Google avait signalé "Impossible de récupérer le sitemap").
 const getCachedProducts = unstable_cache(getAllProducts, ["sitemap-products"], { revalidate: 3600 });
+const getCachedCategories = unstable_cache(getCategoriesWithCounts, ["sitemap-categories"], { revalidate: 3600 });
 const getCachedDepartments = unstable_cache(getAllDepartments, ["sitemap-departments"], { revalidate: 3600 });
 const getCachedPosts = unstable_cache(getPublishedBlogPosts, ["sitemap-posts"], { revalidate: 3600 });
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [productsResult, departmentsResult, postsResult] = await Promise.allSettled([
+  const [productsResult, categoriesResult, departmentsResult, postsResult] = await Promise.allSettled([
     getCachedProducts(),
+    getCachedCategories(),
     getCachedDepartments(),
     getCachedPosts(),
   ]);
 
   const products = productsResult.status === "fulfilled" ? productsResult.value : [];
+  const categories = categoriesResult.status === "fulfilled" ? categoriesResult.value : [];
   const departments = departmentsResult.status === "fulfilled" ? departmentsResult.value : [];
   const posts = postsResult.status === "fulfilled" ? postsResult.value : [];
 
@@ -43,14 +46,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const productRoutes: MetadataRoute.Sitemap = products.map((p) => ({
     url: `${SITE_URL}/produits/${p.slug}`,
-    lastModified: new Date(),
+    lastModified: new Date(p.updatedAt),
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
+  // Une catégorie vide est en noindex : elle ne doit pas figurer dans le sitemap.
+  const categoryRoutes: MetadataRoute.Sitemap = categories
+    .filter((c) => c.count > 0)
+    .map((c) => ({
+      url: `${SITE_URL}/boutique/${c.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    }));
+
   const departmentRoutes: MetadataRoute.Sitemap = departments.map((d) => ({
     url: `${SITE_URL}/installation-borne-recharge/${d.slug}`,
-    lastModified: new Date(),
+    lastModified: d.updatedAt,
     changeFrequency: "monthly",
     priority: 0.6,
   }));
@@ -60,7 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((c) => c.localPage?.isPublished)
       .map((c) => ({
         url: `${SITE_URL}/installation-borne-recharge/${d.slug}/${c.slug}`,
-        lastModified: new Date(),
+        lastModified: c.localPage?.updatedAt,
         changeFrequency: "monthly" as const,
         priority: 0.7,
       })),
@@ -73,5 +85,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...productRoutes, ...departmentRoutes, ...cityRoutes, ...guideRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...departmentRoutes, ...cityRoutes, ...guideRoutes];
 }

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Filters from "@/components/products/Filters";
 import ProductGrid from "@/components/products/ProductGrid";
-import { getBrandsAndCategories, getFilteredProducts } from "@/lib/products";
+import { getCategoryContent } from "@/lib/catalog-content";
+import { getBrandsAndCategories, getCategoriesWithCounts, getFilteredProducts } from "@/lib/products";
 
-export const metadata: Metadata = {
-  title: "Toutes les bornes de recharge",
-  description: "Comparez les bornes de recharge électrique par puissance, connectivité, marque et prix.",
-};
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type SearchParams = {
   q?: string;
@@ -18,13 +18,24 @@ type SearchParams = {
   sort?: "price-asc" | "price-desc" | "power-desc" | "featured";
 };
 
-export default async function ProduitsPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const [{ brands, categories }, products] = await Promise.all([
+const FILTER_KEYS = ["q", "category", "brand", "minPower", "maxPrice", "connectivity", "sort"] as const;
+
+export function generateMetadata({ searchParams }: { searchParams: SearchParams }): Metadata {
+  const filtered = FILTER_KEYS.some((key) => Boolean(searchParams[key]));
+  return {
+    title: "Boutique : accessoires et bornes de recharge pour voiture électrique",
+    description:
+      "Enrouleurs de câble, abris pour borne, câbles Type 2, protections et bornes de recharge AC. Toute la recharge électrique au même endroit, livrée en France.",
+    // Toutes les combinaisons de filtres pointent vers la page sans filtre et ne sont pas indexées.
+    alternates: { canonical: "/produits" },
+    robots: filtered ? { index: false, follow: true } : undefined,
+  };
+}
+
+export default async function ProduitsPage({ searchParams }: { searchParams: SearchParams }) {
+  const [{ brands, categories }, counts, products] = await Promise.all([
     getBrandsAndCategories(),
+    getCategoriesWithCounts(),
     getFilteredProducts({
       q: searchParams.q,
       category: searchParams.category,
@@ -36,16 +47,49 @@ export default async function ProduitsPage({
     }),
   ]);
 
+  const filtered = FILTER_KEYS.some((key) => Boolean(searchParams[key]));
+  const visibleCategories = counts.filter((c) => c.count > 0);
+  const showPower = products.some((p) => p.productType === "CHARGER");
+
   return (
     <div className="min-h-screen bg-ink px-6 pb-24 pt-32 md:px-12">
       <div className="mx-auto max-w-content">
         <h1 className="mb-3 font-display text-display-2 font-light text-paper">
-          Des bornes pensées pour votre quotidien.
+          Tout pour la recharge de votre voiture électrique.
         </h1>
-        <p className="mb-10 max-w-xl text-paper/70">
-          {products.length} borne{products.length > 1 ? "s" : ""} sélectionnée{products.length > 1 ? "s" : ""} pour vous.
+        <p className="mb-10 max-w-2xl text-paper/70">
+          Accessoires, rangement, protections et bornes de recharge AC : une sélection claire, avec la compatibilité
+          indiquée sur chaque produit.
         </p>
-        <Filters brands={brands} categories={categories} />
+
+        {!filtered && visibleCategories.length > 0 && (
+          <ul className="mb-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {visibleCategories.map((c) => (
+              <li key={c.slug}>
+                <Link
+                  href={`/boutique/${c.slug}`}
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-line bg-ink-soft p-6 transition hover:border-paper/40 hover:bg-ink-raised"
+                >
+                  <div>
+                    <p className="font-display text-xl font-light text-paper">{getCategoryContent(c.slug)?.h1 ?? c.name}</p>
+                    <p className="mt-2 text-sm text-paper/60">
+                      {c.count} produit{c.count > 1 ? "s" : ""}
+                    </p>
+                  </div>
+                  <span aria-hidden="true" className="mt-6 text-paper/40 transition group-hover:translate-x-1 group-hover:text-charge-bright">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <Filters brands={brands} categories={categories} showPower={showPower} />
+        <p className="mb-6 text-sm text-paper/60">
+          {products.length} produit{products.length > 1 ? "s" : ""}
+          {filtered ? " pour cette recherche" : ""}
+        </p>
         <ProductGrid products={products} />
       </div>
     </div>

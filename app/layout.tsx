@@ -7,7 +7,7 @@ import CartDrawer from "@/components/layout/CartDrawer";
 import CookieConsent from "@/components/layout/CookieConsent";
 import GoogleTag from "@/components/layout/GoogleTag";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,12 +18,12 @@ export const metadata: Metadata = {
   description:
     "Accessoires premium, gadgets pratiques et solutions de rangement pour organiser et simplifier la recharge de votre véhicule électrique.",
   keywords: [
-    "borne de recharge",
-    "voiture électrique",
     "accessoires recharge voiture électrique",
-    "accessoires câble type 2",
+    "enrouleur câble recharge",
+    "préau borne de recharge",
+    "borne de recharge",
+    "câble type 2",
     "gadgets voiture électrique",
-    "rangement câble recharge",
   ],
   openGraph: {
     title: "CHOISISTABORNE — Accessoires & gadgets pour la recharge",
@@ -49,6 +49,12 @@ const organizationJsonLd = {
   url: SITE_URL,
   logo: `${SITE_URL}/images/misc/og-cover.jpg`,
   slogan: "La recharge, bien pensée.",
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer service",
+    url: `${SITE_URL}/contact`,
+    availableLanguage: "fr",
+  },
 };
 
 const websiteJsonLd = {
@@ -56,6 +62,12 @@ const websiteJsonLd = {
   "@type": "WebSite",
   name: "CHOISISTABORNE",
   url: SITE_URL,
+  inLanguage: "fr-FR",
+  potentialAction: {
+    "@type": "SearchAction",
+    target: `${SITE_URL}/produits?q={search_term_string}`,
+    "query-input": "required name=search_term_string",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -63,8 +75,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr">
       <head>
         {/* Google tag (gtag.js) — consentement refusé par défaut, accordé via GoogleTag après acceptation */}
-        <Script src="https://www.googletagmanager.com/gtag/js?id=AW-18509034830" strategy="beforeInteractive" />
-        <Script id="google-tag" strategy="beforeInteractive">
+        <Script src="https://www.googletagmanager.com/gtag/js?id=AW-18509034830" strategy="afterInteractive" />
+        <Script id="google-tag" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}

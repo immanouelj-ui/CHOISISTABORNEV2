@@ -88,7 +88,8 @@ export default async function EditProductPage({ params }: { params: { id: string
           <section className="rounded-2xl border border-line bg-ink-soft p-6">
             <h2 className="mb-5 text-xl font-semibold">Caractéristiques techniques</h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <NumberField name="powerKw" label="Puissance (kW)" value={product.powerKw} step="0.1" />
+              <NumberField name="powerKw" label="Puissance (kW)" value={product.powerKw ?? ""} step="0.1" />
+              <Field name="productType" label="Type (CHARGER ou ACCESSORY)" value={product.productType} />
               <Field name="phaseType" label="Phase" value={product.phaseType} />
               <Field name="connectorType" label="Connecteur" value={product.connectorType} />
               <NumberField name="cableLengthMeters" label="Câble (m)" value={product.cableLengthMeters ?? ""} step="0.1" />

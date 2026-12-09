@@ -84,7 +84,7 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
         <p className="text-xs uppercase tracking-wide text-fog">{product.brand.name}</p>
         <p className="mt-1 font-medium text-paper">{product.name}</p>
         <p className="mt-1 text-sm text-paper/70">
-          {product.powerKw} kW · {formatPrice(product.price)}
+          {product.powerKw ? `${product.powerKw} kW · ` : ""}{formatPrice(product.price)}
         </p>
       </div>
     </Link>

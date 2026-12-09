@@ -1,48 +1,75 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import ProductGrid from "@/components/products/ProductGrid";
+import { getPostsBySlugs } from "@/lib/content";
+import { getCategoriesWithCounts, getFeaturedProducts } from "@/lib/products";
 
-export const metadata = {
-  title: "Accessoires & gadgets pour la recharge électrique",
+// La page lit la base à la demande (comme le reste de la boutique) et ne doit
+// jamais casser si la base est momentanément indisponible : voir les try/catch.
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export const metadata: Metadata = {
+  title: "Accessoires et bornes de recharge pour voiture électrique",
   description:
-    "Découvrez une sélection d'accessoires premium pour organiser, protéger et simplifier la recharge de votre voiture électrique.",
+    "Enrouleurs de câble, abris pour borne, câbles Type 2, protections et bornes de recharge AC : tout pour équiper et organiser votre recharge électrique.",
+  alternates: { canonical: "/" },
 };
 
 const univers = [
   {
     number: "01",
     title: "Ranger",
-    description: "Supports muraux, organiseurs, sacs de transport et solutions de rangement pour garder votre câble toujours à sa place.",
-    detail: "Une zone de recharge nette et organisée",
+    slug: "enrouleurs-cable-recharge",
+    description: "Enrouleurs, supports muraux et organiseurs pour garder votre câble de recharge propre et à portée de main.",
+    detail: "Une zone de recharge nette",
   },
   {
     number: "02",
     title: "Protéger",
-    description: "Housses, protections de connecteurs et accessoires conçus pour préserver votre équipement au quotidien.",
-    detail: "Des accessoires choisis pour durer",
+    slug: "preaux-abris-borne",
+    description: "Préaux, auvents et abris pour protéger votre borne et votre connecteur de la pluie, de la neige et du soleil.",
+    detail: "Des équipements qui durent",
   },
   {
     number: "03",
     title: "Améliorer",
-    description: "Éclairage de garage, petits équipements connectés et gadgets pratiques pour rendre chaque recharge plus simple.",
-    detail: "La technologie utile, sans superflu",
+    slug: "gadgets-recharge",
+    description: "Housses, supports de pistolet, éclairage : les petits gadgets qui rendent chaque recharge plus simple.",
+    detail: "La technologie utile",
   },
   {
     number: "04",
-    title: "Emporter",
-    description: "Pochettes, sacs et organiseurs pour transporter câbles, adaptateurs et accessoires dans votre coffre.",
-    detail: "Tout retrouver, même en déplacement",
+    title: "S'équiper",
+    slug: "bornes-residentielles",
+    description: "Bornes de recharge AC pour la maison, l'entreprise ou la copropriété, du 7,4 kW monophasé au 22 kW triphasé.",
+    detail: "Bornes AC 7,4 à 22 kW",
   },
 ];
 
 const engagements = [
-  ["Sélection exigeante", "Des accessoires choisis pour leur utilité, leur finition et leur cohérence avec la recharge VE."],
-  ["Compatibilité claire", "Des informations lisibles pour choisir le bon accessoire selon votre câble et votre équipement."],
-  ["Conseils spécialisés", "Un univers dédié à la recharge électrique, avec des guides pour faire les bons choix."],
+  ["Compatibilité claire", "Longueur de câble, type de connecteur, fixation : chaque fiche indique avec quoi le produit fonctionne."],
+  ["Sélection exigeante", "Des produits choisis pour leur utilité et leur finition, pas pour remplir un catalogue."],
+  ["Conseils spécialisés", "Des guides rédigés autour de vraies questions de recharge pour choisir sans se tromper."],
 ];
 
-export default function HomePage() {
+const POPULAR_GUIDES = [
+  "voyant-rouge-borne-recharge",
+  "type-2s-borne-recharge",
+  "detecteur-dc-6ma-borne-recharge",
+];
+
+export default async function HomePage() {
+  const [products, categories, guides] = await Promise.all([
+    getFeaturedProducts(4).catch(() => []),
+    getCategoriesWithCounts().catch(() => []),
+    getPostsBySlugs(POPULAR_GUIDES).catch(() => []),
+  ]);
+  const available = new Set(categories.filter((c) => c.count > 0).map((c) => c.slug));
+
   return (
     <main className="min-h-screen bg-ink text-paper">
-      <section className="relative isolate flex min-h-[82svh] items-end overflow-hidden bg-[#10151b] px-6 pb-16 pt-36 md:min-h-[88svh] md:px-12 md:pb-24">
+      <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-[#10151b] px-6 pb-16 pt-36 md:min-h-[82svh] md:px-12 md:pb-24">
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           <div className="absolute -right-24 top-12 h-[32rem] w-[32rem] rounded-full border border-white/10 md:right-16 md:top-0 md:h-[46rem] md:w-[46rem]" />
           <div className="absolute right-8 top-28 h-[24rem] w-[24rem] rounded-full border border-white/10 md:right-44 md:top-28 md:h-[34rem] md:w-[34rem]" />
@@ -51,65 +78,86 @@ export default function HomePage() {
         </div>
         <div className="mx-auto w-full max-w-content">
           <p className="mb-6 text-xs font-semibold uppercase tracking-[0.28em] text-charge-bright">
-            L'univers des accessoires de recharge VE
+            La boutique de la recharge électrique
           </p>
-          <h1 className="max-w-5xl font-display text-display-1 font-light leading-none text-paper">
-            La recharge,<br />
-            <span className="font-semibold">bien pensée.</span>
+          <h1 className="max-w-5xl font-display text-display-2 font-light leading-none text-paper">
+            Accessoires et bornes de recharge <span className="font-semibold">pour voiture électrique.</span>
           </h1>
           <p className="mt-8 max-w-xl text-base leading-7 text-paper/70 md:text-lg">
-            Des accessoires utiles, des gadgets bien choisis et des solutions élégantes
-            pour organiser votre espace de recharge et simplifier vos déplacements.
+            Enrouleurs de câble, abris pour borne, protections et bornes AC : équipez votre recharge avec des produits
+            dont la compatibilité est toujours indiquée.
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
-            <Link href="/guides" className="inline-flex items-center rounded-full bg-paper px-7 py-4 text-sm font-semibold text-ink transition hover:bg-charge hover:text-white">
-              Explorer nos conseils
+            <Link href="/produits" className="inline-flex items-center rounded-full bg-paper px-7 py-4 text-sm font-semibold text-ink transition hover:bg-charge hover:text-white">
+              Voir la boutique
             </Link>
-            <Link href="/contact" className="inline-flex items-center rounded-full border border-white/30 px-7 py-4 text-sm font-medium text-paper transition hover:border-white">
-              Nous contacter
+            <Link href="/guides" className="inline-flex items-center rounded-full border border-white/30 px-7 py-4 text-sm font-medium text-paper transition hover:border-white">
+              Lire nos conseils
             </Link>
           </div>
-          <p className="mt-12 text-xs uppercase tracking-[0.2em] text-paper/40">
-            Ranger · Protéger · Connecter · Voyager
-          </p>
         </div>
       </section>
 
-      <section id="univers" className="px-6 py-24 md:px-12 md:py-32">
+      <section id="univers" className="px-6 py-24 md:px-12 md:py-28">
         <div className="mx-auto max-w-content">
           <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="mb-4 text-xs uppercase tracking-[0.25em] text-charge-bright">La boutique spécialisée</p>
-              <h2 className="max-w-2xl font-display text-display-2 font-light">
-                Chaque détail compte autour de votre recharge.
-              </h2>
+              <p className="mb-4 text-xs uppercase tracking-[0.25em] text-charge-bright">Les rayons</p>
+              <h2 className="max-w-2xl font-display text-display-3 font-light">Chaque détail compte autour de votre recharge.</h2>
             </div>
             <p className="max-w-sm text-sm leading-6 text-paper/60">
-              Du garage au coffre de votre voiture, retrouvez les accessoires qui rendent
-              l'expérience électrique plus pratique et mieux organisée.
+              Du garage au coffre de votre voiture, retrouvez ce qui rend la recharge plus pratique et mieux organisée.
             </p>
           </div>
           <div className="grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 md:grid-cols-2">
-            {univers.map((item) => (
-              <article key={item.number} className="group min-h-[270px] bg-ink-soft p-8 transition-colors hover:bg-ink-raised md:p-10">
-                <div className="flex items-start justify-between">
-                  <span className="text-xs tracking-[0.2em] text-charge-bright">{item.number}</span>
-                  <span aria-hidden="true" className="text-2xl text-white/30 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-charge-bright">↗</span>
-                </div>
-                <h3 className="mt-12 font-display text-3xl font-light">{item.title}</h3>
-                <p className="mt-4 max-w-md text-sm leading-6 text-paper/65">{item.description}</p>
-                <p className="mt-7 text-xs uppercase tracking-[0.12em] text-paper/40">{item.detail}</p>
-              </article>
-            ))}
+            {univers.map((item) => {
+              const body = (
+                <>
+                  <div className="flex items-start justify-between">
+                    <span className="text-xs tracking-[0.2em] text-charge-bright">{item.number}</span>
+                    <span aria-hidden="true" className="text-2xl text-white/30 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-charge-bright">↗</span>
+                  </div>
+                  <h3 className="mt-10 font-display text-3xl font-light">{item.title}</h3>
+                  <p className="mt-4 max-w-md text-sm leading-6 text-paper/65">{item.description}</p>
+                  <p className="mt-7 text-xs uppercase tracking-[0.12em] text-paper/40">
+                    {available.has(item.slug) ? item.detail : "Bientôt disponible"}
+                  </p>
+                </>
+              );
+              const cls = "group block min-h-[250px] bg-ink-soft p-8 transition-colors md:p-10";
+              return available.has(item.slug) ? (
+                <Link key={item.number} href={`/boutique/${item.slug}`} className={`${cls} hover:bg-ink-raised`}>
+                  {body}
+                </Link>
+              ) : (
+                <article key={item.number} className={cls}>
+                  {body}
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="bg-[#111820] px-6 py-24 md:px-12 md:py-32">
+      {products.length > 0 && (
+        <section className="px-6 pb-24 md:px-12 md:pb-28" aria-label="Sélection">
+          <div className="mx-auto max-w-content">
+            <div className="mb-10 flex items-end justify-between gap-6">
+              <h2 className="font-display text-display-3 font-light">La sélection du moment</h2>
+              <Link href="/produits" className="text-sm text-paper/70 underline-offset-4 transition hover:text-paper hover:underline">
+                Tout voir
+              </Link>
+            </div>
+            <ProductGrid products={products} />
+          </div>
+        </section>
+      )}
+
+      <section className="bg-[#111820] px-6 py-24 md:px-12 md:py-28">
         <div className="mx-auto grid max-w-content gap-14 md:grid-cols-[1.1fr_0.9fr] md:items-center">
           <div>
-            <p className="mb-4 text-xs uppercase tracking-[0.25em] text-charge-bright">L'esprit ChoisisTaBorne</p>
-            <h2 className="font-display text-display-2 font-light">
+            <p className="mb-4 text-xs uppercase tracking-[0.25em] text-charge-bright">L’esprit ChoisisTaBorne</p>
+            <h2 className="font-display text-display-3 font-light">
               Du pratique.<br />Du beau.<br /><span className="font-semibold">Du vraiment utile.</span>
             </h2>
           </div>
@@ -129,16 +177,34 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="px-6 py-24 md:px-12 md:py-28">
+      {guides.length > 0 && (
+        <section className="px-6 py-24 md:px-12" aria-label="Conseils">
+          <div className="mx-auto max-w-content">
+            <h2 className="mb-8 font-display text-display-3 font-light">Les questions les plus posées</h2>
+            <ul className="grid gap-4 md:grid-cols-3">
+              {guides.map((g) => (
+                <li key={g.slug}>
+                  <Link href={`/guides/${g.slug}`} className="block h-full rounded-2xl border border-line p-6 transition hover:border-paper/40">
+                    <p className="font-medium text-paper">{g.title}</p>
+                    <p className="mt-2 line-clamp-3 text-sm text-paper/60">{g.excerpt}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section className="px-6 pb-24 md:px-12 md:pb-28">
         <div className="mx-auto flex max-w-content flex-col justify-between gap-8 rounded-3xl border border-white/10 bg-ink-soft p-8 md:flex-row md:items-center md:p-14">
           <div>
-            <p className="mb-4 text-xs uppercase tracking-[0.25em] text-charge-bright">Besoin d'un conseil ?</p>
+            <p className="mb-4 text-xs uppercase tracking-[0.25em] text-charge-bright">Besoin d’un conseil ?</p>
             <h2 className="max-w-xl font-display text-display-3 font-light">
               Trouvons les accessoires adaptés à votre installation.
             </h2>
           </div>
           <Link href="/contact" className="inline-flex shrink-0 items-center justify-center rounded-full bg-charge px-7 py-4 text-sm font-semibold text-white transition hover:bg-charge-bright">
-            Parler à l'équipe
+            Parler à l’équipe
           </Link>
         </div>
       </section>
