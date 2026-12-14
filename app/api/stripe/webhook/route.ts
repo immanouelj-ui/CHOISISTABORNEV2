@@ -45,13 +45,12 @@ export async function POST(request: Request) {
         if (!order || order.paymentStatus === "PAID") return;
 
         for (const item of order.items) {
-          const result = await tx.product.updateMany({
+          // Les articles en rupture restent commandables : ne jamais bloquer
+          // la confirmation du paiement pour une commande "sur commande".
+          await tx.product.updateMany({
             where: { id: item.productId, isActive: true, stock: { gte: item.quantity } },
             data: { stock: { decrement: item.quantity } },
           });
-          if (result.count !== 1) {
-            throw new Error(`Insufficient stock for product ${item.productId}`);
-          }
         }
 
         const now = new Date();
