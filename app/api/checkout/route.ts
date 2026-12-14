@@ -165,9 +165,6 @@ export async function POST(request: Request) {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Erreur lors de la création de la commande.";
-    if (message.startsWith("STOCK:")) {
-      return NextResponse.json({ error: `${message.slice(6)} n'est plus disponible en quantité suffisante.` }, { status: 409 });
-    }
     console.error("Checkout error:", error);
     return NextResponse.json({ error: "Impossible de démarrer le paiement." }, { status: 500 });
   }
