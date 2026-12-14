@@ -45,7 +45,7 @@ export default async function AdminCataloguePage() {
             <div key={product.id} className="grid grid-cols-[1fr_120px_120px_120px_100px] gap-4 border-b border-line p-4 last:border-0 items-center">
               <div><p className="font-medium">{product.name}</p><p className="text-xs text-paper/40">{product.sku} · {product.category.name}</p></div>
               <span className="text-sm text-paper/70">{product.brand.name}</span>
-              <span className={product.stock > 0 ? "text-sm" : "text-sm text-red-400"}>{product.stock}</span>
+              <span className={product.stock > 0 ? "text-sm text-emerald-500" : "text-sm text-charge"}>{product.stock > 0 ? `${product.stock} · En stock` : "Sur commande"}</span>
               <span className="text-sm">{product.priceTTC.toFixed(2)} €</span>
               <Link href={`/admin/catalogue/${product.id}`} className="rounded-lg border border-charge/40 px-3 py-2 text-center text-sm text-charge hover:bg-charge/10">Modifier</Link>
             </div>
