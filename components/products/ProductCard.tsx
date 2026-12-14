@@ -87,8 +87,8 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
           <span className="font-display text-lg font-semibold text-paper">{formatPrice(product.price)}</span>
           {product.powerKw ? <span className="text-xs text-fog">{product.powerKw} kW</span> : null}
         </p>
-        <p className={`mt-1 text-xs ${product.inStock ? "text-emerald-700" : "text-fog"}`}>
-          {product.inStock ? "En stock" : "Sur commande"}
+        <p className={`mt-1 text-xs ${product.inStock && product.stock > 0 ? "text-emerald-700" : "text-charge"}`}>
+          {product.inStock && product.stock > 0 ? "En stock" : "Sur commande"}
         </p>
       </div>
     </Link>
