@@ -81,9 +81,6 @@ export async function POST(request: Request) {
 
     const orderItems = products.map((product) => {
       const quantity = requested.get(product.id)!;
-      if (!product.inStock || product.stock < quantity) {
-        throw new Error(`STOCK:${product.name}`);
-      }
       return {
         id: crypto.randomUUID(),
         productId: product.id,
