@@ -11,6 +11,8 @@ export default function CommandePage() {
   const lines = useCartStore((s) => s.lines);
   const clear = useCartStore((s) => s.clear);
   const [sameBilling, setSameBilling] = useState(true);
+  const [deliveryMode, setDeliveryMode] = useState<"home" | "pickup">("home");
+  const [pickupDetails, setPickupDetails] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
@@ -38,6 +40,8 @@ export default function CommandePage() {
         body: JSON.stringify({
           ...form,
           sameBilling,
+          deliveryMode,
+          pickupDetails,
           items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity })),
         }),
       });
