@@ -59,8 +59,9 @@ export default function PanierPage() {
             <div className="h-fit rounded-3xl border border-line p-8">
               <h2 className="mb-6 font-display text-xl text-paper">Récapitulatif</h2>
               <div className="mb-2 flex justify-between text-sm text-paper/70"><span>Sous-total</span><span>{formatPrice(total)}</span></div>
-              <div className="mb-6 flex justify-between text-sm text-paper/70"><span>Installation</span><span>Sur devis</span></div>
-              <div className="mb-8 flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total</span><span>{formatPrice(total)}</span></div>
+              <div className="mb-2 flex justify-between text-sm text-paper/70"><span>Livraison Chronopost</span><span>{total >= 1000 ? <span className="font-semibold text-emerald-400">Offerte</span> : formatPrice(9.90)}</span></div>
+              <p className="mb-6 text-xs text-paper/40">Livraison offerte dès 1 000 € d’achats.</p>
+              <div className="mb-8 flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total estimé</span><span>{formatPrice(total + (total >= 1000 ? 0 : 9.90))}</span></div>
               <ButtonLink href="/commande" className="w-full" size="lg">Passer au paiement</ButtonLink>
               <PaymentBadges className="mt-4 justify-center text-center" />
             </div>
