@@ -36,7 +36,7 @@ function toProductDTO(product: PrismaProduct): ProductDTO {
     sku: product.sku,
     reference: product.reference,
     updatedAt: product.updatedAt.toISOString(),
-    inStock: product.inStock,
+    inStock: product.inStock && product.stock > 0,
     phase: product.phaseType === "MONO" ? "monophase" : "triphase",
     connectivity: product.has4G
       ? "wifi_4g"
