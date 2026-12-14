@@ -24,7 +24,7 @@ export default function CommandePage() {
     billingPostalCode: "",
     billingCity: "",
   });
-  const [payment, setPayment] = useState<{ clientSecret: string; orderNumber: string; total: number } | null>(null);
+  const [payment, setPayment] = useState<{ clientSecret: string; orderNumber: string; total: number; shippingCost: number } | null>(null);
   const [checkoutLines, setCheckoutLines] = useState<typeof lines>([]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -32,7 +32,6 @@ export default function CommandePage() {
     setError("");
     setLoading(true);
     try {
-      const total = cartTotal(lines);
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -46,7 +45,7 @@ export default function CommandePage() {
       if (!response.ok) throw new Error(data.error || "Impossible de créer la commande.");
       setCheckoutLines(lines);
       clear();
-      setPayment({ clientSecret: data.clientSecret, orderNumber: data.orderNumber, total });
+      setPayment({ clientSecret: data.clientSecret, orderNumber: data.orderNumber, total: data.totalTTC, shippingCost: data.shippingCost });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Une erreur est survenue.");
     } finally {
@@ -67,7 +66,9 @@ export default function CommandePage() {
 
   const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const recapLines = payment ? checkoutLines : lines;
-  const recapTotal = payment ? payment.total : cartTotal(lines);
+  const recapSubtotal = cartTotal(recapLines);
+  const recapShipping = payment ? payment.shippingCost : recapSubtotal >= 1000 ? 0 : 9.90;
+  const recapTotal = payment ? payment.total : recapSubtotal + recapShipping;
 
   return (
     <main className="min-h-screen bg-ink px-6 pb-32 pt-40 text-paper md:px-12">
@@ -134,7 +135,7 @@ export default function CommandePage() {
             <div className="space-y-4">
               {recapLines.map((line) => <div key={line.productId} className="flex justify-between gap-4 text-sm"><span className="text-paper/70">{line.name} × {line.quantity}</span><span>{formatPrice(line.price * line.quantity)}</span></div>)}
             </div>
-            <div className="mt-6 flex justify-between border-t border-line pt-5 font-display text-lg"><span>Total</span><span>{formatPrice(recapTotal)}</span></div>
+            <div className="mt-6 space-y-3 border-t border-line pt-5 text-sm"><div className="flex justify-between text-paper/70"><span>Sous-total</span><span>{formatPrice(recapSubtotal)}</span></div><div className="flex justify-between text-paper/70"><span>Livraison Chronopost</span><span>{recapShipping === 0 ? <span className="font-semibold text-emerald-400">Offerte</span> : formatPrice(recapShipping)}</span></div><div className="flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total</span><span>{formatPrice(recapTotal)}</span></div><p className="text-xs text-paper/40">Livraison offerte dès 1 000 € d’achats. Tarif fixe de 9,90 € en dessous.</p></div>
           </aside>
         </div>
       </div>
