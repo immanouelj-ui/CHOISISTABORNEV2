@@ -20,7 +20,11 @@ export async function POST(request: Request) {
     const shippingLine1 = clean(body.shippingLine1);
     const shippingPostalCode = clean(body.shippingPostalCode);
     const shippingCity = clean(body.shippingCity);
-    const shippingAddress = `${shippingLine1}, ${shippingPostalCode} ${shippingCity}, France`;
+    const deliveryMode = body.deliveryMode === "pickup" ? "pickup" : "home";
+    const pickupDetails = clean(body.pickupDetails);
+    const shippingAddress = deliveryMode === "pickup"
+      ? `Point relais Pickup demandé : ${pickupDetails}. Contact client : ${shippingLine1}, ${shippingPostalCode} ${shippingCity}, France`
+      : `${shippingLine1}, ${shippingPostalCode} ${shippingCity}, France`;
     const sameBilling = body.sameBilling !== false;
     const billingLine1 = sameBilling ? shippingLine1 : clean(body.billingLine1);
     const billingPostalCode = sameBilling ? shippingPostalCode : clean(body.billingPostalCode);
@@ -32,7 +36,7 @@ export async function POST(request: Request) {
     if (!email || !email.includes("@")) {
       return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
     }
-    if (!name || !shippingLine1 || !shippingPostalCode || !shippingCity || items.length === 0) {
+    if (!name || !shippingLine1 || !shippingPostalCode || !shippingCity || (deliveryMode === "pickup" && !pickupDetails) || items.length === 0) {
       return NextResponse.json({ error: "Informations client ou panier incomplets." }, { status: 400 });
     }
 
