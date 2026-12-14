@@ -52,12 +52,13 @@ export default async function ProduitsPage({ searchParams }: { searchParams: Sea
   const showPower = products.some((p) => p.productType === "CHARGER");
 
   return (
-    <div className="min-h-screen bg-ink px-6 pb-24 pt-32 md:px-12">
+    <div className="min-h-screen bg-ink px-6 pb-24 pt-32 md:px-12 md:pt-36">
       <div className="mx-auto max-w-content">
-        <h1 className="mb-3 font-display text-display-2 font-light text-paper">
+        <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-charge">La boutique IRV’OHM</p>
+        <h1 className="mb-3 max-w-3xl font-display text-display-2 font-semibold text-paper">
           Tout pour la recharge de votre voiture électrique.
         </h1>
-        <p className="mb-10 max-w-2xl text-paper/70">
+        <p className="mb-10 max-w-2xl text-base leading-7 text-paper/70">
           Accessoires, rangement, protections et bornes de recharge AC : une sélection claire, avec la compatibilité
           indiquée sur chaque produit.
         </p>
