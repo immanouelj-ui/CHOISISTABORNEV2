@@ -37,7 +37,7 @@ export default async function AdminCommandesPage() {
           {orders.map((order) => (
             <div key={order.id} className="rounded-2xl border border-line bg-ink-soft p-5">
               <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-                <div><p className="font-semibold">{order.orderNumber}</p><p className="mt-1 text-sm text-paper/50">{order.customerName} · {order.customerEmail}</p><p className="mt-1 text-xs text-paper/40">{order.items.length} article{order.items.length > 1 ? "s" : ""} · {new Date(order.createdAt).toLocaleDateString("fr-FR")}</p></div>
+                <div><p className="font-semibold">{order.orderNumber}</p><p className="mt-1 text-sm text-paper/50">{order.customerName} · {order.customerEmail}</p><p className="mt-1 text-xs text-paper/40">{order.items.length} article{order.items.length > 1 ? "s" : ""} · {new Date(order.createdAt).toLocaleDateString("fr-FR")}</p><p className="mt-1 text-xs text-paper/50">Livraison : {order.shippingCost === 0 ? "Offerte" : order.shippingCost.toFixed(2) + " €"} · {order.shippingAddress}</p></div>
                 <div className="flex items-center gap-4"><span className="rounded-full border border-line px-3 py-1 text-xs">{order.status}</span><span className="rounded-full border border-line px-3 py-1 text-xs">{order.paymentStatus}</span><strong>{order.totalTTC.toFixed(2)} €</strong></div>
               </div>
             </div>
