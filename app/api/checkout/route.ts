@@ -98,6 +98,8 @@ export async function POST(request: Request) {
 
     const subtotalTTC = Number(orderItems.reduce((sum, item) => sum + item.totalTTC, 0).toFixed(2));
     const subtotalHT = Number(orderItems.reduce((sum, item) => sum + item.totalHT, 0).toFixed(2));
+    const shippingCost = subtotalTTC >= 1000 ? 0 : 9.90;
+    const totalTTC = Number((subtotalTTC + shippingCost).toFixed(2));
     const taxAmount = Number((subtotalTTC - subtotalHT).toFixed(2));
     const orderNumber = `CT-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const orderId = crypto.randomUUID();
@@ -112,9 +114,9 @@ export async function POST(request: Request) {
         paymentStatus: "UNPAID",
         subtotalHT,
         taxAmount,
-        shippingCost: 0,
+        shippingCost,
         discountAmount: 0,
-        totalTTC: subtotalTTC,
+        totalTTC,
         customerEmail: email,
         customerName: name,
         customerPhone: phone,
@@ -131,7 +133,7 @@ export async function POST(request: Request) {
         orderId: order.id,
         orderNumber: order.orderNumber,
         customerEmail: email,
-        amountCents: Math.round(subtotalTTC * 100),
+        amountCents: Math.round(totalTTC * 100),
         shipping: {
           name,
           phone: phone || undefined,
@@ -145,7 +147,7 @@ export async function POST(request: Request) {
           orderId: order.id,
           provider: "STRIPE",
           transactionId: paymentIntent.id,
-          amount: subtotalTTC,
+          amount: totalTTC,
           currency: "EUR",
           status: "PENDING",
           paymentMethod: "CARD",
@@ -158,6 +160,9 @@ export async function POST(request: Request) {
         clientSecret: paymentIntent.client_secret,
         orderId: order.id,
         orderNumber: order.orderNumber,
+        subtotalTTC,
+        shippingCost,
+        totalTTC,
       });
     } catch (stripeError) {
       await prisma.order.delete({ where: { id: order.id } }).catch(() => undefined);
