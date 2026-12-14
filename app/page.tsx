@@ -103,7 +103,7 @@ export default async function HomePage() {
                 <div aria-hidden="true" className="absolute -inset-4 -z-10 rounded-[2.5rem] bg-charge-dim" />
                 {hero && image ? (
                   <Link href={`/produits/${hero.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-[2rem] bg-ink-raised ring-1 ring-line lg:aspect-[5/4]">
-                    <Image src={image.url} alt={image.alt} fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                    <Image src={image.url} alt={image.alt} fill priority quality={95} sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
                     <span className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4 rounded-2xl bg-ink-soft/95 px-5 py-4 shadow-lg backdrop-blur">
                       <span className="min-w-0">
                         <span className="block text-xs uppercase tracking-wide text-fog">{hero.brand.name}</span>
