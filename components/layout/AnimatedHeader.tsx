@@ -38,9 +38,9 @@ export default function AnimatedHeader() {
         gsap.to(header, {
           paddingTop: compact ? "0.85rem" : "1.5rem",
           paddingBottom: compact ? "0.85rem" : "1.5rem",
-          backgroundColor: compact ? "rgba(11,13,16,0.86)" : "rgba(11,13,16,0)",
+          backgroundColor: compact ? "rgba(250,249,246,0.92)" : "rgba(250,249,246,0)",
           backdropFilter: compact ? "blur(14px)" : "blur(0px)",
-          borderColor: compact ? "rgba(244,243,239,0.08)" : "rgba(244,243,239,0)",
+          borderColor: compact ? "rgba(20,23,28,0.08)" : "rgba(20,23,28,0)",
           duration: 0.5,
           ease: "power2.out",
         });
@@ -60,7 +60,7 @@ export default function AnimatedHeader() {
 
   return (
     <>
-      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 border-b border-transparent px-6 py-6 md:px-12" style={{ backgroundColor: "rgba(11,13,16,0)" }}>
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 border-b border-transparent px-6 py-6 md:px-12" style={{ backgroundColor: "rgba(250,249,246,0)" }}>
         <div className="mx-auto flex max-w-content items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-display text-lg tracking-tight text-paper">
             <Image src="/images/misc/logo-plug.png" alt="" width={28} height={30} className="h-7 w-auto" priority />
@@ -86,7 +86,7 @@ export default function AnimatedHeader() {
             </Link>
             <button aria-label="Ouvrir le panier" onClick={toggleCart} className="relative transition-opacity hover:opacity-70">
               <ShoppingBag size={20} strokeWidth={1.5} />
-              {count > 0 && <span ref={badgeRef} className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-charge text-[10px] font-semibold text-paper">{count}</span>}
+              {count > 0 && <span ref={badgeRef} className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-charge text-[10px] font-semibold text-white">{count}</span>}
             </button>
             <button aria-label="Ouvrir le menu" onClick={() => setMenuOpen(true)} className="md:hidden"><Menu size={22} strokeWidth={1.5} /></button>
           </div>

@@ -46,7 +46,7 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
       onMouseLeave={onLeave}
       className="group block"
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-ink-raised">
+      <div className="relative aspect-square overflow-hidden rounded-2xl bg-ink-raised ring-1 ring-line transition-shadow duration-300 group-hover:shadow-[0_18px_40px_-20px_rgba(20,23,28,0.35)]">
         {main && (
           <Image
             data-card-img-main
@@ -68,23 +68,27 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
           />
         )}
         {product.badge && (
-          <span className="absolute left-4 top-4 rounded-full bg-ink/80 px-3 py-1 text-xs text-paper backdrop-blur">
+          <span className="absolute left-3 top-3 rounded-full bg-charge px-3 py-1 text-xs font-medium text-white">
             {product.badge}
           </span>
         )}
         <button
           onClick={quickAdd}
           aria-label="Ajouter au panier"
-          className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-paper text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-paper text-ink shadow-lg transition hover:bg-charge hover:text-white md:opacity-0 md:group-hover:opacity-100"
         >
           <ShoppingBag size={16} />
         </button>
       </div>
       <div data-card-content className="mt-4">
         <p className="text-xs uppercase tracking-wide text-fog">{product.brand.name}</p>
-        <p className="mt-1 font-medium text-paper">{product.name}</p>
-        <p className="mt-1 text-sm text-paper/70">
-          {product.powerKw ? `${product.powerKw} kW · ` : ""}{formatPrice(product.price)}
+        <p className="mt-1 line-clamp-2 font-medium leading-snug text-paper">{product.name}</p>
+        <p className="mt-2 flex items-baseline gap-2">
+          <span className="font-display text-lg font-semibold text-paper">{formatPrice(product.price)}</span>
+          {product.powerKw ? <span className="text-xs text-fog">{product.powerKw} kW</span> : null}
+        </p>
+        <p className={`mt-1 text-xs ${product.inStock ? "text-emerald-700" : "text-fog"}`}>
+          {product.inStock ? "En stock" : "Sur commande"}
         </p>
       </div>
     </Link>

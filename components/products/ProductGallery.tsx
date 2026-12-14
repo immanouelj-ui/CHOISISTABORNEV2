@@ -65,9 +65,9 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
             <Image src={detail.url} alt={detail.alt} fill sizes="(min-width: 768px) 45vw, 90vw" className="object-cover" />
           </div>
           <div data-pg-text>
-            <p className="mb-3 text-sm text-fog">Design</p>
+            <p className="mb-3 text-sm text-fog">{product.productType === "CHARGER" ? "Design" : "En détail"}</p>
             <h2 className="mb-4 font-display text-display-3 font-light text-paper">
-              Un objet pensé pour votre intérieur.
+              {product.productType === "CHARGER" ? "Un objet pensé pour votre intérieur." : "Pensé pour votre quotidien."}
             </h2>
             <p className="max-w-md text-paper/70">{product.description}</p>
           </div>
@@ -75,7 +75,7 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
       )}
 
       {closeup && (
-        <section data-pg-panel className="relative h-[90vh] w-full overflow-hidden bg-ink">
+        <section data-pg-panel className="relative h-[70vh] w-full overflow-hidden bg-ink">
           <div data-pg-img className="absolute inset-0">
             <Image src={closeup.url} alt={closeup.alt} fill sizes="100vw" className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/40" />

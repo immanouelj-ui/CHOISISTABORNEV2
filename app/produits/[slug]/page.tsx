@@ -83,7 +83,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
       {jsonLd.map((block, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(block) }} />
       ))}
-      <div className="pointer-events-none absolute inset-x-0 top-24 z-20 px-6 md:px-12">
+      <div className="pointer-events-none absolute inset-x-0 top-28 z-20 px-6 md:px-12">
         <div className="pointer-events-auto mx-auto max-w-content">
           <Breadcrumbs items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { label: c.label } : c))} />
         </div>

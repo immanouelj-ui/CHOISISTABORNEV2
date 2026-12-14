@@ -19,7 +19,7 @@ type LinkProps = BaseProps & {
 };
 
 const styles = {
-  primary: "bg-paper text-ink hover:bg-charge hover:text-paper",
+  primary: "bg-paper text-ink hover:bg-charge hover:text-white",
   secondary: "border border-line text-paper hover:border-paper",
   ghost: "text-paper/80 hover:text-paper",
 };

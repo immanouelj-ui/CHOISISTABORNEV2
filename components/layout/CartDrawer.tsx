@@ -39,7 +39,7 @@ export default function CartDrawer() {
       <div
         aria-hidden="true"
         onClick={close}
-        className={`fixed inset-0 z-[80] bg-ink/70 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`fixed inset-0 z-[80] bg-paper/40 backdrop-blur-sm transition-opacity duration-300 ${
           isOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       />

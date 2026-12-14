@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { CreditCard, Compass, Wrench, BadgeCheck } from "lucide-react";
 import ProductGrid from "@/components/products/ProductGrid";
 import { getPostsBySlugs } from "@/lib/content";
 import { getCategoriesWithCounts, getFeaturedProducts } from "@/lib/products";
+import { formatPrice } from "@/lib/types";
 
 // La page lit la base à la demande (comme le reste de la boutique) et ne doit
 // jamais casser si la base est momentanément indisponible : voir les try/catch.
@@ -69,53 +72,95 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen bg-ink text-paper">
-      <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-[#10151b] px-6 pb-16 pt-36 md:min-h-[82svh] md:px-12 md:pb-24">
-        <div aria-hidden="true" className="absolute inset-0 -z-10">
-          <div className="absolute -right-24 top-12 h-[32rem] w-[32rem] rounded-full border border-white/10 md:right-16 md:top-0 md:h-[46rem] md:w-[46rem]" />
-          <div className="absolute right-8 top-28 h-[24rem] w-[24rem] rounded-full border border-white/10 md:right-44 md:top-28 md:h-[34rem] md:w-[34rem]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-[#10151b]/30" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_38%,rgba(47,107,255,0.22),transparent_48%)]" />
-        </div>
-        <div className="mx-auto w-full max-w-content">
-          <p className="mb-6 text-xs font-semibold uppercase tracking-[0.28em] text-charge-bright">
-            La boutique de la recharge électrique
-          </p>
-          <h1 className="max-w-5xl font-display text-display-2 font-light leading-none text-paper">
-            Accessoires et bornes de recharge <span className="font-semibold">pour voiture électrique.</span>
-          </h1>
-          <p className="mt-8 max-w-xl text-base leading-7 text-paper/70 md:text-lg">
-            Enrouleurs de câble, abris pour borne, protections et bornes AC : équipez votre recharge avec des produits
-            dont la compatibilité est toujours indiquée.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link href="/produits" className="inline-flex items-center rounded-full bg-paper px-7 py-4 text-sm font-semibold text-ink transition hover:bg-charge hover:text-white">
-              Voir la boutique
-            </Link>
-            <Link href="/guides" className="inline-flex items-center rounded-full border border-white/30 px-7 py-4 text-sm font-medium text-paper transition hover:border-white">
-              Lire nos conseils
-            </Link>
+      <section className="px-6 pb-16 pt-32 md:px-12 md:pb-24 md:pt-40">
+        <div className="mx-auto grid max-w-content items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div>
+            <p className="mb-5 inline-flex rounded-full bg-charge-dim px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-charge-bright">
+              La boutique de la recharge électrique
+            </p>
+            <h1 className="font-display text-display-2 font-semibold leading-[1.02] text-paper">
+              Accessoires et bornes de recharge pour voiture électrique.
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-paper/70 md:text-lg">
+              Enrouleurs de câble, abris pour borne, protections et bornes AC : équipez votre recharge avec des produits
+              dont la compatibilité est toujours indiquée.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-4">
+              <Link href="/produits" className="inline-flex items-center rounded-full bg-paper px-8 py-4 text-sm font-semibold text-ink transition hover:bg-charge hover:text-white">
+                Voir la boutique
+              </Link>
+              <Link href="/guides" className="inline-flex items-center rounded-full border border-line px-8 py-4 text-sm font-medium text-paper transition hover:border-paper">
+                Lire nos conseils
+              </Link>
+            </div>
           </div>
+
+          {(() => {
+            const hero = products[0];
+            const image = hero?.images.find((i) => i.kind === "main") ?? hero?.images[0];
+            return (
+              <div className="relative">
+                <div aria-hidden="true" className="absolute -inset-4 -z-10 rounded-[2.5rem] bg-charge-dim" />
+                {hero && image ? (
+                  <Link href={`/produits/${hero.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-[2rem] bg-ink-raised ring-1 ring-line lg:aspect-[5/4]">
+                    <Image src={image.url} alt={image.alt} fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                    <span className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4 rounded-2xl bg-ink-soft/95 px-5 py-4 shadow-lg backdrop-blur">
+                      <span className="min-w-0">
+                        <span className="block text-xs uppercase tracking-wide text-fog">{hero.brand.name}</span>
+                        <span className="block truncate font-medium text-paper">{hero.name}</span>
+                      </span>
+                      <span className="shrink-0 font-display text-lg font-semibold text-paper">{formatPrice(hero.price)}</span>
+                    </span>
+                  </Link>
+                ) : (
+                  <div className="aspect-[4/3] rounded-[2rem] bg-ink-raised ring-1 ring-line lg:aspect-[5/4]" />
+                )}
+              </div>
+            );
+          })()}
         </div>
+      </section>
+
+      <section aria-label="Nos engagements" className="border-y border-line bg-ink-soft px-6 py-8 md:px-12">
+        <ul className="mx-auto grid max-w-content gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            [BadgeCheck, "Compatibilité indiquée", "Sur chaque fiche produit"],
+            [CreditCard, "Paiement sécurisé", "Carte bancaire, paiement en 3x"],
+            [Compass, "Conseils de spécialistes", "Guides et simulateur de borne"],
+            [Wrench, "Installation sur devis", "Par un professionnel"],
+          ].map(([Icon, title, text]) => {
+            const I = Icon as typeof BadgeCheck;
+            return (
+              <li key={title as string} className="flex items-center gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-charge-dim text-charge"><I size={20} /></span>
+                <span>
+                  <span className="block text-sm font-semibold text-paper">{title as string}</span>
+                  <span className="block text-xs text-fog">{text as string}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section id="univers" className="px-6 py-24 md:px-12 md:py-28">
         <div className="mx-auto max-w-content">
           <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="mb-4 text-xs uppercase tracking-[0.25em] text-charge-bright">Les rayons</p>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-charge">Les rayons</p>
               <h2 className="max-w-2xl font-display text-display-3 font-light">Chaque détail compte autour de votre recharge.</h2>
             </div>
             <p className="max-w-sm text-sm leading-6 text-paper/60">
               Du garage au coffre de votre voiture, retrouvez ce qui rend la recharge plus pratique et mieux organisée.
             </p>
           </div>
-          <div className="grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {univers.map((item) => {
               const body = (
                 <>
                   <div className="flex items-start justify-between">
-                    <span className="text-xs tracking-[0.2em] text-charge-bright">{item.number}</span>
-                    <span aria-hidden="true" className="text-2xl text-white/30 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-charge-bright">↗</span>
+                    <span className="text-xs tracking-[0.2em] text-charge">{item.number}</span>
+                    <span aria-hidden="true" className="text-2xl text-paper/25 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-charge">↗</span>
                   </div>
                   <h3 className="mt-10 font-display text-3xl font-light">{item.title}</h3>
                   <p className="mt-4 max-w-md text-sm leading-6 text-paper/65">{item.description}</p>
@@ -124,9 +169,9 @@ export default async function HomePage() {
                   </p>
                 </>
               );
-              const cls = "group block min-h-[250px] bg-ink-soft p-8 transition-colors md:p-10";
+              const cls = "group block min-h-[250px] rounded-3xl border border-line bg-ink-soft p-8 transition-all duration-300 md:p-10";
               return available.has(item.slug) ? (
-                <Link key={item.number} href={`/boutique/${item.slug}`} className={`${cls} hover:bg-ink-raised`}>
+                <Link key={item.number} href={`/boutique/${item.slug}`} className={`${cls} hover:-translate-y-1 hover:shadow-[0_24px_50px_-28px_rgba(20,23,28,0.4)]`}>
                   {body}
                 </Link>
               ) : (
@@ -153,19 +198,19 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="bg-[#111820] px-6 py-24 md:px-12 md:py-28">
+      <section className="bg-ink-raised px-6 py-24 md:px-12 md:py-28">
         <div className="mx-auto grid max-w-content gap-14 md:grid-cols-[1.1fr_0.9fr] md:items-center">
           <div>
-            <p className="mb-4 text-xs uppercase tracking-[0.25em] text-charge-bright">L’esprit ChoisisTaBorne</p>
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-charge">L’esprit ChoisisTaBorne</p>
             <h2 className="font-display text-display-3 font-light">
               Du pratique.<br />Du beau.<br /><span className="font-semibold">Du vraiment utile.</span>
             </h2>
           </div>
           <div className="space-y-8">
             {engagements.map(([title, description], index) => (
-              <div key={title} className="border-b border-white/10 pb-7">
+              <div key={title} className="border-b border-line pb-7">
                 <div className="flex gap-5">
-                  <span className="pt-1 text-xs text-charge-bright">0{index + 1}</span>
+                  <span className="pt-1 text-xs text-charge">0{index + 1}</span>
                   <div>
                     <h3 className="text-lg font-medium">{title}</h3>
                     <p className="mt-2 text-sm leading-6 text-paper/60">{description}</p>
@@ -196,9 +241,9 @@ export default async function HomePage() {
       )}
 
       <section className="px-6 pb-24 md:px-12 md:pb-28">
-        <div className="mx-auto flex max-w-content flex-col justify-between gap-8 rounded-3xl border border-white/10 bg-ink-soft p-8 md:flex-row md:items-center md:p-14">
+        <div className="mx-auto flex max-w-content flex-col justify-between gap-8 rounded-3xl border border-line bg-ink-soft p-8 md:flex-row md:items-center md:p-14">
           <div>
-            <p className="mb-4 text-xs uppercase tracking-[0.25em] text-charge-bright">Besoin d’un conseil ?</p>
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-charge">Besoin d’un conseil ?</p>
             <h2 className="max-w-xl font-display text-display-3 font-light">
               Trouvons les accessoires adaptés à votre installation.
             </h2>

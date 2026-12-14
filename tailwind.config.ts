@@ -9,23 +9,25 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Thème clair : « ink » = fonds, « paper » = texte (noms conservés pour ne pas
+        // toucher aux 57 fichiers qui les utilisent).
         ink: {
-          DEFAULT: "#0B0D10",
-          soft: "#121418",
-          raised: "#181B20",
+          DEFAULT: "#FAF9F6",
+          soft: "#FFFFFF",
+          raised: "#F0EEE9",
         },
-        paper: "#F4F3EF",
+        paper: "#14171C",
         charge: {
-          DEFAULT: "#2F6BFF",
-          dim: "#1E3E8F",
-          bright: "#6E97FF",
+          DEFAULT: "#2358E6",
+          dim: "#E8EEFF",
+          bright: "#1B47C4",
         },
         amber: {
           DEFAULT: "#E8A33D",
           dim: "#8C6425",
         },
-        fog: "#93949C",
-        line: "rgba(244,243,239,0.10)",
+        fog: "#6B6F78",
+        line: "rgba(20,23,28,0.10)",
       },
       fontFamily: {
         display: ["var(--font-display)", "Manrope", "Arial", "sans-serif"],

@@ -32,7 +32,7 @@ export const CATEGORY_CONTENT: CategoryContent[] = [
     h1: "Enrouleurs de câble de recharge",
     metaTitle: "Enrouleur de câble de recharge voiture électrique",
     metaDescription:
-      "Enrouleurs et supports pour ranger votre câble de recharge Type 2 : fixation murale, longueurs compatibles, conseils de choix. Livraison en France.",
+      "Enrouleurs et supports pour ranger votre câble de recharge Type 2 : fixation murale, longueurs compatibles, conseils de choix. Paiement sécurisé.",
     intro: [
       "Un câble de recharge Type 2 est lourd, rigide et finit trop souvent par traîner par terre, dans le coffre ou sur le sol du garage. Un enrouleur ou un support mural le range à portée de main, le protège de l'humidité et des passages de roues, et évite de l'abîmer en le pliant à angle vif.",
       "Cette catégorie réunit les solutions de rangement pensées pour les câbles de recharge : enrouleurs muraux, supports à crochets et organiseurs. Vérifiez toujours la longueur et le diamètre de votre câble avant de choisir.",
@@ -168,7 +168,7 @@ export const CATEGORY_CONTENT: CategoryContent[] = [
     h1: "Bornes de recharge pour la maison",
     metaTitle: "Bornes de recharge AC pour la maison (7,4 kW et 22 kW)",
     metaDescription:
-      "Comparez des bornes de recharge murales pour la maison : 7,4 kW monophasé, 22 kW triphasé, connectées ou non. Prix TTC, livraison en France.",
+      "Comparez des bornes de recharge murales pour la maison : 7,4 kW monophasé, 22 kW triphasé, connectées ou non. Prix TTC, paiement sécurisé.",
     intro: [
       "Recharger à la maison reste la solution la plus simple et la moins chère au quotidien. Une borne murale en courant alternatif (AC) charge nettement plus vite qu'une prise domestique et sécurise l'installation grâce à des protections dédiées.",
       "La puissance utile dépend de votre abonnement électrique et de votre voiture : en monophasé, 7,4 kW suffisent à la plupart des usages ; le 11 ou 22 kW demande une alimentation triphasée et un chargeur embarqué compatible.",
@@ -216,7 +216,7 @@ export const CATEGORY_CONTENT: CategoryContent[] = [
     h1: "Bornes de recharge pour entreprises et copropriétés",
     metaTitle: "Bornes de recharge pour entreprise et copropriété",
     metaDescription:
-      "Bornes de recharge AC pour parkings d'entreprise, commerces et copropriétés : 22 kW triphasé, 4G, badge RFID, supervision. Livraison en France.",
+      "Bornes de recharge AC pour parkings d'entreprise, commerces et copropriétés : 22 kW triphasé, 4G, badge RFID, supervision. Paiement sécurisé.",
     intro: [
       "Pour un parking d'entreprise, un commerce ou une copropriété, une borne doit gérer plusieurs utilisateurs : identification par badge, supervision à distance, suivi des consommations et gestion de la puissance disponible.",
       "Cette catégorie présente des bornes AC triphasées avec RFID, connectivité 4G ou Ethernet et protocole OCPP, adaptées aux usages partagés.",

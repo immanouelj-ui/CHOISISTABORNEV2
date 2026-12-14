@@ -89,7 +89,7 @@ export default function AccountForm() {
             Mon panier
           </Link>
           {isAdmin && (
-            <Link href="/admin" className="rounded-xl bg-charge px-4 py-3 text-center text-sm font-semibold text-paper transition hover:opacity-90">
+            <Link href="/admin" className="rounded-xl bg-charge px-4 py-3 text-center text-sm font-semibold text-white transition hover:opacity-90">
               Tableau de bord admin
             </Link>
           )}

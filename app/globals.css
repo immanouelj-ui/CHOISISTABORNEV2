@@ -9,7 +9,7 @@
 
 html {
   scroll-behavior: smooth;
-  background: #0b0d10;
+  background: #faf9f6;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -23,16 +23,16 @@ html {
 }
 
 body {
-  background: #0b0d10;
-  color: #f4f3ef;
+  background: #faf9f6;
+  color: #14171c;
   font-family: var(--font-body);
 }
 
-::selection { background: #2f6bff; color: #f4f3ef; }
+::selection { background: #2358e6; color: #ffffff; }
 
 ::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: #0b0d10; }
-::-webkit-scrollbar-thumb { background: #23262c; border-radius: 999px; }
+::-webkit-scrollbar-track { background: #faf9f6; }
+::-webkit-scrollbar-thumb { background: #cfcdc6; border-radius: 999px; }
 
 .container-content {
   max-width: 1440px;
@@ -54,11 +54,11 @@ body {
   width: 100%;
   margin-top: 0.5rem;
   border-radius: 0.9rem;
-  border: 1px solid #30343b;
-  background: #111419;
-  color: #f4f3ef;
+  border: 1px solid #d9d6cf;
+  background: #ffffff;
+  color: #14171c;
   padding: 0.85rem 1rem;
   outline: none;
 }
 
-.checkout-input:focus { border-color: #8b8f98; }
+.checkout-input:focus { border-color: #2358e6; }

@@ -1,40 +1,29 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { gsap } from "gsap";
-import { useGsapContext } from "@/components/animations/useGsapContext";
+import { Check, ShieldCheck, Truck, Wrench } from "lucide-react";
 import type { ProductDTO } from "@/lib/types";
 import { formatPrice } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
 import { useCartStore } from "@/lib/cart-store";
 import PaymentBadges from "@/components/checkout/PaymentBadges";
 
+/**
+ * En-tête de fiche produit : photo à gauche, prix et achat à droite, visibles
+ * sans scroller. (Avant : photo plein écran avec le prix sous le pli.)
+ */
 export default function ProductReveal({ product }: { product: ProductDTO }) {
-  const main = product.images.find((i) => i.kind === "main") ?? product.images[0];
   const addItem = useCartStore((s) => s.addItem);
   const router = useRouter();
+  const [active, setActive] = useState(0);
 
-  const ref = useGsapContext<HTMLDivElement>(({ reduced }) => {
-    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-    tl.fromTo(
-      "[data-reveal-img]",
-      { scale: reduced ? 1 : 1.4, opacity: reduced ? 1 : 0 },
-      { scale: 1, opacity: 1, duration: reduced ? 0.01 : 1.4 },
-    )
-      .fromTo(
-        "[data-reveal-title]",
-        { y: reduced ? 0 : 40, opacity: reduced ? 1 : 0 },
-        { y: 0, opacity: 1, duration: reduced ? 0.01 : 0.8 },
-        "-=0.8",
-      )
-      .fromTo(
-        "[data-reveal-meta]",
-        { y: reduced ? 0 : 20, opacity: reduced ? 1 : 0 },
-        { y: 0, opacity: 1, duration: reduced ? 0.01 : 0.6 },
-        "-=0.5",
-      );
-  }, [product.id]);
+  const images = [...product.images].sort((a, b) => (a.kind === "main" ? -1 : b.kind === "main" ? 1 : 0));
+  const current = images[active] ?? images[0];
+  const main = images[0];
+  const isCharger = product.productType === "CHARGER";
 
   const addToCart = () => {
     addItem({
@@ -53,38 +42,86 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
   };
 
   return (
-    <section ref={ref} className="relative flex min-h-[100svh] w-full items-end overflow-hidden bg-ink">
-      <div className="absolute inset-0 overflow-hidden">
-        {main && (
-          <Image
-            data-reveal-img
-            src={main.url}
-            alt={main.alt}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-ink/30" />
-      </div>
-
-      <div className="container-content relative z-10 w-full pb-16">
-        <p className="mb-3 text-sm uppercase tracking-wide text-fog">{product.brand.name}</p>
-        <h1 data-reveal-title className="font-display text-display-2 font-light text-paper">
-          {product.name}
-        </h1>
-        {product.tagline && <p className="mt-3 max-w-lg text-paper/75">{product.tagline}</p>}
-
-        <div data-reveal-meta className="mt-8 flex flex-wrap items-center gap-6">
-          <span className="font-display text-2xl text-paper">{formatPrice(product.price)}</span>
-          {product.powerKw ? <span className="text-sm text-paper/60">{product.powerKw} kW</span> : null}
+    <section className="bg-ink px-6 pb-16 pt-40 md:px-12 md:pb-24">
+      <div className="mx-auto grid max-w-content gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+        <div>
+          <div className="relative aspect-square overflow-hidden rounded-3xl bg-ink-raised ring-1 ring-line">
+            {current && (
+              <Image
+                src={current.url}
+                alt={current.alt}
+                fill
+                priority
+                sizes="(min-width: 1024px) 55vw, 100vw"
+                className="object-cover"
+              />
+            )}
+            {product.badge && (
+              <span className="absolute left-5 top-5 rounded-full bg-charge px-4 py-1.5 text-xs font-medium text-white">
+                {product.badge}
+              </span>
+            )}
+          </div>
+          {images.length > 1 && (
+            <ul className="mt-4 grid grid-cols-5 gap-3" aria-label="Photos du produit">
+              {images.slice(0, 5).map((img, i) => (
+                <li key={img.url}>
+                  <button
+                    type="button"
+                    onClick={() => setActive(i)}
+                    aria-label={`Voir la photo ${i + 1}`}
+                    aria-current={i === active}
+                    className={`relative block aspect-square w-full overflow-hidden rounded-xl bg-ink-raised ring-2 transition ${
+                      i === active ? "ring-charge" : "ring-transparent hover:ring-line"
+                    }`}
+                  >
+                    <Image src={img.url} alt={img.alt} fill sizes="12vw" className="object-cover" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <div data-reveal-meta className="mt-6 flex flex-wrap items-center gap-4">
-          <Button onClick={buyNow} size="lg">Acheter maintenant</Button>
-          <Button onClick={addToCart} variant="secondary" size="lg">Ajouter au panier</Button>
+
+        <div className="lg:pt-4">
+          <p className="mb-3 text-sm font-medium uppercase tracking-wide text-fog">{product.brand.name}</p>
+          <h1 className="font-display text-display-3 font-semibold text-paper">{product.name}</h1>
+          {product.tagline && <p className="mt-4 max-w-lg leading-7 text-paper/70">{product.tagline}</p>}
+
+          <div className="mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+            <span className="font-display text-4xl font-semibold text-paper">{formatPrice(product.price)}</span>
+            <span className="text-sm text-fog">TTC</span>
+            {product.powerKw ? <span className="rounded-full bg-ink-raised px-3 py-1 text-sm text-paper/80">{product.powerKw} kW</span> : null}
+          </div>
+
+          <p className={`mt-4 flex items-center gap-2 text-sm font-medium ${product.inStock ? "text-emerald-700" : "text-fog"}`}>
+            <span aria-hidden="true" className={`h-2 w-2 rounded-full ${product.inStock ? "bg-emerald-600" : "bg-fog"}`} />
+            {product.inStock ? "En stock" : "Disponible sur commande"}
+          </p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+            <Button onClick={addToCart} size="lg" className="flex-1">Ajouter au panier</Button>
+            <Button onClick={buyNow} variant="secondary" size="lg" className="flex-1">Acheter maintenant</Button>
+          </div>
+          <PaymentBadges className="mt-4" />
+
+          <ul className="mt-8 space-y-3 border-t border-line pt-8 text-sm text-paper/80">
+            <li className="flex items-start gap-3"><Check size={18} className="mt-0.5 shrink-0 text-charge" /> Compatibilité indiquée dans les caractéristiques</li>
+            <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-charge" /> Paiement sécurisé</li>
+            <li className="flex items-start gap-3"><Truck size={18} className="mt-0.5 shrink-0 text-charge" /> Frais et délais de livraison indiqués avant validation</li>
+            {isCharger && (
+              <li className="flex items-start gap-3">
+                <Wrench size={18} className="mt-0.5 shrink-0 text-charge" />
+                <span>
+                  Installation par un professionnel :{" "}
+                  <Link href={`/installation?produit=${product.slug}`} className="font-medium text-charge underline-offset-4 hover:underline">
+                    demander un devis
+                  </Link>
+                </span>
+              </li>
+            )}
+          </ul>
         </div>
-        <PaymentBadges className="mt-4" />
       </div>
     </section>
   );
