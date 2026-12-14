@@ -24,6 +24,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
   const current = images[active] ?? images[0];
   const main = images[0];
   const isCharger = product.productType === "CHARGER";
+  const inStock = product.inStock && product.stock > 0;
 
   const addToCart = () => {
     addItem({
@@ -42,10 +43,10 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
   };
 
   return (
-    <section className="bg-ink px-6 pb-16 pt-40 md:px-12 md:pb-24">
+    <section className="bg-ink px-6 pb-16 pt-32 md:px-12 md:pb-24 md:pt-36">
       <div className="mx-auto grid max-w-content gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         <div>
-          <div className="relative aspect-square overflow-hidden rounded-3xl bg-ink-raised ring-1 ring-line">
+          <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-white">
             {current && (
               <Image
                 src={current.url}
@@ -75,7 +76,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
                       i === active ? "ring-charge" : "ring-transparent hover:ring-line"
                     }`}
                   >
-                    <Image src={img.url} alt={img.alt} fill sizes="12vw" className="object-cover" />
+                    <Image src={img.url} alt={img.alt} fill sizes="12vw" quality={90} className="object-contain p-2" />
                   </button>
                 </li>
               ))}
@@ -94,14 +95,17 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
             {product.powerKw ? <span className="rounded-full bg-ink-raised px-3 py-1 text-sm text-paper/80">{product.powerKw} kW</span> : null}
           </div>
 
-          <p className={`mt-4 flex items-center gap-2 text-sm font-medium ${product.inStock ? "text-emerald-700" : "text-fog"}`}>
-            <span aria-hidden="true" className={`h-2 w-2 rounded-full ${product.inStock ? "bg-emerald-600" : "bg-fog"}`} />
-            {product.inStock ? "En stock" : "Disponible sur commande"}
-          </p>
+          <div className="mt-5 rounded-xl border border-line bg-white p-4">
+            <p className={`flex items-center gap-2 text-sm font-semibold ${inStock ? "text-emerald-700" : "text-charge-bright"}`}>
+              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${inStock ? "bg-emerald-600" : "bg-charge"}`} />
+              {inStock ? "En stock — prêt à être expédié" : "Disponible sur commande"}
+            </p>
+            {!inStock && <p className="mt-1 pl-4 text-xs text-fog">Délai estimé : contactez-nous pour connaître la disponibilité.</p>}
+          </div>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-            <Button onClick={addToCart} size="lg" className="flex-1">Ajouter au panier</Button>
-            <Button onClick={buyNow} variant="secondary" size="lg" className="flex-1">Acheter maintenant</Button>
+          <div className="mt-6 flex flex-col gap-3">
+            <Button onClick={addToCart} size="lg" className="w-full">Ajouter au panier</Button>
+            <Button onClick={buyNow} variant="secondary" size="lg" className="w-full">Acheter maintenant</Button>
           </div>
           <PaymentBadges className="mt-4" />
 
