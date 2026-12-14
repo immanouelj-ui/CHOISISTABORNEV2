@@ -53,8 +53,9 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
                 alt={current.alt}
                 fill
                 priority
+                quality={95}
                 sizes="(min-width: 1024px) 55vw, 100vw"
-                className="object-cover"
+                className="object-contain p-6 md:p-10"
               />
             )}
             {product.badge && (
