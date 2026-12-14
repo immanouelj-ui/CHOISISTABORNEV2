@@ -37,7 +37,7 @@ export default async function AdminCataloguePage() {
         <Link href="/admin" className="text-sm text-paper/50 hover:text-paper">← Tableau de bord</Link>
         <div className="mt-6 mb-8 flex items-end justify-between gap-4">
           <div><p className="mb-2 text-sm uppercase tracking-[0.2em] text-charge">Administration</p><h1 className="font-display text-display-3 font-light">Catalogue</h1></div>
-          <Link href="/produits" className="rounded-xl border border-line px-4 py-3 text-sm hover:bg-paper/5">Voir le site</Link>
+          <div className="flex gap-2"><Link href="/admin/catalogue/nouveau" className="rounded-xl bg-charge px-4 py-3 text-sm font-semibold text-ink">+ Ajouter un produit</Link><Link href="/produits" className="rounded-xl border border-line px-4 py-3 text-sm hover:bg-paper/5">Voir le site</Link></div>
         </div>
         <div className="overflow-hidden rounded-2xl border border-line bg-ink-soft">
           <div className="grid grid-cols-[1fr_120px_120px_120px_100px] gap-4 border-b border-line p-4 text-xs uppercase tracking-wider text-paper/40"><span>Produit</span><span>Marque</span><span>Stock</span><span>Prix TTC</span><span>Action</span></div>
