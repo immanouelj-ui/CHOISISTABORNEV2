@@ -33,7 +33,7 @@ export default function CookieConsent() {
     <div
       role="dialog"
       aria-label="Gestion des cookies"
-      className="fixed inset-x-4 bottom-4 z-[60] mx-auto max-w-2xl rounded-2xl border border-line bg-ink-soft p-6 shadow-2xl md:inset-x-auto md:right-6"
+      className="fixed inset-x-4 bottom-4 z-[60] mx-auto max-w-2xl rounded-2xl border border-line bg-ink-soft p-5 shadow-2xl sm:p-6 md:inset-x-auto md:right-6"
     >
       <p className="text-sm text-paper/80">
         Nous utilisons des cookies nécessaires au fonctionnement du site et, avec votre accord, des cookies de mesure
@@ -45,12 +45,7 @@ export default function CookieConsent() {
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <Button size="md" onClick={() => choose("accepted")}>Accepter</Button>
-        <button
-          onClick={() => choose("refused")}
-          className="rounded-full border border-line px-6 py-3 text-sm text-paper/80 transition hover:text-paper"
-        >
-          Refuser
-        </button>
+        <Button variant="secondary" onClick={() => choose("refused")}>Refuser</Button>
       </div>
     </div>
   );

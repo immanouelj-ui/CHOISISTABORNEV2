@@ -29,7 +29,7 @@ export default async function PaiementSuccesPage({
 
   if ((intentStatus && !accepted) || (searchParams.redirect_status === "failed" && !accepted)) {
     return (
-      <main className="min-h-screen bg-ink px-6 pb-32 pt-40 text-paper md:px-12">
+      <div className="min-h-screen bg-ink px-6 pb-32 pt-40 text-paper md:px-12">
         <div className="mx-auto max-w-2xl">
           <div className="rounded-3xl border border-line p-8 md:p-12">
             <p className="mb-3 text-xs uppercase tracking-[0.2em] text-fog">Paiement non abouti</p>
@@ -38,12 +38,12 @@ export default async function PaiementSuccesPage({
               L&apos;authentification de votre banque a échoué ou a été annulée. Aucun montant n&apos;a été prélevé.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Link href="/panier" className="rounded-full bg-paper px-6 py-3 text-ink">Retour au panier</Link>
+              <Link href="/panier" className="rounded-full btn-wave btn-wave-primary bg-paper px-6 py-3 text-white">Retour au panier</Link>
               <Link href="/produits" className="rounded-full border border-line px-6 py-3">Voir les produits</Link>
             </div>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -60,7 +60,7 @@ export default async function PaiementSuccesPage({
   }
 
   return (
-    <main className="min-h-screen bg-ink px-6 pb-32 pt-40 text-paper md:px-12">
+    <div className="min-h-screen bg-ink px-6 pb-32 pt-40 text-paper md:px-12">
       <div className="mx-auto max-w-2xl">
         <div className="rounded-3xl border border-line p-8 md:p-12">
           <p className="mb-3 text-xs uppercase tracking-[0.2em] text-fog">CHOISISTABORNE</p>
@@ -85,11 +85,11 @@ export default async function PaiementSuccesPage({
             <p className="mt-6 text-paper/70">Votre paiement a été transmis. La confirmation de commande est en cours de traitement.</p>
           )}
           <div className="mt-10 flex flex-wrap gap-4">
-            <Link href="/produits" className="rounded-full bg-paper px-6 py-3 text-ink">Continuer mes achats</Link>
+            <Link href="/produits" className="rounded-full btn-wave btn-wave-primary bg-paper px-6 py-3 text-white">Continuer mes achats</Link>
             <Link href="/compte" className="rounded-full border border-line px-6 py-3">Mon compte</Link>
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

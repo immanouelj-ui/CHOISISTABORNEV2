@@ -77,8 +77,8 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
 
         <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
-        {post.category && <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">{post.category}</p>}
-        <h1 className="font-display text-display-2 font-light text-paper">{title}</h1>
+        {post.category && <p className="mb-4 text-sm font-medium text-charge">{post.category}</p>}
+        <h1 className="font-display text-display-2 font-semibold text-paper">{title}</h1>
         <p className="mt-6 text-lg text-paper/70">{excerpt}</p>
         <p className="mt-4 text-sm text-fog">
           Par <Link href="/a-propos" className="underline underline-offset-4">{COMPANY.legalName}</Link>, installateur de

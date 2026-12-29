@@ -11,7 +11,7 @@ export default function ComptePage() {
       <div className="mx-auto flex max-w-content flex-col items-center">
         <div className="mb-10 max-w-2xl text-center">
           <p className="mb-3 text-sm uppercase tracking-[0.2em] text-fog">CHOISISTABORNE</p>
-          <h1 className="font-display text-display-3 font-light">Votre espace client</h1>
+          <h1 className="font-display text-display-3 font-semibold">Votre espace client</h1>
           <p className="mt-4 text-paper/60">
             Créez votre compte pour retrouver votre panier et faciliter vos prochaines commandes.
           </p>

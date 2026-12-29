@@ -28,7 +28,7 @@ export default function MentionsLegalesPage() {
     <div className="min-h-screen bg-ink px-6 pb-24 pt-32 md:px-12">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
-        <h1 className="font-display text-display-3 font-light text-paper">Mentions légales</h1>
+        <h1 className="font-display text-display-3 font-semibold text-paper">Mentions légales</h1>
         <div className="mt-10 space-y-10 text-paper/75">
           <section>
             <h2 className="mb-3 font-display text-lg text-paper">Éditeur du site</h2>

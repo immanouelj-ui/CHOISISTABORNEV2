@@ -1,59 +1,44 @@
 import { clsx } from "clsx";
 import Link from "next/link";
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, MouseEventHandler } from "react";
 
 type BaseProps = {
-  variant?: "primary" | "secondary" | "ghost";
-  size?: "md" | "lg";
+  variant?: "primary" | "secondary" | "inverse";
+  size?: "sm" | "md" | "lg";
   className?: string;
 };
 
-type ButtonProps = BaseProps &
-  ButtonHTMLAttributes<HTMLButtonElement> & {
-    href?: undefined;
-  };
+type ButtonProps = BaseProps & ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined };
 
 type LinkProps = BaseProps & {
   href: string;
   children: React.ReactNode;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
 };
 
+// L'effet de vague est décrit dans app/globals.css (.btn-wave).
 const styles = {
-  primary: "bg-paper text-ink hover:bg-charge hover:text-white",
-  secondary: "border border-line text-paper hover:border-paper",
-  ghost: "text-paper/80 hover:text-paper",
+  primary: "btn-wave-primary bg-paper text-white",
+  secondary: "btn-wave-secondary border border-paper/25 text-paper",
+  inverse: "btn-wave-light bg-white text-night",
 };
 
 const sizes = {
-  md: "px-6 py-3 text-sm",
-  lg: "px-8 py-4 text-base",
+  sm: "min-h-10 px-4 py-2 text-sm",
+  md: "min-h-11 px-6 py-3 text-sm",
+  lg: "min-h-[3.25rem] px-8 py-4 text-base",
 };
 
-export function Button({ variant = "primary", size = "md", className, ...props }: ButtonProps) {
-  return (
-    <button
-      className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-300 ease-premium",
-        styles[variant],
-        sizes[size],
-        className,
-      )}
-      {...props}
-    />
-  );
+const classes = ({ variant = "primary", size = "md", className }: BaseProps) =>
+  clsx("btn-wave inline-flex items-center justify-center gap-2 rounded-full text-center font-semibold", styles[variant], sizes[size], className);
+
+export function Button({ variant, size, className, ...props }: ButtonProps) {
+  return <button className={classes({ variant, size, className })} {...props} />;
 }
 
-export function ButtonLink({ variant = "primary", size = "md", className, href, children }: LinkProps) {
+export function ButtonLink({ variant, size, className, href, children, onClick }: LinkProps) {
   return (
-    <Link
-      href={href}
-      className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-300 ease-premium",
-        styles[variant],
-        sizes[size],
-        className,
-      )}
-    >
+    <Link href={href} onClick={onClick} className={classes({ variant, size, className })}>
       {children}
     </Link>
   );

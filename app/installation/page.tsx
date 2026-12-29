@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CheckCircle2, MapPin } from "lucide-react";
 import InstallationRequestForm from "@/components/installation/InstallationRequestForm";
+import { ButtonLink } from "@/components/ui/Button";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { prisma } from "@/lib/prisma";
 import { COMPANY, QUALIFICATION, TRACK_RECORD, phoneHref } from "@/lib/company";
@@ -95,66 +96,64 @@ export default async function InstallationPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(crumbs, SITE_URL)) }}
       />
 
-      <section className="relative flex min-h-[70vh] w-full items-end overflow-hidden bg-ink">
-        <div className="absolute inset-0">
-          <Image
-            src="/images/products/wallbox-pulsar-max-installation.webp"
-            alt="Borne de recharge installée sur une façade de maison"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/80 to-ink/80" />
-        </div>
-        <div className="container-content relative z-10 w-full pb-16 pt-32">
-          <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
-          <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">Installation borne de recharge</p>
-          <h1 className="max-w-3xl font-display text-display-2 font-light text-paper">
-            Vous avez votre borne. Nous pouvons aussi l&apos;installer.
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-paper/75">
-            {COMPANY.legalName}, notre entreprise d&apos;installation basée à {COMPANY.city}, étudie votre projet
-            partout en France.
-          </p>
-          <p className="mt-3 text-sm text-paper/75">
-            {TRACK_RECORD}.{" "}
-            <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-paper">{QUALIFICATION.label}</a>
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <a href="#devis" className="inline-flex items-center gap-2 rounded-full bg-paper px-8 py-4 text-sm font-medium text-ink transition-colors duration-300 hover:bg-charge hover:text-paper">
-              Demander un devis d&apos;installation
-            </a>
-            <a href={phoneHref()} className="text-sm font-medium text-paper underline-offset-4 hover:underline">
-              Appeler le {COMPANY.phone}
-            </a>
-            <Link href="/produits" className="text-sm text-paper/70 underline-offset-4 hover:text-paper hover:underline">
-              Découvrir les bornes
-            </Link>
+      <section className="bg-ink px-6 pb-16 pt-24 md:px-12 md:pb-20 md:pt-28">
+        <div className="mx-auto grid max-w-content items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+          <div className="rise-in">
+            <Breadcrumbs items={crumbs} />
+            <h1 className="mt-8 font-display text-display-2 font-semibold text-paper">
+              Faites installer votre borne de recharge
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-paper/75">
+              {COMPANY.legalName}, notre entreprise d&apos;installation basée à {COMPANY.city}, étudie votre projet
+              partout en France. Le devis est gratuit et sans engagement.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink href="#devis" size="lg">Demander un devis</ButtonLink>
+              <ButtonLink href={phoneHref()} variant="secondary" size="lg">{COMPANY.phone}</ButtonLink>
+            </div>
+            <p className="mt-6 text-sm text-paper/75">
+              {TRACK_RECORD}.{" "}
+              <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-paper">{QUALIFICATION.label}</a>
+            </p>
+          </div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-ink-raised lg:aspect-square">
+            <Image
+              src="/images/products/chargepoint-home-flex-installation.webp"
+              alt="Borne de recharge murale branchée à une voiture électrique dans un garage"
+              fill
+              priority
+              sizes="(min-width: 1024px) 42vw, 100vw"
+              className="object-cover"
+            />
           </div>
         </div>
       </section>
 
-      <section className="bg-ink px-6 py-24 md:px-12">
+      <section className="bg-ink px-6 py-16 md:px-12 md:py-24">
         <div className="mx-auto max-w-content">
-          <h2 className="mb-12 font-display text-display-3 font-light text-paper">Comment ça marche</h2>
-          <div className="grid gap-6 md:grid-cols-5">
-            {STEPS.map((step, index) => (
-              <div key={step.title} className="rounded-2xl border border-line p-6">
-                <span className="font-display text-3xl text-charge">{String(index + 1).padStart(2, "0")}</span>
-                <h3 className="mt-4 font-display text-lg text-paper">{step.title}</h3>
-                <p className="mt-2 text-sm text-paper/60">{step.text}</p>
-              </div>
-            ))}
+          <h2 className="mb-10 font-display text-display-3 font-semibold text-paper">Comment ça marche</h2>
+          <div className="relative">
+            <div data-draw aria-hidden="true" className="absolute left-0 right-0 top-5 hidden h-0.5 bg-charge md:block" />
+            <ol data-reveal-group className="grid gap-8 md:grid-cols-5 md:gap-6">
+              {STEPS.map((step, index) => (
+                <li key={step.title} className="relative flex gap-5 md:block">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-charge font-display font-semibold text-white ring-8 ring-ink">{index + 1}</span>
+                  <div className="md:mt-5 md:pr-4">
+                    <h3 className="font-display text-lg font-semibold text-paper">{step.title}</h3>
+                    <p className="mt-1.5 text-sm leading-6 text-paper/75">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      <section className="bg-ink-soft px-6 py-24 md:px-12">
+      <section className="bg-ink-soft px-6 py-16 md:px-12 md:py-24">
         <div className="mx-auto grid max-w-content gap-16 lg:grid-cols-2">
           <div>
-            <h2 className="mb-8 font-display text-display-3 font-light text-paper">Pourquoi passer par CHOISISTABORNE</h2>
-            <ul className="space-y-4">
+            <h2 className="mb-8 font-display text-display-3 font-semibold text-paper">Pourquoi passer par CHOISISTABORNE</h2>
+            <ul data-reveal-group className="space-y-4">
               {ADVANTAGES.map((item) => (
                 <li key={item} className="flex items-start gap-3 text-paper/80">
                   <CheckCircle2 className="mt-0.5 shrink-0 text-charge" size={20} />
@@ -183,7 +182,7 @@ export default async function InstallationPage({
             )}
           </div>
 
-          <div id="devis">
+          <div id="devis" className="scroll-mt-24">
             <InstallationRequestForm
               source="PAGE_INSTALLATION"
               productId={product?.id}
@@ -193,9 +192,9 @@ export default async function InstallationPage({
         </div>
       </section>
 
-      <section className="bg-ink px-6 py-24 md:px-12">
+      <section className="bg-ink px-6 py-16 md:px-12 md:py-24">
         <div className="mx-auto max-w-3xl">
-          <h2 className="mb-10 font-display text-display-3 font-light text-paper">Questions fréquentes</h2>
+          <h2 className="mb-10 font-display text-display-3 font-semibold text-paper">Questions fréquentes</h2>
           <div className="space-y-4">
             {FAQ.map((item) => (
               <details key={item.q} className="group rounded-2xl border border-line p-6">

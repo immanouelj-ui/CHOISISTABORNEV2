@@ -17,8 +17,7 @@ export default function ContactPage() {
       <div className="mx-auto grid max-w-content gap-16 lg:grid-cols-2">
         <div>
           <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
-          <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">Contact</p>
-          <h1 className="font-display text-display-2 font-light text-paper">Une question ? Parlons-en.</h1>
+          <h1 className="font-display text-display-2 font-semibold text-paper">Une question ? Parlons-en.</h1>
           <p className="mt-6 max-w-md text-paper/70">
             Notre équipe vous répond pour toute question sur nos bornes, une commande en cours ou votre projet
             d&apos;installation.

@@ -97,8 +97,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
       {jsonLd.map((block, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(block) }} />
       ))}
-      <div className="pointer-events-none absolute inset-x-0 top-28 z-20 px-6 md:px-12">
-        <div className="pointer-events-auto mx-auto max-w-content">
+      <div className="px-6 pt-24 md:px-12 md:pt-28">
+        <div className="mx-auto max-w-content">
           <Breadcrumbs items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { label: c.label } : c))} />
         </div>
       </div>
@@ -108,7 +108,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
       {completeYourSetup.length > 0 && (
         <section className="bg-ink px-6 pt-24 md:px-12" aria-label="Compléter votre installation">
           <div className="mx-auto max-w-content">
-            <h2 className="mb-3 font-display text-display-3 font-light text-paper">Complétez votre installation</h2>
+            <h2 className="mb-3 font-display text-display-3 font-semibold text-paper">Complétez votre installation</h2>
             <p className="mb-10 max-w-xl text-sm text-paper/60">
               Rangement, protection et confort : les accessoires les plus utiles autour de votre recharge.
             </p>
@@ -120,7 +120,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
       {related.length > 0 && (
         <section className="bg-ink px-6 py-24 md:px-12">
           <div className="mx-auto max-w-content">
-            <h2 className="mb-10 font-display text-display-3 font-light text-paper">
+            <h2 className="mb-10 font-display text-display-3 font-semibold text-paper">
               {isCharger ? "D'autres bornes qui pourraient vous plaire" : "Dans la même catégorie"}
             </h2>
             <ProductGrid products={related} />

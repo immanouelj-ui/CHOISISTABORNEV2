@@ -81,7 +81,7 @@ export default async function CategoryPage({ params }: Props) {
         <Breadcrumbs items={crumbs} />
 
         <header className="mt-8 max-w-3xl">
-          <h1 className="font-display text-display-2 font-light text-paper">{content?.h1 ?? category.name}</h1>
+          <h1 className="font-display text-display-2 font-semibold text-paper">{content?.h1 ?? category.name}</h1>
           {content?.intro.map((paragraph) => (
             <p key={paragraph.slice(0, 24)} className="mt-5 text-base leading-7 text-paper/70">
               {paragraph}
@@ -122,7 +122,7 @@ export default async function CategoryPage({ params }: Props) {
               <p className="mx-auto mt-3 max-w-md text-sm text-paper/60">
                 Dites-nous ce que vous cherchez, nous vous répondons avec une recommandation compatible avec votre installation.
               </p>
-              <Link href="/contact" className="mt-6 inline-flex rounded-full bg-paper px-6 py-3 text-sm font-semibold text-ink transition hover:bg-charge hover:text-white">
+              <Link href="/contact" className="mt-6 inline-flex rounded-full btn-wave btn-wave-primary bg-paper px-6 py-3 text-sm font-semibold text-white">
                 Demander un produit
               </Link>
             </div>
@@ -132,7 +132,7 @@ export default async function CategoryPage({ params }: Props) {
         {content && (
           <section className="mt-24 grid gap-12 md:grid-cols-[1fr_1fr]" aria-label="Guide d'achat">
             <div>
-              <h2 className="font-display text-display-3 font-light text-paper">{content.guide.title}</h2>
+              <h2 className="font-display text-display-3 font-semibold text-paper">{content.guide.title}</h2>
               <dl className="mt-8 space-y-6">
                 {content.guide.points.map((point) => (
                   <div key={point.heading}>
@@ -143,7 +143,7 @@ export default async function CategoryPage({ params }: Props) {
               </dl>
             </div>
             <div>
-              <h2 className="font-display text-display-3 font-light text-paper">Questions fréquentes</h2>
+              <h2 className="font-display text-display-3 font-semibold text-paper">Questions fréquentes</h2>
               <div className="mt-8 divide-y divide-line border-y border-line">
                 {content.faq.map((item) => (
                   <details key={item.question} className="group py-4">
@@ -160,7 +160,7 @@ export default async function CategoryPage({ params }: Props) {
 
         {guides.length > 0 && (
           <section className="mt-20" aria-label="Guides associés">
-            <h2 className="font-display text-display-3 font-light text-paper">Nos conseils pour bien choisir</h2>
+            <h2 className="font-display text-display-3 font-semibold text-paper">Nos conseils pour bien choisir</h2>
             <ul className="mt-6 grid gap-4 md:grid-cols-3">
               {guides.map((g) => (
                 <li key={g.slug}>

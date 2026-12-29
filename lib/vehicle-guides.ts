@@ -1,3 +1,4 @@
+import { chargeTime, kwhFromGrid } from "@/lib/charge-time";
 import type { GuideContent } from "@/lib/guide-content";
 
 /**
@@ -110,16 +111,8 @@ const VEHICLES: Record<string, Vehicle> = {
   "borne-recharge-tesla-model-3": { name: "Tesla Model 3", versions: [v("Propulsion, environ 60 kWh", 60, 11), v("Grande autonomie, environ 75 kWh", 75, 11)], note: `${ELEVEN_NOTE} Aucune borne de marque Tesla n'est nécessaire : la prise est une Type 2. Tesla ne publie pas la capacité exacte de ses batteries.` },
 };
 
-const LOSSES = 0.9; // environ 10 % de pertes entre la borne et la batterie
 const kw = (n: number) => `${String(n).replace(".", ",")} kW`;
 const kwh = (n: number) => `${String(n).replace(".", ",")} kWh`;
-
-/** Durée arrondie à la demi-heure, pour ne pas laisser croire à une précision irréaliste. */
-export function chargeTime(energy: number, power: number): string {
-  const halfHours = Math.max(1, Math.round((energy / (power * LOSSES)) * 2));
-  const hours = Math.floor(halfHours / 2);
-  return `${hours > 0 ? `${hours} h` : ""}${halfHours % 2 ? (hours > 0 ? " 30" : "30 min") : ""}`;
-}
 
 const MASCULINE = /Scenic|Kangoo|Enyaq|e-NV200/;
 
@@ -139,7 +132,7 @@ function build({ name, versions, note }: Vehicle): GuideContent {
   const biggest = versions.reduce((a, b) => (b.kwh > a.kwh ? b : a));
   const night = chargeTime(biggest.kwh, Math.min(7.4, biggest.ac));
   const costs = [...new Set(versions.map((x) => x.kwh))].map(
-    (c) => `Batterie de ${kwh(c)} : environ ${Math.round((c / LOSSES) * 0.2)} € pour une charge complète.`,
+    (c) => `Batterie de ${kwh(c)} : environ ${Math.round(kwhFromGrid(c) * 0.2)} € pour une charge complète.`,
   );
 
   return {

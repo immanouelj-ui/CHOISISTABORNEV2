@@ -17,6 +17,8 @@ const config: Config = {
           raised: "#F0EEE9",
         },
         paper: "#14171C",
+        // Bleu nuit des sections immersives (calculateur, pied de page).
+        night: "#0B1A3F",
         charge: {
           DEFAULT: "#2358E6",
           dim: "#E8EEFF",

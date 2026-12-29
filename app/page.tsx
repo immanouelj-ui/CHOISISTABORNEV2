@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CreditCard, RotateCcw, Truck, Wrench } from "lucide-react";
+import ChargeTime from "@/components/home/ChargeTime";
 import ProductGrid from "@/components/products/ProductGrid";
+import { ButtonLink } from "@/components/ui/Button";
+import WaveDivider from "@/components/ui/WaveDivider";
+import { COMPANY, TRACK_RECORD } from "@/lib/company";
 import { getPostsBySlugs } from "@/lib/content";
 import { getCategoriesWithCounts, getFeaturedProducts } from "@/lib/products";
 import { formatPrice } from "@/lib/types";
@@ -70,72 +74,64 @@ export default async function HomePage() {
   const available = new Set(categories.filter((c) => c.count > 0).map((c) => c.slug));
   const rayons = univers.filter((item) => available.has(item.slug));
 
+  const hero = products[0];
+
   return (
-    <main className="min-h-screen bg-ink text-paper">
-      <section className="px-6 pb-16 pt-32 md:px-12 md:pb-24 md:pt-40">
-        <div className="mx-auto grid max-w-content items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-          <div>
-            <p className="mb-5 inline-flex rounded-full bg-charge-dim px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-charge-bright">
-              7,4 kW monophasé · 22 kW triphasé
-            </p>
-            <h1 className="font-display text-display-2 font-semibold leading-[1.02] text-paper">
-              La borne de recharge adaptée à votre voiture et à votre maison.
+    <div className="bg-ink text-paper">
+      <section className="px-6 pb-14 pt-24 md:px-12 md:pb-20 md:pt-32">
+        <div className="mx-auto grid max-w-content items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div className="rise-in">
+            <h1 className="text-balance font-display text-display-2 font-semibold text-paper">
+              La borne de recharge adaptée à votre voiture et à votre maison
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-paper/70 md:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-7 text-paper/75 md:text-lg md:leading-8">
               Schneider, Wallbox, Hager, Legrand, Teltonika, V2C : comparez, commandez en ligne et demandez un devis
               d&apos;installation si vous en avez besoin.
             </p>
-            <div className="mt-9 flex flex-wrap gap-4">
-              <Link href="/produits" className="inline-flex items-center rounded-full bg-paper px-8 py-4 text-sm font-semibold text-ink transition hover:bg-charge hover:text-white">
-                Voir les bornes et les prix
-              </Link>
-              <Link href="/simulateur" className="inline-flex items-center rounded-full border border-line px-8 py-4 text-sm font-medium text-paper transition hover:border-paper">
-                M&apos;aider à choisir
-              </Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink href="/produits" size="lg">Voir les bornes et les prix</ButtonLink>
+              <ButtonLink href="/simulateur" variant="secondary" size="lg">M&apos;aider à choisir</ButtonLink>
             </div>
+            <p className="mt-7 text-sm text-paper/75">
+              Vente et pose par {COMPANY.legalName}. {TRACK_RECORD}.
+            </p>
           </div>
 
-          {(() => {
-            const hero = products[0];
-            const image = hero?.images.find((i) => i.kind === "main") ?? hero?.images[0];
-            return (
-              <div className="relative">
-                <div aria-hidden="true" className="absolute -inset-4 -z-10 rounded-[2.5rem] bg-charge-dim" />
-                {hero && image ? (
-                  <Link href={`/produits/${hero.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-[2rem] bg-ink-raised ring-1 ring-line lg:aspect-[5/4]">
-                    <Image src={image.url} alt={image.alt} fill priority quality={95} sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-                    <span className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4 rounded-2xl bg-ink-soft/95 px-5 py-4 shadow-lg backdrop-blur">
-                      <span className="min-w-0">
-                        <span className="block text-xs uppercase tracking-wide text-fog">{hero.brand.name}</span>
-                        <span className="block truncate font-medium text-paper">{hero.name}</span>
-                      </span>
-                      <span className="shrink-0 font-display text-lg font-semibold text-paper">{formatPrice(hero.price)}</span>
-                    </span>
-                  </Link>
-                ) : (
-                  <div className="aspect-[4/3] rounded-[2rem] bg-ink-raised ring-1 ring-line lg:aspect-[5/4]" />
-                )}
-              </div>
-            );
-          })()}
+          <div className="overflow-hidden rounded-[2rem] border border-line bg-ink-soft">
+            <div className="relative aspect-[4/3] overflow-hidden">
+              <Image src="/images/hero/hero-main.webp" alt="Borne de recharge posée contre un mur en briques, branchée à une voiture électrique" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+            </div>
+            {hero && (
+              <Link href={`/produits/${hero.slug}`} className="group flex items-center justify-between gap-4 px-5 py-4 md:px-6">
+                <span className="min-w-0">
+                  <span className="block text-sm text-fog">Notre sélection</span>
+                  <span className="mt-0.5 line-clamp-2 block font-semibold leading-snug text-paper transition-colors group-hover:text-charge">{hero.name}</span>
+                </span>
+                <span className="flex shrink-0 items-center gap-3 font-display text-xl font-semibold text-paper">
+                  {formatPrice(hero.price)}
+                  <ArrowRight size={20} aria-hidden="true" className="text-charge transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+            )}
+          </div>
         </div>
       </section>
 
       <section aria-label="Nos engagements" className="border-y border-line bg-ink-soft px-6 py-8 md:px-12">
-        <ul className="mx-auto grid max-w-content gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mx-auto grid max-w-content grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
           {[
             [Truck, "Livraison Chronopost", `${formatPrice(SHIPPING_FEE)}, offerte dès ${formatPrice(FREE_SHIPPING_FROM)}`],
             [CreditCard, "Paiement sécurisé", "Carte bancaire, paiement en 3x"],
             [RotateCcw, "14 jours pour changer d'avis", "Après la livraison"],
-            [Wrench, "Installation sur devis", "Par un professionnel"],
+            [Wrench, "Installation sur devis", "Par IRV'OHM, qualifiée IRVE"],
           ].map(([Icon, title, text]) => {
             const I = Icon as typeof Truck;
             return (
-              <li key={title as string} className="flex items-center gap-4">
+              <li key={title as string} className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-charge-dim text-charge"><I size={20} /></span>
                 <span>
                   <span className="block text-sm font-semibold text-paper">{title as string}</span>
-                  <span className="block text-xs text-fog">{text as string}</span>
+                  <span className="block text-sm text-fog">{text as string}</span>
                 </span>
               </li>
             );
@@ -144,11 +140,11 @@ export default async function HomePage() {
       </section>
 
       {products.length > 0 && (
-        <section className="px-6 py-20 md:px-12 md:py-24" aria-label="Sélection">
+        <section className="px-6 py-16 md:px-12 md:py-24" aria-label="Sélection">
           <div className="mx-auto max-w-content">
             <div className="mb-10 flex items-end justify-between gap-6">
-              <h2 className="font-display text-display-3 font-light">Nos bornes de recharge</h2>
-              <Link href="/produits" className="text-sm text-paper/70 underline-offset-4 transition hover:text-paper hover:underline">
+              <h2 className="font-display text-display-3 font-semibold">Nos bornes de recharge</h2>
+              <Link href="/produits" className="shrink-0 py-2 text-sm font-semibold text-charge underline-offset-4 hover:underline">
                 Tout voir
               </Link>
             </div>
@@ -158,21 +154,21 @@ export default async function HomePage() {
       )}
 
       {rayons.length > 0 && (
-        <section id="univers" className="px-6 pb-24 md:px-12 md:pb-28">
+        <section id="univers" className="px-6 pb-16 md:px-12 md:pb-20">
           <div className="mx-auto max-w-content">
-            <h2 className="mb-10 font-display text-display-3 font-light">Où allez-vous recharger ?</h2>
-            <div className="grid gap-4 md:grid-cols-2">
+            <h2 className="mb-10 font-display text-display-3 font-semibold">Où allez-vous recharger ?</h2>
+            <div data-reveal-group className="grid gap-4 md:grid-cols-2">
               {rayons.map((item) => (
                 <Link
                   key={item.slug}
                   href={`/boutique/${item.slug}`}
-                  className="group flex items-start justify-between gap-6 rounded-3xl border border-line bg-ink-soft p-8 transition-colors hover:border-charge md:p-10"
+                  className="group flex items-start justify-between gap-6 rounded-3xl bg-charge-dim p-7 transition-colors hover:bg-[#d8e2ff] md:p-10"
                 >
                   <span>
-                    <span className="block font-display text-2xl">{item.title}</span>
-                    <span className="mt-3 block max-w-md text-sm leading-6 text-paper/65">{item.description}</span>
+                    <span className="block font-display text-2xl font-semibold">{item.title}</span>
+                    <span className="mt-3 block max-w-md text-sm leading-6 text-paper/75">{item.description}</span>
                   </span>
-                  <ArrowRight size={22} aria-hidden="true" className="mt-1 shrink-0 text-charge" />
+                  <ArrowRight size={22} aria-hidden="true" className="mt-1 shrink-0 text-charge transition-transform group-hover:translate-x-1" />
                 </Link>
               ))}
             </div>
@@ -180,23 +176,22 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="bg-ink-raised px-6 py-24 md:px-12 md:py-28">
-        <div className="mx-auto grid max-w-content gap-14 md:grid-cols-[1.1fr_0.9fr] md:items-center">
+      <WaveDivider />
+      <ChargeTime />
+      <WaveDivider className="-mt-px rotate-180 text-night" />
+
+      <section className="px-6 py-14 md:px-12 md:py-20">
+        <div className="mx-auto grid max-w-content gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
           <div>
-            <h2 className="font-display text-display-3 font-light">
+            <h2 className="font-display text-display-3 font-semibold">
               Acheter une borne sans se tromper.
             </h2>
           </div>
-          <div className="space-y-8">
-            {engagements.map(([title, description], index) => (
-              <div key={title} className="border-b border-line pb-7">
-                <div className="flex gap-5">
-                  <span className="pt-1 text-xs text-charge">0{index + 1}</span>
-                  <div>
-                    <h3 className="text-lg font-medium">{title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-paper/60">{description}</p>
-                  </div>
-                </div>
+          <div data-reveal-group>
+            {engagements.map(([title, description]) => (
+              <div key={title} className="border-t border-line py-6">
+                <h3 className="font-display text-xl font-semibold">{title}</h3>
+                <p className="mt-2 max-w-xl leading-7 text-paper/75">{description}</p>
               </div>
             ))}
           </div>
@@ -204,15 +199,15 @@ export default async function HomePage() {
       </section>
 
       {guides.length > 0 && (
-        <section className="px-6 py-24 md:px-12" aria-label="Conseils">
+        <section className="px-6 py-14 md:px-12 md:py-20" aria-label="Conseils">
           <div className="mx-auto max-w-content">
-            <h2 className="mb-8 font-display text-display-3 font-light">Les questions les plus posées</h2>
-            <ul className="grid gap-4 md:grid-cols-3">
+            <h2 className="mb-8 font-display text-display-3 font-semibold">Les questions les plus posées</h2>
+            <ul data-reveal-group className="grid gap-4 md:grid-cols-3">
               {guides.map((g) => (
                 <li key={g.slug}>
-                  <Link href={`/guides/${g.slug}`} className="block h-full rounded-2xl border border-line p-6 transition hover:border-paper/40">
-                    <p className="font-medium text-paper">{g.title}</p>
-                    <p className="mt-2 line-clamp-3 text-sm text-paper/60">{g.excerpt}</p>
+                  <Link href={`/guides/${g.slug}`} className="block h-full rounded-2xl border border-line bg-ink-soft p-6 transition-colors hover:border-charge">
+                    <p className="font-display text-lg font-semibold leading-snug text-paper">{g.title}</p>
+                    <p className="mt-2 line-clamp-3 text-sm leading-6 text-paper/75">{g.excerpt}</p>
                   </Link>
                 </li>
               ))}
@@ -221,19 +216,16 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="px-6 pb-24 md:px-12 md:pb-28">
-        <div className="mx-auto flex max-w-content flex-col justify-between gap-8 rounded-3xl border border-line bg-ink-soft p-8 md:flex-row md:items-center md:p-14">
+      <section className="px-6 pb-14 md:px-12 md:pb-20">
+        <div data-reveal className="mx-auto flex max-w-content flex-col justify-between gap-8 rounded-3xl border border-line bg-ink-soft p-8 md:flex-row md:items-center md:p-14">
           <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-charge">Besoin d’un conseil ?</p>
-            <h2 className="max-w-xl font-display text-display-3 font-light">
+            <h2 className="max-w-xl font-display text-display-3 font-semibold">
               Dites-nous votre voiture et votre logement, nous vous aidons à choisir.
             </h2>
           </div>
-          <Link href="/contact" className="inline-flex shrink-0 items-center justify-center rounded-full bg-charge px-7 py-4 text-sm font-semibold text-white transition hover:bg-charge-bright">
-            Poser une question
-          </Link>
+          <ButtonLink href="/contact" size="lg" className="shrink-0">Poser une question</ButtonLink>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

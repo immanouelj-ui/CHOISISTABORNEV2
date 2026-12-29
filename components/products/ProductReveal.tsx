@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RotateCcw, ShieldCheck, Truck, Wrench } from "lucide-react";
 import type { ProductDTO } from "@/lib/types";
+import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
 import { useCartStore } from "@/lib/cart-store";
@@ -27,6 +28,16 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
   const isCharger = product.productType === "CHARGER";
   const inStock = product.inStock && product.stock > 0;
 
+  // Mobile : la barre d'achat apparaît quand les boutons principaux quittent l'écran.
+  const buyRef = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  useEffect(() => {
+    if (!buyRef.current) return;
+    const observer = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    observer.observe(buyRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   const shipping = shippingCostFor(product.price);
 
   const addToCart = (openDrawer = true) => {
@@ -46,7 +57,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
   };
 
   return (
-    <section className="bg-ink px-6 pb-16 pt-32 md:px-12 md:pb-24 md:pt-36">
+    <section className="bg-ink px-6 pb-16 pt-6 md:px-12 md:pb-24">
       <div className="mx-auto grid max-w-content gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         <div>
           <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-white">
@@ -62,7 +73,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
               />
             )}
             {product.badge && (
-              <span className="absolute left-5 top-5 rounded-full bg-charge px-4 py-1.5 text-xs font-medium text-white">
+              <span className="absolute left-5 top-5 rounded-full bg-charge-dim px-4 py-1.5 text-sm font-semibold text-charge-bright">
                 {product.badge}
               </span>
             )}
@@ -89,14 +100,14 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
         </div>
 
         <div className="lg:pt-4">
-          <p className="mb-3 text-sm font-medium uppercase tracking-wide text-fog">{product.brand.name}</p>
+          <p className="mb-3 text-sm font-medium text-fog">{product.brand.name}</p>
           <h1 className="font-display text-display-3 font-semibold text-paper">{product.name}</h1>
           {product.tagline && <p className="mt-4 max-w-lg leading-7 text-paper/70">{product.tagline}</p>}
 
           <div className="mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-2">
             <span className="font-display text-4xl font-semibold text-paper">{formatPrice(product.price)}</span>
             <span className="text-sm text-fog">TTC</span>
-            {product.powerKw ? <span className="rounded-full bg-ink-raised px-3 py-1 text-sm text-paper/80">{product.powerKw} kW</span> : null}
+            {product.powerKw ? <span className="rounded-full bg-ink-raised px-3 py-1 text-sm text-paper/80">{String(product.powerKw).replace(".", ",")} kW</span> : null}
           </div>
 
           <div className="mt-5 rounded-xl border border-line bg-white p-4">
@@ -107,7 +118,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
             {!inStock && <p className="mt-1 pl-4 text-xs text-fog">Délai estimé : contactez-nous pour connaître la disponibilité.</p>}
           </div>
 
-          <div className="mt-6 flex flex-col gap-3">
+          <div ref={buyRef} className="mt-6 flex flex-col gap-3">
             <Button onClick={() => addToCart()} size="lg" className="w-full">Ajouter au panier</Button>
             <Button onClick={buyNow} variant="secondary" size="lg" className="w-full">Acheter maintenant</Button>
           </div>
@@ -133,6 +144,13 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
             )}
           </ul>
         </div>
+      </div>
+      <div
+        {...inertWhen(!showBar)}
+        className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-ink-soft px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,26,63,0.08)] transition-transform duration-500 ease-premium lg:hidden ${showBar ? "translate-y-0" : "translate-y-full"}`}
+      >
+        <span className="font-display text-xl font-semibold text-paper">{formatPrice(product.price)}</span>
+        <Button onClick={() => addToCart()}>Ajouter au panier</Button>
       </div>
     </section>
   );

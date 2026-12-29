@@ -10,7 +10,7 @@ export default function ProductGrid({ products, compact = false }: { products: P
     );
   }
   return (
-    <div className={`grid grid-cols-2 gap-6 ${compact ? "sm:grid-cols-3" : "lg:grid-cols-4"}`}>
+    <div data-reveal-group className={`grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 ${compact ? "sm:grid-cols-3" : "lg:grid-cols-4"}`}>
       {products.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}

@@ -51,7 +51,7 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
   const specs =
     product.productType === "CHARGER"
       ? [
-          { label: "Puissance", value: `${product.powerKw ?? "—"} kW` },
+          { label: "Puissance", value: product.powerKw ? `${String(product.powerKw).replace(".", ",")} kW` : "—" },
           { label: "Phase", value: phaseLabel[product.phase] ?? product.phase },
           { label: "Connectivité", value: connectivityLabel[product.connectivity] ?? product.connectivity },
           { label: "Raccordement au véhicule", value: connector },
@@ -65,13 +65,13 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
   return (
     <div ref={ref}>
       {detail && (
-        <section data-pg-panel className="grid gap-8 bg-ink px-6 py-24 md:grid-cols-2 md:items-center md:px-12">
+        <section data-pg-panel className="grid gap-8 bg-ink px-6 py-16 md:py-24 md:grid-cols-2 md:items-center md:px-12">
           <div data-pg-img className="relative aspect-square overflow-hidden rounded-3xl">
             <Image src={detail.url} alt={detail.alt} fill sizes="(min-width: 768px) 45vw, 90vw" className="object-cover" />
           </div>
           <div data-pg-text>
             <p className="mb-3 text-sm text-fog">En détail</p>
-            <h2 className="mb-4 font-display text-display-3 font-light text-paper">
+            <h2 className="mb-4 font-display text-display-3 font-semibold text-paper">
               {product.productType === "CHARGER" ? "Présentation du produit" : "Pensé pour votre quotidien."}
             </h2>
             <p className="max-w-md text-paper/70">{product.description}</p>
@@ -91,15 +91,14 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
         </section>
       )}
 
-      <section data-pg-panel className="bg-ink-soft px-6 py-24 md:px-12">
+      <section data-pg-panel className="bg-ink-soft px-6 py-16 md:px-12 md:py-24">
         <div data-pg-text className="mx-auto max-w-content">
-          <p className="mb-3 text-sm text-fog">Caractéristiques</p>
-          <h2 className="mb-10 font-display text-display-3 font-light text-paper">Détails techniques</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 className="mb-10 font-display text-display-3 font-semibold text-paper">Détails techniques</h2>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {specs.map((s) => (
-              <div key={s.label} className="rounded-2xl border border-line px-5 py-6">
-                <p className="text-xs uppercase tracking-wide text-fog">{s.label}</p>
-                <p className="mt-2 text-lg text-paper">{s.value}</p>
+              <div key={s.label} className="rounded-2xl border border-line p-4 sm:px-5 sm:py-6">
+                <p className="text-sm text-fog">{s.label}</p>
+                <p className="mt-1.5 font-semibold text-paper sm:text-lg">{s.value}</p>
               </div>
             ))}
           </div>
@@ -118,10 +117,10 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
       </section>
 
       {installation && (
-        <section data-pg-panel className="grid gap-8 bg-ink px-6 py-24 md:grid-cols-2 md:items-center md:px-12">
+        <section data-pg-panel className="grid gap-8 bg-ink px-6 py-16 md:py-24 md:grid-cols-2 md:items-center md:px-12">
           <div data-pg-text className="order-2 md:order-1">
             <p className="mb-3 text-sm text-fog">Installation</p>
-            <h2 className="mb-4 font-display text-display-3 font-light text-paper">
+            <h2 className="mb-4 font-display text-display-3 font-semibold text-paper">
               Posée par un professionnel qualifié IRVE.
             </h2>
             <p className="max-w-md text-paper/70">

@@ -22,7 +22,7 @@ export default function ConfidentialitePage() {
     <div className="min-h-screen bg-ink px-6 pb-24 pt-32 md:px-12">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
-        <h1 className="font-display text-display-3 font-light text-paper">Politique de confidentialité</h1>
+        <h1 className="font-display text-display-3 font-semibold text-paper">Politique de confidentialité</h1>
         <div className="mt-10 space-y-8">
           {SECTIONS.map((section, index) => (
             <div key={section.title}>

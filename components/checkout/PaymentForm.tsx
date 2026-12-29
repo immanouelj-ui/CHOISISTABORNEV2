@@ -54,7 +54,7 @@ function PayButton({ total, orderNumber }: { total: number; orderNumber: string 
       <button
         type="submit"
         disabled={!stripe || loading}
-        className="w-full rounded-full bg-paper px-6 py-4 font-medium text-ink transition-opacity hover:opacity-90 disabled:opacity-50"
+        className="w-full rounded-full btn-wave btn-wave-primary bg-paper px-6 py-4 font-medium text-white disabled:opacity-50"
       >
         {loading ? "Paiement en cours…" : `Payer ${formatPrice(total)}`}
       </button>

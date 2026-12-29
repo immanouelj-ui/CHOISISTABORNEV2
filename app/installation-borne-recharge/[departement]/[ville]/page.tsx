@@ -105,10 +105,7 @@ export default async function CityInstallationPage({
         )}
 
         <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
-        <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">
-          Installation borne de recharge — {city.department.name}
-        </p>
-        <h1 className="max-w-3xl font-display text-display-2 font-light text-paper">Installateur de borne de recharge à {city.name}</h1>
+        <h1 className="max-w-3xl font-display text-display-2 font-semibold text-paper">Installateur de borne de recharge à {city.name}</h1>
         <p className="mt-6 max-w-2xl text-lg text-paper/75">{withoutNetworkClaims(localPage.intro)}</p>
         <p className="mt-4 text-sm text-paper/75">
           {COMPANY.legalName}, basée à {COMPANY.city}. {TRACK_RECORD}.{" "}
@@ -159,7 +156,7 @@ export default async function CityInstallationPage({
 
         {faqEntries.length > 0 && (
           <div className="mt-24 max-w-3xl">
-            <h2 className="mb-8 font-display text-display-3 font-light text-paper">
+            <h2 className="mb-8 font-display text-display-3 font-semibold text-paper">
               Questions fréquentes — {city.name}
             </h2>
             <div className="space-y-4">
