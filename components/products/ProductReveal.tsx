@@ -38,6 +38,16 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
     return () => observer.disconnect();
   }, []);
 
+  // Le bandeau cookies se place au-dessus de cette barre au lieu de la recouvrir.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    if (showBar) root.setProperty("--buy-bar", "4.5rem");
+    else root.removeProperty("--buy-bar");
+    return () => {
+      root.removeProperty("--buy-bar");
+    };
+  }, [showBar]);
+
   const shipping = shippingCostFor(product.price);
 
   const addToCart = (openDrawer = true) => {
