@@ -56,11 +56,17 @@ export default async function ProduitsPage({ searchParams }: { searchParams: Sea
       <div className="mx-auto max-w-content">
         <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-charge">La boutique IRV’OHM</p>
         <h1 className="mb-3 max-w-3xl font-display text-display-2 font-semibold text-paper">
-          Tout pour la recharge de votre voiture électrique.
+          Bornes de recharge pour voiture électrique
         </h1>
         <p className="mb-10 max-w-2xl text-base leading-7 text-paper/70">
-          Accessoires, rangement, protections et bornes de recharge AC : une sélection claire, avec la compatibilité
-          indiquée sur chaque produit.
+          Bornes 7,4 kW monophasées et 22 kW triphasées, pour la maison, la copropriété ou l&apos;entreprise. Vous hésitez ?
+          Le{" "}
+          <Link href="/simulateur" className="underline underline-offset-4 hover:text-paper">simulateur</Link> vous aide à
+          choisir, et le{" "}
+          <Link href="/guides/prix-installation-borne-de-recharge" className="underline underline-offset-4 hover:text-paper">
+            guide des prix
+          </Link>{" "}
+          détaille le coût de la pose.
         </p>
 
         {!filtered && visibleCategories.length > 0 && (
