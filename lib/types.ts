@@ -48,7 +48,7 @@ export const formatPrice = (value: number) =>
   }).format(value);
 
 export const connectivityLabel: Record<string, string> = {
-  none: "Sans connectivité",
+  none: "Sans Wi-Fi",
   wifi: "Wi-Fi",
   wifi_bluetooth: "Wi-Fi + Bluetooth",
   wifi_4g: "Wi-Fi + 4G",
