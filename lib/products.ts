@@ -29,7 +29,7 @@ function toProductDTO(product: PrismaProduct): ProductDTO {
     slug: product.slug,
     name: product.name,
     tagline: product.shortDescription ?? null,
-    description: product.description,
+    description: product.description.replace(/\*\*/g, ""),
     price: product.priceTTC,
     compareAtPrice: product.compareAtPrice ?? null,
     powerKw: product.powerKw ?? null,

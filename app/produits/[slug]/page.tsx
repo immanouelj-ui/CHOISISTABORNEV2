@@ -63,7 +63,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
       mpn: product.reference,
       brand: { "@type": "Brand", name: product.brand.name },
       category: product.category.name,
-      image: product.images.map((i) => i.url),
+      image: product.images.map((i) => new URL(i.url, SITE_URL).toString()),
       url: `${SITE_URL}/produits/${product.slug}`,
       offers: {
         "@type": "Offer",
