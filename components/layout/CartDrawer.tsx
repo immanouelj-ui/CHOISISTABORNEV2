@@ -48,8 +48,8 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Votre panier"
-        className={`fixed right-0 top-0 z-[90] flex h-[100dvh] w-full max-w-md flex-col border-l border-line bg-ink-soft shadow-2xl transition-transform duration-500 ease-out ${
-          isOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed right-0 top-0 z-[90] flex h-[100dvh] w-full max-w-md flex-col border-l border-line bg-ink-soft transition-transform duration-500 ease-out ${
+          isOpen ? "translate-x-0 shadow-2xl" : "translate-x-full"
         }`}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-line px-6 py-6">

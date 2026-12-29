@@ -71,7 +71,7 @@ export async function POST(request: Request) {
       },
     });
 
-    void sendWelcomeEmail({ to: authData.user.email ?? data.email.toLowerCase(), name: data.name });
+    await sendWelcomeEmail({ to: authData.user.email ?? data.email.toLowerCase(), name: data.name });
 
     const response = NextResponse.json({
       user: { id: authData.user.id, email: authData.user.email, name: data.name },

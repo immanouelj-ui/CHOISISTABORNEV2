@@ -1,11 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGsapContext } from "@/components/animations/useGsapContext";
-
-gsap.registerPlugin(ScrollTrigger);
+import { COMPANY, QUALIFICATION, companyAddress, phoneHref } from "@/lib/company";
 
 const COLUMNS = [
   {
@@ -47,42 +41,28 @@ const COLUMNS = [
 const LEGAL_LINKS = [
   { label: "Mentions légales", href: "/mentions-legales" },
   { label: "CGV", href: "/cgv" },
+  { label: "Livraison et retours", href: "/cgv#retractation" },
   { label: "Politique de confidentialité", href: "/confidentialite" },
   { label: "Gestion des cookies", href: "/cookies" },
   { label: "Contact", href: "/contact" },
 ];
 
 export default function Footer() {
-  const ref = useGsapContext<HTMLElement>(({ reduced }) => {
-    gsap.fromTo(
-      "[data-footer-reveal]",
-      { y: reduced ? 0 : 60, opacity: reduced ? 1 : 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.9,
-        ease: "power3.out",
-        stagger: 0.08,
-        scrollTrigger: { trigger: ref.current, start: "top 85%" },
-      },
-    );
-  }, []);
-
   return (
-    <footer ref={ref} className="border-t border-line bg-ink px-6 pt-20 pb-10 md:px-12">
+    <footer className="border-t border-line bg-ink px-6 pt-20 pb-10 md:px-12">
       <div className="mx-auto max-w-content">
-        <p data-footer-reveal className="mb-10 max-w-xl text-lg text-paper/80">
+        <p className="mb-10 max-w-xl text-lg text-paper/80">
           Votre prochaine recharge commence ici.
         </p>
 
-        <div data-footer-reveal className="mb-16">
+        <div className="mb-16">
           <h2 className="font-display text-[13vw] leading-[0.85] tracking-tight text-paper md:text-[9rem]">
             choisis<span className="text-fog">ta</span>
             <span className="font-extrabold">borne</span>
           </h2>
         </div>
 
-        <div data-footer-reveal className="grid grid-cols-2 gap-8 border-t border-line pt-10 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-8 border-t border-line pt-10 md:grid-cols-4">
           {COLUMNS.map((col) => (
             <div key={col.title}>
               <h3 className="mb-4 text-sm text-fog">{col.title}</h3>
@@ -100,10 +80,21 @@ export default function Footer() {
         </div>
 
         <div
-          data-footer-reveal
           className="mt-16 flex flex-col gap-4 border-t border-line pt-6 text-xs text-fog md:flex-row md:items-center md:justify-between"
         >
-          <p>© {new Date().getFullYear()} CHOISISTABORNE. Tous droits réservés.</p>
+          <div className="space-y-1">
+            {(COMPANY.phone || COMPANY.email) && (
+              <p className="flex flex-wrap gap-x-4 text-sm text-paper">
+                {COMPANY.phone && <a href={phoneHref()} className="hover:text-charge">{COMPANY.phone}</a>}
+                {COMPANY.email && <a href={`mailto:${COMPANY.email}`} className="hover:text-charge">{COMPANY.email}</a>}
+              </p>
+            )}
+            {COMPANY.legalName && (
+              <p>{[COMPANY.legalName, companyAddress(), COMPANY.siret && `SIRET ${COMPANY.siret}`].filter(Boolean).join(" · ")}</p>
+            )}
+            <p><a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-paper">{QUALIFICATION.label}</a></p>
+            <p>© {new Date().getFullYear()} CHOISISTABORNE. Tous droits réservés.</p>
+          </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {LEGAL_LINKS.map((l) => (
               <li key={l.href}>

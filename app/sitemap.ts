@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { getAllProducts, getCategoriesWithCounts } from "@/lib/products";
 import { getAllDepartments, getPublishedBlogPosts } from "@/lib/content";
 
+import { GUIDE_CONTENT } from "@/lib/guide-content";
 import { SITE_URL } from "@/lib/site";
 
 // Le sitemap lit Prisma/Supabase : il doit être généré à la demande,
@@ -80,9 +81,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const guideRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${SITE_URL}/guides/${post.slug}`,
-    lastModified: post.updatedAt,
+    lastModified: GUIDE_CONTENT[post.slug]?.updatedAt ?? post.updatedAt,
     changeFrequency: "monthly",
-    priority: 0.6,
+    priority: GUIDE_CONTENT[post.slug] ? 0.8 : 0.5,
   }));
 
   return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...departmentRoutes, ...cityRoutes, ...guideRoutes];

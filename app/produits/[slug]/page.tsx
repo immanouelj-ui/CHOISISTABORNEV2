@@ -6,6 +6,7 @@ import ProductGrid from "@/components/products/ProductGrid";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { getCrossSellProducts, getProductBySlug, getRelatedProducts } from "@/lib/products";
 import { SITE_URL } from "@/lib/site";
+import { WITHDRAWAL_DAYS, shippingCostFor } from "@/lib/shipping";
 import { formatPrice } from "@/lib/types";
 
 // Les fiches produits utilisent Prisma/Supabase à la demande.
@@ -73,6 +74,19 @@ export default async function ProductPage({ params }: { params: { slug: string }
           product.inStock && product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/BackOrder",
         url: `${SITE_URL}/produits/${product.slug}`,
         seller: { "@type": "Organization", name: "CHOISISTABORNE" },
+        shippingDetails: {
+          "@type": "OfferShippingDetails",
+          shippingRate: { "@type": "MonetaryAmount", value: shippingCostFor(product.price), currency: "EUR" },
+          shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" },
+        },
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          applicableCountry: "FR",
+          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+          merchantReturnDays: WITHDRAWAL_DAYS,
+          returnMethod: "https://schema.org/ReturnByMail",
+          returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+        },
       },
     },
     breadcrumbJsonLd(crumbs, SITE_URL),

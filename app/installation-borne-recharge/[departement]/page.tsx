@@ -4,21 +4,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
-import { getDepartmentBySlug, getGuidesForCity } from "@/lib/content";
+import { getDepartmentBySlug, getGuidesForLocalPages, withoutNetworkClaims } from "@/lib/content";
 import { pickShowcaseImage } from "@/lib/images";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// Page mise en cache et recalculée au plus une fois par heure : réponse rapide pour Google et les visiteurs.
+export const revalidate = 3600;
+export const generateStaticParams = () => [];
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export async function generateMetadata({ params }: { params: { departement: string } }): Promise<Metadata> {
   const department = await getDepartmentBySlug(params.departement);
   if (!department) return {};
-  const title = `Installation borne de recharge ${department.name}`;
-  const description = `Installateur de borne de recharge qualifié IRVE dans le département ${department.name}. Devis gratuit et intervention rapide.`;
+  const title = `Installateur de borne de recharge ${department.name} (${department.code})`;
+  const description = `Pose de borne de recharge dans le département ${department.name} : maison, copropriété et entreprise. Prix indicatifs, étapes et devis gratuit.`;
   return {
-    title,
+    // Sans le nom du site : Google coupe les titres au-delà d'environ 60 caractères.
+    title: { absolute: title },
     description,
     alternates: { canonical: `/installation-borne-recharge/${department.slug}` },
     openGraph: { title, description, images: [pickShowcaseImage(department.slug)] },
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: { params: { departement: stri
 export default async function DepartmentPage({ params }: { params: { departement: string } }) {
   const department = await getDepartmentBySlug(params.departement);
   if (!department) notFound();
-  const guides = await getGuidesForCity(department.slug);
+  const guides = await getGuidesForLocalPages();
   const heroImage = pickShowcaseImage(department.slug);
 
   const crumbs = [
@@ -49,7 +51,7 @@ export default async function DepartmentPage({ params }: { params: { departement
         <h1 className="font-display text-display-2 font-light text-paper">
           Installation de borne de recharge — {department.name}
         </h1>
-        {department.intro && <p className="mt-6 max-w-2xl text-paper/70">{department.intro}</p>}
+        {department.intro && <p className="mt-6 max-w-2xl text-paper/70">{withoutNetworkClaims(department.intro)}</p>}
 
         <div className="mt-12 flex flex-wrap gap-4">
           <ButtonLink href="/installation#devis" size="lg">Demander un devis</ButtonLink>

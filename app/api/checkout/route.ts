@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { createStripePaymentIntent } from "@/lib/stripe";
+import { shippingCostFor } from "@/lib/shipping";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -102,7 +103,7 @@ export async function POST(request: Request) {
 
     const subtotalTTC = Number(orderItems.reduce((sum, item) => sum + item.totalTTC, 0).toFixed(2));
     const subtotalHT = Number(orderItems.reduce((sum, item) => sum + item.totalHT, 0).toFixed(2));
-    const shippingCost = subtotalTTC >= 1000 ? 0 : 9.90;
+    const shippingCost = shippingCostFor(subtotalTTC);
     const totalTTC = Number((subtotalTTC + shippingCost).toFixed(2));
     const taxAmount = Number((subtotalTTC - subtotalHT).toFixed(2));
     const orderNumber = `CT-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Minus, Plus, X } from "lucide-react";
 import { useCartStore, cartTotal } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/types";
+import { FREE_SHIPPING_FROM, shippingCostFor } from "@/lib/shipping";
 import { ButtonLink } from "@/components/ui/Button";
 import CartInstallCrossSell from "@/components/installation/CartInstallCrossSell";
 import PaymentBadges from "@/components/checkout/PaymentBadges";
@@ -59,9 +60,9 @@ export default function PanierPage() {
             <div className="h-fit rounded-3xl border border-line p-8">
               <h2 className="mb-6 font-display text-xl text-paper">Récapitulatif</h2>
               <div className="mb-2 flex justify-between text-sm text-paper/70"><span>Sous-total</span><span>{formatPrice(total)}</span></div>
-              <div className="mb-2 flex justify-between text-sm text-paper/70"><span>Livraison Chronopost</span><span>{total >= 1000 ? <span className="font-semibold text-emerald-400">Offerte</span> : formatPrice(9.90)}</span></div>
-              <p className="mb-6 text-xs text-paper/40">Livraison offerte dès 1 000 € d’achats.</p>
-              <div className="mb-8 flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total estimé</span><span>{formatPrice(total + (total >= 1000 ? 0 : 9.90))}</span></div>
+              <div className="mb-2 flex justify-between text-sm text-paper/70"><span>Livraison Chronopost</span><span>{shippingCostFor(total) === 0 ? <span className="font-semibold text-emerald-700">Offerte</span> : formatPrice(shippingCostFor(total))}</span></div>
+              <p className="mb-6 text-xs text-fog">Livraison offerte dès {formatPrice(FREE_SHIPPING_FROM)} d’achats.</p>
+              <div className="mb-8 flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total estimé</span><span>{formatPrice(total + shippingCostFor(total))}</span></div>
               <ButtonLink href="/commande" className="w-full" size="lg">Passer au paiement</ButtonLink>
               <PaymentBadges className="mt-4 justify-center text-center" />
             </div>

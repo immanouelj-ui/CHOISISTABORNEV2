@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { pushLeadToCrm } from "@/lib/crm";
-import { sendQuoteRequestConfirmationEmail } from "@/lib/email";
+import { sendAdminLeadEmail, sendQuoteRequestConfirmationEmail } from "@/lib/email";
 
 export { LEAD_STATUSES, LEAD_STATUS_LABELS } from "@/lib/lead-status";
 export type { LeadStatus } from "@/lib/lead-status";
@@ -65,11 +65,16 @@ export async function createInstallationRequest(input: CreateLeadInput) {
     input.hasBornAlready ? "Possède déjà sa borne, cherche uniquement l'installation." : undefined,
   ].filter(Boolean);
 
-  void sendQuoteRequestConfirmationEmail({
-    to: input.email,
-    firstName: input.firstName,
-    productName: input.productName,
-  });
+  // Attendu, et non lancé en arrière-plan : une fonction serverless peut être
+  // gelée dès la réponse envoyée, et l'e-mail ne partirait jamais.
+  await Promise.all([
+    sendQuoteRequestConfirmationEmail({
+      to: input.email,
+      firstName: input.firstName,
+      productName: input.productName,
+    }),
+    sendAdminLeadEmail(input),
+  ]);
 
   await pushLeadToCrm({
     prenom: input.firstName,

@@ -5,6 +5,7 @@ import { CheckCircle2, MapPin } from "lucide-react";
 import InstallationRequestForm from "@/components/installation/InstallationRequestForm";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { prisma } from "@/lib/prisma";
+import { COMPANY, QUALIFICATION, TRACK_RECORD, phoneHref } from "@/lib/company";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -14,11 +15,11 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   title: "Installation de borne de recharge par un professionnel qualifié",
   description:
-    "Achetez votre borne de recharge sur CHOISISTABORNE et faites-la installer par un professionnel IRVE. Devis gratuit, intervention en maison, appartement, copropriété ou entreprise.",
+    "Faites installer votre borne de recharge par un professionnel qualifié IRVE : maison, copropriété ou entreprise. Devis gratuit et sans engagement.",
   alternates: { canonical: "/installation" },
   openGraph: {
     title: "Installation de borne de recharge — CHOISISTABORNE",
-    description: "Devis gratuit et mise en relation avec un installateur IRVE près de chez vous.",
+    description: "Devis gratuit pour la pose de votre borne par un professionnel qualifié IRVE.",
     images: ["/images/products/chargepoint-home-flex-installation.webp"],
   },
 };
@@ -26,13 +27,13 @@ export const metadata: Metadata = {
 const STEPS = [
   { title: "Choisissez votre borne", text: "Sélectionnez la borne adaptée à votre véhicule et à votre logement dans notre catalogue." },
   { title: "Décrivez votre besoin", text: "Renseignez votre adresse, votre type de logement et la puissance souhaitée en 2 minutes." },
-  { title: "Nous vous mettons en relation", text: "Un installateur qualifié IRVE de notre réseau vous contacte pour établir un devis personnalisé." },
+  { title: "Nous étudions votre projet", text: "L'équipe IRV'OHM vous contacte pour préciser votre besoin et établir un devis personnalisé." },
   { title: "Votre installation est planifiée", text: "Vous validez le devis et convenez ensemble d'une date d'intervention." },
   { title: "Votre borne est installée", text: "L'installateur pose et met en service votre borne dans le respect des normes en vigueur." },
 ];
 
 const ADVANTAGES = [
-  "Installateurs qualifiés IRVE (Infrastructures de Recharge pour Véhicules Électriques)",
+  "Pose par un professionnel qualifié IRVE (Infrastructures de Recharge pour Véhicules Électriques)",
   "Devis gratuit et sans engagement",
   "Intervention en maison, appartement, copropriété ou entreprise",
   "Éligibilité aux aides à l'installation lorsque votre situation le permet",
@@ -104,7 +105,7 @@ export default async function InstallationPage({
             sizes="100vw"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-ink/50" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/80 to-ink/80" />
         </div>
         <div className="container-content relative z-10 w-full pb-16 pt-32">
           <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
@@ -113,11 +114,19 @@ export default async function InstallationPage({
             Vous avez votre borne. Nous pouvons aussi l&apos;installer.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-paper/75">
-            Un réseau d&apos;installateurs qualifiés IRVE partout en France, pour une pose rapide et conforme aux normes.
+            {COMPANY.legalName}, notre entreprise d&apos;installation basée à {COMPANY.city}, étudie votre projet
+            partout en France.
           </p>
-          <div className="mt-8 flex flex-wrap gap-4">
+          <p className="mt-3 text-sm text-paper/75">
+            {TRACK_RECORD}.{" "}
+            <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-paper">{QUALIFICATION.label}</a>
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             <a href="#devis" className="inline-flex items-center gap-2 rounded-full bg-paper px-8 py-4 text-sm font-medium text-ink transition-colors duration-300 hover:bg-charge hover:text-paper">
               Demander un devis d&apos;installation
+            </a>
+            <a href={phoneHref()} className="text-sm font-medium text-paper underline-offset-4 hover:underline">
+              Appeler le {COMPANY.phone}
             </a>
             <Link href="/produits" className="text-sm text-paper/70 underline-offset-4 hover:text-paper hover:underline">
               Découvrir les bornes

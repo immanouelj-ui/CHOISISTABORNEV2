@@ -32,7 +32,7 @@ export default async function InstallationDepartmentsIndexPage() {
           Installation de borne de recharge, département par département
         </h1>
         <p className="mt-6 max-w-2xl text-paper/70">
-          Notre réseau d&apos;installateurs qualifiés IRVE intervient dans les départements et villes ci-dessous.
+          IRV&apos;OHM, notre entreprise d&apos;installation qualifiée IRVE, étudie vos projets dans les départements et villes ci-dessous.
           Sélectionnez votre secteur pour connaître nos solutions et demander un devis.
         </p>
 

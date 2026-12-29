@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ShieldCheck, Truck, Wrench } from "lucide-react";
+import { RotateCcw, ShieldCheck, Truck, Wrench } from "lucide-react";
 import type { ProductDTO } from "@/lib/types";
 import { formatPrice } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
 import { useCartStore } from "@/lib/cart-store";
+import { FREE_SHIPPING_FROM, WITHDRAWAL_DAYS, shippingCostFor } from "@/lib/shipping";
 import PaymentBadges from "@/components/checkout/PaymentBadges";
 
 /**
@@ -26,7 +27,9 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
   const isCharger = product.productType === "CHARGER";
   const inStock = product.inStock && product.stock > 0;
 
-  const addToCart = () => {
+  const shipping = shippingCostFor(product.price);
+
+  const addToCart = (openDrawer = true) => {
     addItem({
       productId: product.id,
       slug: product.slug,
@@ -34,11 +37,11 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
       brand: product.brand.name,
       price: product.price,
       image: main?.url ?? "",
-    });
+    }, 1, openDrawer);
   };
 
   const buyNow = () => {
-    addToCart();
+    addToCart(false);
     router.push("/commande");
   };
 
@@ -99,21 +102,24 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
           <div className="mt-5 rounded-xl border border-line bg-white p-4">
             <p className={`flex items-center gap-2 text-sm font-semibold ${inStock ? "text-emerald-700" : "text-charge-bright"}`}>
               <span aria-hidden="true" className={`h-2 w-2 rounded-full ${inStock ? "bg-emerald-600" : "bg-charge"}`} />
-              {inStock ? "En stock — prêt à être expédié" : "Disponible sur commande"}
+              {inStock ? `En stock — expédition estimée sous ${product.leadTimeDays} jour${product.leadTimeDays > 1 ? "s" : ""} ouvré${product.leadTimeDays > 1 ? "s" : ""}` : "Disponible sur commande"}
             </p>
             {!inStock && <p className="mt-1 pl-4 text-xs text-fog">Délai estimé : contactez-nous pour connaître la disponibilité.</p>}
           </div>
 
           <div className="mt-6 flex flex-col gap-3">
-            <Button onClick={addToCart} size="lg" className="w-full">Ajouter au panier</Button>
+            <Button onClick={() => addToCart()} size="lg" className="w-full">Ajouter au panier</Button>
             <Button onClick={buyNow} variant="secondary" size="lg" className="w-full">Acheter maintenant</Button>
           </div>
           <PaymentBadges className="mt-4" />
 
           <ul className="mt-8 space-y-3 border-t border-line pt-8 text-sm text-paper/80">
-            <li className="flex items-start gap-3"><Check size={18} className="mt-0.5 shrink-0 text-charge" /> Compatibilité indiquée dans les caractéristiques</li>
-            <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-charge" /> Paiement sécurisé</li>
-            <li className="flex items-start gap-3"><Truck size={18} className="mt-0.5 shrink-0 text-charge" /> Frais et délais de livraison indiqués avant validation</li>
+            <li className="flex items-start gap-3">
+              <Truck size={18} className="mt-0.5 shrink-0 text-charge" />
+              {shipping === 0 ? "Livraison Chronopost offerte" : `Livraison Chronopost ${formatPrice(shipping)}, offerte dès ${formatPrice(FREE_SHIPPING_FROM)} d'achats`}
+            </li>
+            <li className="flex items-start gap-3"><RotateCcw size={18} className="mt-0.5 shrink-0 text-charge" /> {WITHDRAWAL_DAYS} jours pour changer d&apos;avis après la livraison</li>
+            <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-charge" /> Garantie légale de conformité de 2 ans</li>
             {isCharger && (
               <li className="flex items-start gap-3">
                 <Wrench size={18} className="mt-0.5 shrink-0 text-charge" />

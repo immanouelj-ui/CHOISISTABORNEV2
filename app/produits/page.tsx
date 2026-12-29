@@ -23,9 +23,9 @@ const FILTER_KEYS = ["q", "category", "brand", "minPower", "maxPrice", "connecti
 export function generateMetadata({ searchParams }: { searchParams: SearchParams }): Metadata {
   const filtered = FILTER_KEYS.some((key) => Boolean(searchParams[key]));
   return {
-    title: "Boutique : accessoires et bornes de recharge pour voiture électrique",
+    title: "Bornes de recharge pour voiture électrique : prix et modèles",
     description:
-      "Enrouleurs de câble, abris pour borne, câbles Type 2, protections et bornes de recharge AC. Toute la recharge électrique au même endroit.",
+      "Comparez les bornes de recharge 7,4 kW et 22 kW Schneider, Wallbox, Hager, Legrand, Teltonika et V2C. Prix TTC et paiement sécurisé.",
     // Toutes les combinaisons de filtres pointent vers la page sans filtre et ne sont pas indexées.
     alternates: { canonical: "/produits" },
     robots: filtered ? { index: false, follow: true } : undefined,

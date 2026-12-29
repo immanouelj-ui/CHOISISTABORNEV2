@@ -29,6 +29,11 @@ export type ProductDTO = {
   brand: { id: string; name: string; slug: string };
   category: { id: string; name: string; slug: string };
   images: ProductImageDTO[];
+  leadTimeDays: number;
+  connectorType: string;
+  cableLengthMeters: number | null;
+  /** Renseigné uniquement sur la fiche produit. */
+  specifications?: { group: string; name: string; value: string }[];
 };
 
 export const isCharger = (p: { productType: string }) => p.productType === "CHARGER";
@@ -37,7 +42,9 @@ export const formatPrice = (value: number) =>
   new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency: "EUR",
-    maximumFractionDigits: 0,
+    // 749 € reste « 749 € », mais 9,90 € ne doit jamais s'afficher « 10 € ».
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
   }).format(value);
 
 export const connectivityLabel: Record<string, string> = {
@@ -56,4 +63,5 @@ export const installationLabel: Record<string, string> = {
 export const phaseLabel: Record<string, string> = {
   monophase: "Monophasé",
   triphase: "Triphasé",
+  mono_tri: "Monophasé ou triphasé",
 };

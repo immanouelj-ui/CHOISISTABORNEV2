@@ -37,20 +37,24 @@ function toProductDTO(product: PrismaProduct): ProductDTO {
     reference: product.reference,
     updatedAt: product.updatedAt.toISOString(),
     inStock: product.inStock && product.stock > 0,
-    phase: product.phaseType === "MONO" ? "monophase" : "triphase",
+    phase: product.phaseType === "MONO" ? "monophase" : product.phaseType === "MONO_TRI" ? "mono_tri" : "triphase",
     connectivity: product.has4G
       ? "wifi_4g"
       : product.hasWifi
         ? "wifi"
         : "none",
     installation: "les_deux",
+    // « Meilleure vente » serait trompeur sans ventes réelles pour le prouver.
     badge: product.isBestSeller
-      ? "Meilleure vente"
+      ? "Notre sélection"
       : product.isFeatured
         ? "Nouveau"
         : null,
     featured: product.isFeatured,
     stock: product.stock,
+    leadTimeDays: product.leadTimeDays,
+    connectorType: product.connectorType,
+    cableLengthMeters: product.cableLengthMeters ?? null,
     brand: {
       id: product.brand.id,
       name: product.brand.name,
@@ -113,10 +117,14 @@ export async function getProductBySlug(
 ): Promise<ProductDTO | null> {
   const product = await prisma.product.findFirst({
     where: { slug, isActive: true },
-    include,
+    include: { ...include, specifications: { orderBy: { order: "asc" } } },
   });
 
-  return product ? toProductDTO(product as PrismaProduct) : null;
+  if (!product) return null;
+  return {
+    ...toProductDTO(product as PrismaProduct),
+    specifications: product.specifications.map(({ group, name, value }) => ({ group, name, value })),
+  };
 }
 
 export async function getRelatedProducts(
@@ -258,4 +266,14 @@ export async function getCrossSellProducts(product: ProductDTO, limit = 4): Prom
     orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
   });
   return accessories.map((item) => toProductDTO(item as PrismaProduct));
+}
+
+/** Bornes en stock à proposer sous un guide : modèles partagés pour les sujets pro, résidentiels sinon. */
+export async function getChargersForGuide(slug: string, limit = 3): Promise<ProductDTO[]> {
+  const isPro = /entreprise|collaborateur|salarie|copropriete|parking|supervision|flotte|partage/.test(slug);
+  const wanted = isPro ? "bornes-professionnelles" : "bornes-residentielles";
+  const chargers = (await getAllProducts()).filter((p) => p.productType === "CHARGER" && p.powerKw && p.inStock);
+  return chargers
+    .sort((a, b) => Number(b.category.slug === wanted) - Number(a.category.slug === wanted) || a.price - b.price)
+    .slice(0, limit);
 }

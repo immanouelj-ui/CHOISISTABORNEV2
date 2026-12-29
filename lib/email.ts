@@ -1,4 +1,10 @@
 import { Resend } from "resend";
+import { COMPANY, companyAddress } from "@/lib/company";
+import { formatPrice } from "@/lib/types";
+import { WITHDRAWAL_DAYS } from "@/lib/shipping";
+
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const FROM_ADDRESS = process.env.RESEND_FROM_EMAIL || "CHOISISTABORNE <onboarding@resend.dev>";
 
@@ -23,7 +29,7 @@ function emailLayout(bodyHtml: string) {
   `;
 }
 
-async function send(input: { to: string; subject: string; html: string }) {
+async function send(input: { to: string; subject: string; html: string; replyTo?: string }) {
   const client = getClient();
   if (!client) {
     console.warn(`RESEND_API_KEY is not configured — email "${input.subject}" skipped`);
@@ -31,7 +37,15 @@ async function send(input: { to: string; subject: string; html: string }) {
   }
 
   try {
-    await client.emails.send({ from: FROM_ADDRESS, to: input.to, subject: input.subject, html: input.html });
+    // Le SDK Resend renvoie ses erreurs au lieu de les lever.
+    const { error } = await client.emails.send({
+      from: FROM_ADDRESS,
+      to: input.to,
+      subject: input.subject,
+      html: input.html,
+      replyTo: input.replyTo,
+    });
+    if (error) console.error("EMAIL_SEND_ERROR", input.subject, error);
   } catch (error) {
     console.error("EMAIL_SEND_ERROR", input.subject, error);
   }
@@ -40,7 +54,7 @@ async function send(input: { to: string; subject: string; html: string }) {
 export async function sendWelcomeEmail(input: { to: string; name: string }) {
   const firstName = input.name.trim().split(" ")[0] || "";
   const html = emailLayout(`
-    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">Bienvenue${firstName ? " " + firstName : ""} !</h1>
+    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">Bienvenue${firstName ? " " + escapeHtml(firstName) : ""} !</h1>
     <p style="font-size: 15px; line-height: 1.6;">
       Votre compte CHOISISTABORNE est bien créé. Vous pouvez désormais suivre vos commandes,
       retrouver votre panier d'une visite à l'autre et accéder plus rapidement à votre espace client.
@@ -63,10 +77,10 @@ export async function sendQuoteRequestConfirmationEmail(input: {
   const html = emailLayout(`
     <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">Votre demande a bien été reçue</h1>
     <p style="font-size: 15px; line-height: 1.6;">
-      Bonjour ${input.firstName},
+      Bonjour ${escapeHtml(input.firstName)},
     </p>
     <p style="font-size: 15px; line-height: 1.6;">
-      Nous avons bien reçu votre demande${input.productName ? ` concernant <strong>${input.productName}</strong>` : ""}.
+      Nous avons bien reçu votre demande${input.productName ? ` concernant <strong>${escapeHtml(input.productName)}</strong>` : ""}.
       Un conseiller CHOISISTABORNE va l'étudier et vous recontactera prochainement, par téléphone ou par e-mail,
       pour affiner votre projet d'installation.
     </p>
@@ -81,4 +95,124 @@ export async function sendQuoteRequestConfirmationEmail(input: {
   `);
 
   await send({ to: input.to, subject: "Votre demande de devis CHOISISTABORNE a bien été reçue", html });
+}
+
+type OrderForEmail = {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string | null;
+  shippingAddress: string;
+  shippingCost: number;
+  totalTTC: number;
+  items: { productName: string; quantity: number; totalTTC: number }[];
+};
+
+function orderTable(order: OrderForEmail) {
+  const row = (label: string, value: string, bold = false) =>
+    `<tr style="${bold ? "font-weight: 700;" : ""}"><td style="padding: 8px 0; border-top: 1px solid #e5e7eb;">${label}</td><td style="padding: 8px 0; border-top: 1px solid #e5e7eb; text-align: right; white-space: nowrap;">${value}</td></tr>`;
+  return `<table style="width: 100%; border-collapse: collapse; font-size: 14px; margin: 20px 0;">
+    ${order.items.map((i) => row(`${escapeHtml(i.productName)} × ${i.quantity}`, formatPrice(i.totalTTC))).join("")}
+    ${row("Livraison", order.shippingCost === 0 ? "Offerte" : formatPrice(order.shippingCost))}
+    ${row("Total TTC", formatPrice(order.totalTTC), true)}
+  </table>`;
+}
+
+export async function sendOrderConfirmationEmail(order: OrderForEmail) {
+  const seller = [COMPANY.legalName, companyAddress(), COMPANY.phone, COMPANY.email].filter(Boolean).map(escapeHtml).join(" · ");
+  const html = emailLayout(`
+    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">Merci pour votre commande</h1>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Bonjour ${escapeHtml(order.customerName)}, votre paiement est confirmé pour la commande <strong>${escapeHtml(order.orderNumber)}</strong>.
+    </p>
+    ${orderTable(order)}
+    <p style="font-size: 15px; line-height: 1.6;"><strong>Livraison :</strong> ${escapeHtml(order.shippingAddress)}</p>
+    <p style="font-size: 14px; line-height: 1.6;">
+      Vous disposez de ${WITHDRAWAL_DAYS} jours à compter de la réception pour vous rétracter. Les conditions et le formulaire
+      sont dans nos <a href="https://www.choisistaborne.fr/cgv" style="color: #121418;">conditions générales de vente</a>.
+    </p>
+    ${seller ? `<p style="font-size: 12px; color: #6b7280;">Vendeur : ${seller}</p>` : ""}
+  `);
+  await send({
+    to: order.customerEmail,
+    subject: `Commande ${order.orderNumber} confirmée`,
+    html,
+    replyTo: COMPANY.email || undefined,
+  });
+}
+
+/** Alertes internes, envoyées à ADMIN_NOTIFICATION_EMAIL. */
+async function notifyAdmin(subject: string, bodyHtml: string, replyTo?: string) {
+  const to = process.env.ADMIN_NOTIFICATION_EMAIL;
+  if (!to) {
+    console.warn(`ADMIN_NOTIFICATION_EMAIL is not configured — "${subject}" skipped`);
+    return;
+  }
+  await send({ to, subject: subject.replace(/[\r\n]+/g, " "), html: bodyHtml, replyTo });
+}
+
+const fieldList = (fields: Record<string, string | undefined | null>) =>
+  Object.entries(fields)
+    .filter(([, value]) => value)
+    .map(([label, value]) => `<p style="margin: 6px 0;"><strong>${label} :</strong> ${escapeHtml(value!).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+
+export async function sendAdminOrderEmail(order: OrderForEmail) {
+  await notifyAdmin(
+    `Nouvelle vente : ${formatPrice(order.totalTTC)} (${order.orderNumber})`,
+    fieldList({
+      Client: order.customerName,
+      "E-mail": order.customerEmail,
+      Téléphone: order.customerPhone,
+      Livraison: order.shippingAddress,
+    }) + orderTable(order),
+    order.customerEmail,
+  );
+}
+
+export async function sendAdminLeadEmail(lead: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  postalCode?: string;
+  city?: string;
+  productName?: string;
+  timeline?: string;
+  comment?: string;
+}) {
+  await notifyAdmin(
+    `Demande de devis à rappeler : ${lead.firstName} ${lead.lastName}`,
+    fieldList({
+      Nom: `${lead.firstName} ${lead.lastName}`,
+      Téléphone: lead.phone,
+      "E-mail": lead.email,
+      Ville: [lead.postalCode, lead.city].filter(Boolean).join(" "),
+      Produit: lead.productName,
+      Délai: lead.timeline,
+      Commentaire: lead.comment,
+    }),
+    lead.email,
+  );
+}
+
+export async function sendAdminContactEmail(input: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+}) {
+  await notifyAdmin(
+    `Message du site : ${input.subject || `${input.firstName} ${input.lastName}`}`,
+    fieldList({
+      Nom: `${input.firstName} ${input.lastName}`,
+      "E-mail": input.email,
+      Téléphone: input.phone,
+      Sujet: input.subject,
+      Message: input.message,
+    }),
+    input.email,
+  );
 }

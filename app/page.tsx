@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CreditCard, Compass, Wrench, BadgeCheck } from "lucide-react";
+import { ArrowRight, CreditCard, RotateCcw, Truck, Wrench } from "lucide-react";
 import ProductGrid from "@/components/products/ProductGrid";
 import { getPostsBySlugs } from "@/lib/content";
 import { getCategoriesWithCounts, getFeaturedProducts } from "@/lib/products";
 import { formatPrice } from "@/lib/types";
+import { FREE_SHIPPING_FROM, SHIPPING_FEE } from "@/lib/shipping";
 
 // La page lit la base à la demande (comme le reste de la boutique) et ne doit
 // jamais casser si la base est momentanément indisponible : voir les try/catch.
@@ -13,46 +14,43 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: "Accessoires et bornes de recharge pour voiture électrique",
+  title: "Borne de recharge pour voiture électrique : maison et entreprise",
   description:
-    "Enrouleurs de câble, abris pour borne, câbles Type 2, protections et bornes de recharge AC : tout pour équiper et organiser votre recharge électrique.",
+    "Achetez votre borne de recharge 7,4 kW ou 22 kW : Schneider, Wallbox, Hager, Legrand, Teltonika, V2C. Prix TTC, conseils et installation sur devis.",
   alternates: { canonical: "/" },
 };
 
 const univers = [
   {
-    number: "01",
-    title: "Ranger",
-    slug: "enrouleurs-cable-recharge",
-    description: "Enrouleurs, supports muraux et organiseurs pour garder votre câble de recharge propre et à portée de main.",
-    detail: "Une zone de recharge nette",
-  },
-  {
-    number: "02",
-    title: "Protéger",
-    slug: "preaux-abris-borne",
-    description: "Préaux, auvents et abris pour protéger votre borne et votre connecteur de la pluie, de la neige et du soleil.",
-    detail: "Des équipements qui durent",
-  },
-  {
-    number: "03",
-    title: "Améliorer",
-    slug: "gadgets-recharge",
-    description: "Housses, supports de pistolet, éclairage : les petits gadgets qui rendent chaque recharge plus simple.",
-    detail: "La technologie utile",
-  },
-  {
-    number: "04",
-    title: "S'équiper",
+    title: "Pour la maison",
     slug: "bornes-residentielles",
-    description: "Bornes de recharge AC pour la maison, l'entreprise ou la copropriété, du 7,4 kW monophasé au 22 kW triphasé.",
-    detail: "Bornes AC 7,4 à 22 kW",
+    description: "Bornes murales de 7,4 à 22 kW pour un garage, une allée ou une façade.",
+  },
+  {
+    title: "Pour l'entreprise et la copropriété",
+    slug: "bornes-professionnelles",
+    description: "Bornes avec badge RFID, 4G et supervision pour plusieurs utilisateurs.",
+  },
+  {
+    title: "Ranger son câble",
+    slug: "enrouleurs-cable-recharge",
+    description: "Enrouleurs, supports muraux et organiseurs pour câble de recharge.",
+  },
+  {
+    title: "Protéger sa borne",
+    slug: "preaux-abris-borne",
+    description: "Préaux, auvents et abris contre la pluie, la neige et le soleil.",
+  },
+  {
+    title: "Accessoires",
+    slug: "gadgets-recharge",
+    description: "Housses, supports de pistolet et éclairage.",
   },
 ];
 
 const engagements = [
-  ["Compatibilité claire", "Longueur de câble, type de connecteur, fixation : chaque fiche indique avec quoi le produit fonctionne."],
-  ["Sélection exigeante", "Des produits choisis pour leur utilité et leur finition, pas pour remplir un catalogue."],
+  ["Des caractéristiques complètes", "Puissance, phase, type de prise, longueur de câble : chaque fiche indique ce qu'il faut vérifier avant d'acheter."],
+  ["Un catalogue court", "Quelques modèles de marques reconnues, pour comparer sans s'y perdre."],
   ["Conseils spécialisés", "Des guides rédigés autour de vraies questions de recharge pour choisir sans se tromper."],
 ];
 
@@ -68,7 +66,9 @@ export default async function HomePage() {
     getCategoriesWithCounts().catch(() => []),
     getPostsBySlugs(POPULAR_GUIDES).catch(() => []),
   ]);
+  // Un rayon vide n'est pas montré : « Bientôt disponible » donne l'image d'un site inachevé.
   const available = new Set(categories.filter((c) => c.count > 0).map((c) => c.slug));
+  const rayons = univers.filter((item) => available.has(item.slug));
 
   return (
     <main className="min-h-screen bg-ink text-paper">
@@ -76,21 +76,21 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-content items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div>
             <p className="mb-5 inline-flex rounded-full bg-charge-dim px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-charge-bright">
-              La boutique de la recharge électrique
+              7,4 kW monophasé · 22 kW triphasé
             </p>
             <h1 className="font-display text-display-2 font-semibold leading-[1.02] text-paper">
-              Accessoires et bornes de recharge pour voiture électrique.
+              La borne de recharge adaptée à votre voiture et à votre maison.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-paper/70 md:text-lg">
-              Enrouleurs de câble, abris pour borne, protections et bornes AC : équipez votre recharge avec des produits
-              dont la compatibilité est toujours indiquée.
+              Schneider, Wallbox, Hager, Legrand, Teltonika, V2C : comparez, commandez en ligne et demandez un devis
+              d&apos;installation si vous en avez besoin.
             </p>
             <div className="mt-9 flex flex-wrap gap-4">
               <Link href="/produits" className="inline-flex items-center rounded-full bg-paper px-8 py-4 text-sm font-semibold text-ink transition hover:bg-charge hover:text-white">
-                Voir la boutique
+                Voir les bornes et les prix
               </Link>
-              <Link href="/guides" className="inline-flex items-center rounded-full border border-line px-8 py-4 text-sm font-medium text-paper transition hover:border-paper">
-                Lire nos conseils
+              <Link href="/simulateur" className="inline-flex items-center rounded-full border border-line px-8 py-4 text-sm font-medium text-paper transition hover:border-paper">
+                M&apos;aider à choisir
               </Link>
             </div>
           </div>
@@ -124,12 +124,12 @@ export default async function HomePage() {
       <section aria-label="Nos engagements" className="border-y border-line bg-ink-soft px-6 py-8 md:px-12">
         <ul className="mx-auto grid max-w-content gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            [BadgeCheck, "Compatibilité indiquée", "Sur chaque fiche produit"],
+            [Truck, "Livraison Chronopost", `${formatPrice(SHIPPING_FEE)}, offerte dès ${formatPrice(FREE_SHIPPING_FROM)}`],
             [CreditCard, "Paiement sécurisé", "Carte bancaire, paiement en 3x"],
-            [Compass, "Conseils de spécialistes", "Guides et simulateur de borne"],
+            [RotateCcw, "14 jours pour changer d'avis", "Après la livraison"],
             [Wrench, "Installation sur devis", "Par un professionnel"],
           ].map(([Icon, title, text]) => {
-            const I = Icon as typeof BadgeCheck;
+            const I = Icon as typeof Truck;
             return (
               <li key={title as string} className="flex items-center gap-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-charge-dim text-charge"><I size={20} /></span>
@@ -143,52 +143,11 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <section id="univers" className="px-6 py-24 md:px-12 md:py-28">
-        <div className="mx-auto max-w-content">
-          <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-charge">Les rayons</p>
-              <h2 className="max-w-2xl font-display text-display-3 font-light">Chaque détail compte autour de votre recharge.</h2>
-            </div>
-            <p className="max-w-sm text-sm leading-6 text-paper/60">
-              Du garage au coffre de votre voiture, retrouvez ce qui rend la recharge plus pratique et mieux organisée.
-            </p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {univers.map((item) => {
-              const body = (
-                <>
-                  <div className="flex items-start justify-between">
-                    <span className="text-xs tracking-[0.2em] text-charge">{item.number}</span>
-                    <span aria-hidden="true" className="text-2xl text-paper/25 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-charge">↗</span>
-                  </div>
-                  <h3 className="mt-10 font-display text-3xl font-light">{item.title}</h3>
-                  <p className="mt-4 max-w-md text-sm leading-6 text-paper/65">{item.description}</p>
-                  <p className="mt-7 text-xs uppercase tracking-[0.12em] text-paper/40">
-                    {available.has(item.slug) ? item.detail : "Bientôt disponible"}
-                  </p>
-                </>
-              );
-              const cls = "group block min-h-[250px] rounded-3xl border border-line bg-ink-soft p-8 transition-all duration-300 md:p-10";
-              return available.has(item.slug) ? (
-                <Link key={item.number} href={`/boutique/${item.slug}`} className={`${cls} hover:-translate-y-1 hover:shadow-[0_24px_50px_-28px_rgba(20,23,28,0.4)]`}>
-                  {body}
-                </Link>
-              ) : (
-                <article key={item.number} className={cls}>
-                  {body}
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
       {products.length > 0 && (
-        <section className="px-6 pb-24 md:px-12 md:pb-28" aria-label="Sélection">
+        <section className="px-6 py-20 md:px-12 md:py-24" aria-label="Sélection">
           <div className="mx-auto max-w-content">
             <div className="mb-10 flex items-end justify-between gap-6">
-              <h2 className="font-display text-display-3 font-light">La sélection du moment</h2>
+              <h2 className="font-display text-display-3 font-light">Nos bornes de recharge</h2>
               <Link href="/produits" className="text-sm text-paper/70 underline-offset-4 transition hover:text-paper hover:underline">
                 Tout voir
               </Link>
@@ -198,12 +157,34 @@ export default async function HomePage() {
         </section>
       )}
 
+      {rayons.length > 0 && (
+        <section id="univers" className="px-6 pb-24 md:px-12 md:pb-28">
+          <div className="mx-auto max-w-content">
+            <h2 className="mb-10 font-display text-display-3 font-light">Où allez-vous recharger ?</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {rayons.map((item) => (
+                <Link
+                  key={item.slug}
+                  href={`/boutique/${item.slug}`}
+                  className="group flex items-start justify-between gap-6 rounded-3xl border border-line bg-ink-soft p-8 transition-colors hover:border-charge md:p-10"
+                >
+                  <span>
+                    <span className="block font-display text-2xl">{item.title}</span>
+                    <span className="mt-3 block max-w-md text-sm leading-6 text-paper/65">{item.description}</span>
+                  </span>
+                  <ArrowRight size={22} aria-hidden="true" className="mt-1 shrink-0 text-charge" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="bg-ink-raised px-6 py-24 md:px-12 md:py-28">
         <div className="mx-auto grid max-w-content gap-14 md:grid-cols-[1.1fr_0.9fr] md:items-center">
           <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-charge">L’esprit ChoisisTaBorne</p>
             <h2 className="font-display text-display-3 font-light">
-              Du pratique.<br />Du beau.<br /><span className="font-semibold">Du vraiment utile.</span>
+              Acheter une borne sans se tromper.
             </h2>
           </div>
           <div className="space-y-8">
@@ -245,11 +226,11 @@ export default async function HomePage() {
           <div>
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-charge">Besoin d’un conseil ?</p>
             <h2 className="max-w-xl font-display text-display-3 font-light">
-              Trouvons les accessoires adaptés à votre installation.
+              Dites-nous votre voiture et votre logement, nous vous aidons à choisir.
             </h2>
           </div>
           <Link href="/contact" className="inline-flex shrink-0 items-center justify-center rounded-full bg-charge px-7 py-4 text-sm font-semibold text-white transition hover:bg-charge-bright">
-            Parler à l’équipe
+            Poser une question
           </Link>
         </div>
       </section>

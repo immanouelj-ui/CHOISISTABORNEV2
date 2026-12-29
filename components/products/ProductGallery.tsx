@@ -6,7 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGsapContext } from "@/components/animations/useGsapContext";
 import type { ProductDTO } from "@/lib/types";
-import { connectivityLabel, installationLabel, phaseLabel } from "@/lib/types";
+import { connectivityLabel, phaseLabel } from "@/lib/types";
 import { ButtonLink } from "@/components/ui/Button";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -43,13 +43,18 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
     });
   }, [product.id]);
 
+  const connector =
+    product.connectorType === "ATTACHED_CABLE"
+      ? `Câble attaché Type 2${product.cableLengthMeters ? ` de ${product.cableLengthMeters} m` : ""}`
+      : "Prise Type 2S (câble à prévoir)";
+
   const specs =
     product.productType === "CHARGER"
       ? [
           { label: "Puissance", value: `${product.powerKw ?? "—"} kW` },
           { label: "Phase", value: phaseLabel[product.phase] ?? product.phase },
           { label: "Connectivité", value: connectivityLabel[product.connectivity] ?? product.connectivity },
-          { label: "Installation", value: installationLabel[product.installation] ?? product.installation },
+          { label: "Raccordement au véhicule", value: connector },
         ]
       : [
           { label: "Marque", value: product.brand.name },
@@ -65,9 +70,9 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
             <Image src={detail.url} alt={detail.alt} fill sizes="(min-width: 768px) 45vw, 90vw" className="object-cover" />
           </div>
           <div data-pg-text>
-            <p className="mb-3 text-sm text-fog">{product.productType === "CHARGER" ? "Design" : "En détail"}</p>
+            <p className="mb-3 text-sm text-fog">En détail</p>
             <h2 className="mb-4 font-display text-display-3 font-light text-paper">
-              {product.productType === "CHARGER" ? "Un objet pensé pour votre intérieur." : "Pensé pour votre quotidien."}
+              {product.productType === "CHARGER" ? "Présentation du produit" : "Pensé pour votre quotidien."}
             </h2>
             <p className="max-w-md text-paper/70">{product.description}</p>
           </div>
@@ -98,6 +103,17 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
               </div>
             ))}
           </div>
+          {!!product.specifications?.length && (
+            <dl className="mt-10 max-w-3xl divide-y divide-line border-y border-line">
+              {product.specifications.map((s) => (
+                <div key={`${s.group}-${s.name}`} className="grid gap-1 py-4 sm:grid-cols-[1fr_1.4fr] sm:gap-6">
+                  <dt className="text-sm text-fog">{s.name}</dt>
+                  <dd className="text-paper">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <p className="mt-6 text-xs text-fog">Référence : {product.sku}</p>
         </div>
       </section>
 
@@ -106,11 +122,11 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
           <div data-pg-text className="order-2 md:order-1">
             <p className="mb-3 text-sm text-fog">Installation</p>
             <h2 className="mb-4 font-display text-display-3 font-light text-paper">
-              Posée par des professionnels certifiés.
+              Posée par un professionnel qualifié IRVE.
             </h2>
             <p className="max-w-md text-paper/70">
-              Nos installateurs partenaires interviennent partout en France et s&apos;occupent de la mise
-              en conformité complète de votre installation électrique.
+              IRV&apos;OHM, notre entreprise d&apos;installation, étudie votre raccordement et les protections
+              nécessaires, puis vous remet un devis gratuit.
             </p>
             <div className="mt-8 rounded-2xl border border-charge/30 bg-charge/10 p-6">
               <p className="font-display text-lg text-paper">Cette borne vous intéresse ?</p>
