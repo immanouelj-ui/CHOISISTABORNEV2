@@ -49,7 +49,8 @@ function recommend(answers: Answers, products: ProductDTO[]): ProductDTO | null 
       if (wantsSimple && p.connectivity === "none") score += 2;
       if (answers.location === "Copropriété" && p.category.slug === "bornes-professionnelles") score += 1;
       if (answers.location === "Extérieur ou façade" && p.installation !== "interieur") score += 1;
-      if (p.inStock && p.stock > 0) score += 0.5;
+      // Ne pas recommander une borne en rupture tant qu'une autre convient.
+      if (p.stock <= 0) score -= 20;
       return { p, score };
     });
   scored.sort((a, b) => b.score - a.score);

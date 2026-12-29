@@ -52,10 +52,10 @@ export default async function NewProductPage() {
               <NumberField name="priceTTC" label="Prix TTC (€)" step="0.01" required />
               <NumberField name="vatRate" label="TVA (%)" step="0.01" defaultValue="20" />
               <NumberField name="stock" label="Quantité en stock" step="1" defaultValue="0" />
-              <NumberField name="leadTimeDays" label="Délai sur commande (jours)" step="1" defaultValue="5" />
+              <NumberField name="leadTimeDays" label="Délai d'expédition (jours)" step="1" defaultValue="5" />
               <Select name="productType" label="Type de produit" options={[["CHARGER","Borne de recharge"],["ACCESSORY","Accessoire"]]} />
             </div>
-            <p className="mt-4 text-sm text-paper/50">Si le stock est à zéro, le produit sera automatiquement présenté comme « Sur commande » et restera commandable.</p>
+            <p className="mt-4 text-sm text-paper/50">Le stock baisse automatiquement à chaque vente payée. À zéro, le produit reste visible mais ne peut plus être acheté.</p>
           </section>
           <section className="rounded-2xl border border-line bg-ink-soft p-6">
             <h2 className="mb-5 text-xl font-semibold">Image principale (facultatif)</h2>

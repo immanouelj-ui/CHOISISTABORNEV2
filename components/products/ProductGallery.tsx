@@ -1,5 +1,6 @@
 "use client";
 
+import { stockLabel } from "@/lib/stock";
 import Image from "next/image";
 import Link from "next/link";
 import { gsap } from "gsap";
@@ -59,7 +60,7 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
       : [
           { label: "Marque", value: product.brand.name },
           { label: "Référence", value: product.reference },
-          { label: "Disponibilité", value: product.inStock ? "En stock" : "Sur commande" },
+          { label: "Disponibilité", value: stockLabel(product.stock) },
         ];
 
   return (

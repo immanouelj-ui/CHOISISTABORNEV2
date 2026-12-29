@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     if (!orderId) return NextResponse.json({ received: true });
 
     if (event.type === "payment_intent.succeeded") {
-      const paidOrder = await prisma.$transaction(async (tx) => {
+      const paid = await prisma.$transaction(async (tx) => {
         // Atomic claim prevents two Stripe deliveries from decrementing stock twice.
         const paymentClaim = await tx.payment.updateMany({
           where: {
@@ -47,13 +47,18 @@ export async function POST(request: Request) {
         });
         if (!order || order.paymentStatus === "PAID") return null;
 
+        const shortages: string[] = [];
         for (const item of order.items) {
-          // Les articles en rupture restent commandables : ne jamais bloquer
-          // la confirmation du paiement pour une commande "sur commande".
-          await tx.product.updateMany({
-            where: { id: item.productId, isActive: true, stock: { gte: item.quantity } },
+          const sold = await tx.product.updateMany({
+            where: { id: item.productId, stock: { gte: item.quantity } },
             data: { stock: { decrement: item.quantity } },
           });
+          if (sold.count === 0) {
+            // Deux clients ont payé en même temps le dernier exemplaire. L'argent est
+            // encaissé : la vente est gardée, le stock tombe à zéro et l'admin est prévenu.
+            await tx.product.updateMany({ where: { id: item.productId }, data: { stock: 0 } });
+            shortages.push(`${item.productName} × ${item.quantity}`);
+          }
         }
 
         const now = new Date();
@@ -69,11 +74,11 @@ export async function POST(request: Request) {
             updatedAt: now,
           },
         });
-        return order;
+        return { order, shortages };
       });
 
       // Hors transaction ; send() n'échoue jamais, la vente reste enregistrée.
-      if (paidOrder) await Promise.all([sendOrderConfirmationEmail(paidOrder), sendAdminOrderEmail(paidOrder)]);
+      if (paid) await Promise.all([sendOrderConfirmationEmail(paid.order), sendAdminOrderEmail(paid.order, paid.shortages)]);
     }
 
     if (event.type === "payment_intent.payment_failed") {

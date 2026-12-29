@@ -2,24 +2,28 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Minus, Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useCartStore, cartTotal } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/types";
 import { FREE_SHIPPING_FROM, shippingCostFor } from "@/lib/shipping";
+import CartNotices from "@/components/cart/CartNotices";
+import QuantityStepper from "@/components/cart/QuantityStepper";
+import { useCartStock } from "@/components/cart/useCartStock";
 import { ButtonLink } from "@/components/ui/Button";
 import CartInstallCrossSell from "@/components/installation/CartInstallCrossSell";
 import PaymentBadges from "@/components/checkout/PaymentBadges";
 
 export default function PanierPage() {
   const lines = useCartStore((s) => s.lines);
-  const setQuantity = useCartStore((s) => s.setQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
   const total = cartTotal(lines);
+  useCartStock();
 
   return (
     <div className="min-h-screen bg-ink px-6 pb-32 pt-40 md:px-12">
       <div className="mx-auto max-w-content">
         <h1 className="mb-12 font-display text-display-2 font-semibold text-paper">Votre panier</h1>
+        <CartNotices className="mb-8 max-w-2xl" />
 
         {lines.length === 0 ? (
           <div className="flex flex-col items-start gap-6">
@@ -32,7 +36,7 @@ export default function PanierPage() {
               {lines.map((line) => (
                 <div key={line.productId} className="flex gap-6 border-b border-line pb-6">
                   <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-2xl bg-ink-raised">
-                    <Image src={line.image} alt={line.name} fill sizes="128px" className="object-cover" />
+                    <Image src={line.image} alt={line.name} fill sizes="128px" className="object-contain p-2" />
                   </div>
                   <div className="flex flex-1 flex-col justify-between">
                     <div className="flex items-start justify-between gap-4">
@@ -43,11 +47,7 @@ export default function PanierPage() {
                       <button onClick={() => removeItem(line.productId)} aria-label="Retirer l'article" className="text-fog hover:text-paper"><X size={18} /></button>
                     </div>
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3 rounded-full border border-line px-3 py-1.5">
-                        <button onClick={() => setQuantity(line.productId, line.quantity - 1)} className="text-paper/70 hover:text-paper" aria-label="Diminuer la quantité"><Minus size={14} /></button>
-                        <span className="w-4 text-center text-sm">{line.quantity}</span>
-                        <button onClick={() => setQuantity(line.productId, line.quantity + 1)} className="text-paper/70 hover:text-paper" aria-label="Augmenter la quantité"><Plus size={14} /></button>
-                      </div>
+                      <QuantityStepper line={line} />
                       <p className="text-paper">{formatPrice(line.price * line.quantity)}</p>
                     </div>
                   </div>

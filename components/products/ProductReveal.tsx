@@ -8,7 +8,8 @@ import { RotateCcw, ShieldCheck, Truck, Wrench } from "lucide-react";
 import type { ProductDTO } from "@/lib/types";
 import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { stockLabel, stockTone } from "@/lib/stock";
 import { useCartStore } from "@/lib/cart-store";
 import { FREE_SHIPPING_FROM, WITHDRAWAL_DAYS, shippingCostFor } from "@/lib/shipping";
 import PaymentBadges from "@/components/checkout/PaymentBadges";
@@ -26,17 +27,18 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
   const current = images[active] ?? images[0];
   const main = images[0];
   const isCharger = product.productType === "CHARGER";
-  const inStock = product.inStock && product.stock > 0;
+  const inStock = product.stock > 0;
+  const tone = stockTone(product.stock);
 
   // Mobile : la barre d'achat apparaît quand les boutons principaux quittent l'écran.
   const buyRef = useRef<HTMLDivElement>(null);
   const [showBar, setShowBar] = useState(false);
   useEffect(() => {
     if (!buyRef.current) return;
-    const observer = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    const observer = new IntersectionObserver(([entry]) => setShowBar(inStock && !entry.isIntersecting && entry.boundingClientRect.top < 0));
     observer.observe(buyRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [inStock]);
 
   // Le bandeau cookies se place au-dessus de cette barre au lieu de la recouvrir.
   useEffect(() => {
@@ -58,6 +60,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
       brand: product.brand.name,
       price: product.price,
       image: main?.url ?? "",
+      stock: product.stock,
     }, 1, openDrawer);
   };
 
@@ -121,16 +124,24 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
           </div>
 
           <div className="mt-5 rounded-xl border border-line bg-white p-4">
-            <p className={`flex items-center gap-2 text-sm font-semibold ${inStock ? "text-emerald-700" : "text-charge-bright"}`}>
-              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${inStock ? "bg-emerald-600" : "bg-charge"}`} />
-              {inStock ? `En stock — expédition estimée sous ${product.leadTimeDays} jour${product.leadTimeDays > 1 ? "s" : ""} ouvré${product.leadTimeDays > 1 ? "s" : ""}` : "Disponible sur commande"}
+            <p className={`flex items-center gap-2 text-sm font-semibold ${tone.text}`}>
+              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${tone.dot}`} />
+              {stockLabel(product.stock)}
             </p>
-            {!inStock && <p className="mt-1 pl-4 text-xs text-fog">Délai estimé : contactez-nous pour connaître la disponibilité.</p>}
+            <p className="mt-1 pl-4 text-sm text-fog">
+              {inStock ? `Expédition estimée sous ${product.leadTimeDays} jour${product.leadTimeDays > 1 ? "s" : ""} ouvré${product.leadTimeDays > 1 ? "s" : ""}` : "Contactez-nous pour connaître la date de retour en stock."}
+            </p>
           </div>
 
           <div ref={buyRef} className="mt-6 flex flex-col gap-3">
-            <Button onClick={() => addToCart()} size="lg" className="w-full">Ajouter au panier</Button>
-            <Button onClick={buyNow} variant="secondary" size="lg" className="w-full">Acheter maintenant</Button>
+            {inStock ? (
+              <>
+                <Button onClick={() => addToCart()} size="lg" className="w-full">Ajouter au panier</Button>
+                <Button onClick={buyNow} variant="secondary" size="lg" className="w-full">Acheter maintenant</Button>
+              </>
+            ) : (
+              <ButtonLink href="/contact" size="lg" className="w-full">Demander la disponibilité</ButtonLink>
+            )}
           </div>
           <PaymentBadges className="mt-4" />
 
@@ -155,13 +166,15 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
           </ul>
         </div>
       </div>
-      <div
-        {...inertWhen(!showBar)}
-        className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-ink-soft px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,26,63,0.08)] transition-transform duration-500 ease-premium lg:hidden ${showBar ? "translate-y-0" : "translate-y-full"}`}
-      >
-        <span className="font-display text-xl font-semibold text-paper">{formatPrice(product.price)}</span>
-        <Button onClick={() => addToCart()}>Ajouter au panier</Button>
-      </div>
+      {inStock && (
+        <div
+          {...inertWhen(!showBar)}
+          className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-ink-soft px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,26,63,0.08)] transition-transform duration-500 ease-premium lg:hidden ${showBar ? "translate-y-0" : "translate-y-full"}`}
+        >
+          <span className="font-display text-xl font-semibold text-paper">{formatPrice(product.price)}</span>
+          <Button onClick={() => addToCart()}>Ajouter au panier</Button>
+        </div>
+      )}
     </section>
   );
 }

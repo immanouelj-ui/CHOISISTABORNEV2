@@ -8,11 +8,14 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
+import { fetchStock } from "@/lib/stock";
 import { formatPrice } from "@/lib/types";
+
+type Item = { productId: string; name: string; quantity: number };
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "");
 
-function PayButton({ total, orderNumber }: { total: number; orderNumber: string }) {
+function PayButton({ total, orderNumber, items }: { total: number; orderNumber: string; items: Item[] }) {
   const stripe = useStripe();
   const elements = useElements();
   const [loading, setLoading] = useState(false);
@@ -23,6 +26,15 @@ function PayButton({ total, orderNumber }: { total: number; orderNumber: string 
     if (!stripe || !elements) return;
     setError("");
     setLoading(true);
+
+    // Dernier contrôle avant de débiter : le formulaire a pu rester ouvert longtemps.
+    const stock = await fetchStock(items.map((i) => i.productId));
+    const missing = stock && items.find((i) => (stock[i.productId] ?? 0) < i.quantity);
+    if (missing) {
+      setError(`« ${missing.name} » n'est plus disponible en quantité suffisante. Vous n'avez pas été débité. Rechargez la page pour ajuster votre commande.`);
+      setLoading(false);
+      return;
+    }
 
     const { error: submitError, paymentIntent } = await stripe.confirmPayment({
       elements,
@@ -66,10 +78,12 @@ export default function PaymentForm({
   clientSecret,
   total,
   orderNumber,
+  items,
 }: {
   clientSecret: string;
   total: number;
   orderNumber: string;
+  items: Item[];
 }) {
   return (
     <Elements
@@ -88,7 +102,7 @@ export default function PaymentForm({
         },
       }}
     >
-      <PayButton total={total} orderNumber={orderNumber} />
+      <PayButton total={total} orderNumber={orderNumber} items={items} />
     </Elements>
   );
 }

@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         shortDescription: text(form.get("shortDescription")) || null,
         description: text(form.get("description")),
         priceHT, priceTTC, vatRate: Math.max(0, num(form.get("vatRate"), 20)),
-        stock, inStock: stock > 0,
+        stock, inStock: true,
         leadTimeDays: Math.max(0, Math.floor(num(form.get("leadTimeDays"), 5))),
         productType: text(form.get("productType")) === "ACCESSORY" ? "ACCESSORY" : "CHARGER",
         createdAt: now, updatedAt: now,
