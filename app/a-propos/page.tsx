@@ -17,8 +17,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-ink px-6 pb-24 pt-32 md:px-12">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
-        <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">À propos</p>
-        <h1 className="font-display text-display-2 font-light text-paper">
+        <h1 className="font-display text-display-2 font-semibold text-paper">
           La mobilité électrique, simplement.
         </h1>
 

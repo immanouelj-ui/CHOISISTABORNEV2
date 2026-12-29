@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, X } from "lucide-react";
 import { useCartStore, cartTotal } from "@/lib/cart-store";
+import { FREE_SHIPPING_FROM } from "@/lib/shipping";
+import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
-import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 
 export default function CartDrawer() {
   const isOpen = useCartStore((s) => s.isOpen);
@@ -15,8 +17,13 @@ export default function CartDrawer() {
   const setQuantity = useCartStore((s) => s.setQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
 
+  const closeRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (!isOpen) return;
+
+    const trigger = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -29,10 +36,12 @@ export default function CartDrawer() {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      trigger?.focus({ preventScroll: true });
     };
   }, [isOpen, close]);
 
   const total = cartTotal(lines);
+  const missing = Math.max(0, FREE_SHIPPING_FROM - total);
 
   return (
     <>
@@ -45,6 +54,7 @@ export default function CartDrawer() {
       />
 
       <aside
+        {...inertWhen(!isOpen)}
         role="dialog"
         aria-modal="true"
         aria-label="Votre panier"
@@ -55,6 +65,7 @@ export default function CartDrawer() {
         <div className="flex shrink-0 items-center justify-between border-b border-line px-6 py-6">
           <h2 className="font-display text-xl text-paper">Votre panier</h2>
           <button
+            ref={closeRef}
             type="button"
             onClick={close}
             aria-label="Fermer le panier"
@@ -73,11 +84,19 @@ export default function CartDrawer() {
           </div>
         ) : (
           <>
+            <div className="shrink-0 border-b border-line px-6 py-4">
+              <p className="text-sm text-paper/80">
+                {missing > 0 ? <>Plus que <strong>{formatPrice(missing)}</strong> pour la livraison offerte</> : "Livraison offerte"}
+              </p>
+              <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-raised">
+                <div className="h-full origin-left rounded-full bg-charge transition-transform duration-700 ease-premium" style={{ transform: `scaleX(${Math.min(1, total / FREE_SHIPPING_FROM)})` }} />
+              </div>
+            </div>
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
               {lines.map((line) => (
                 <div key={line.productId} className="flex gap-4">
                   <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-ink">
-                    <Image src={line.image} alt={line.name} fill sizes="96px" className="object-cover" />
+                    <Image src={line.image} alt={line.name} fill sizes="96px" className="object-contain p-2" />
                   </div>
 
                   <div className="flex min-w-0 flex-1 flex-col justify-between">
@@ -97,11 +116,11 @@ export default function CartDrawer() {
                     </div>
 
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 rounded-full border border-line px-2 py-1">
+                      <div className="flex items-center rounded-full border border-line">
                         <button
                           type="button"
                           onClick={() => setQuantity(line.productId, line.quantity - 1)}
-                          className="text-paper/70 hover:text-paper"
+                          className="flex h-9 w-9 items-center justify-center text-paper/70 hover:text-paper"
                           aria-label="Diminuer la quantité"
                         >
                           <Minus size={14} />
@@ -110,7 +129,7 @@ export default function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => setQuantity(line.productId, line.quantity + 1)}
-                          className="text-paper/70 hover:text-paper"
+                          className="flex h-9 w-9 items-center justify-center text-paper/70 hover:text-paper"
                           aria-label="Augmenter la quantité"
                         >
                           <Plus size={14} />
@@ -128,9 +147,7 @@ export default function CartDrawer() {
                 <span className="text-sm text-fog">Total</span>
                 <span className="font-display text-xl">{formatPrice(total)}</span>
               </div>
-              <Link href="/panier" onClick={close} className="block">
-                <Button className="w-full">Voir le panier</Button>
-              </Link>
+              <ButtonLink href="/panier" onClick={close} size="lg" className="w-full">Voir le panier</ButtonLink>
             </div>
           </>
         )}

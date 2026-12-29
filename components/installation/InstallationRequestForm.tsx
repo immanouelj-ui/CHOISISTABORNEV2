@@ -233,35 +233,35 @@ export default function InstallationRequestForm({
       case "housingType":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">Quel type de logement ?</h3>
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">Quel type de logement ?</h3>
             <OptionButtons options={HOUSING_TYPES} value={state.housingType} onSelect={(v) => selectAndAdvance("housingType", v)} />
           </>
         );
       case "propertyStatus":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">Quel est le statut du bien ?</h3>
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">Quel est le statut du bien ?</h3>
             <OptionButtons options={PROPERTY_STATUSES} value={state.propertyStatus} onSelect={(v) => selectAndAdvance("propertyStatus", v)} />
           </>
         );
       case "powerWanted":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">Quelle puissance souhaitez-vous ?</h3>
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">Quelle puissance souhaitez-vous ?</h3>
             <OptionButtons options={POWERS} value={state.powerWanted} onSelect={(v) => selectAndAdvance("powerWanted", v)} />
           </>
         );
       case "meterType":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">Quel type de compteur électrique avez-vous ?</h3>
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">Quel type de compteur électrique avez-vous ?</h3>
             <OptionButtons options={METER_TYPES} value={state.meterType} onSelect={(v) => selectAndAdvance("meterType", v)} />
           </>
         );
       case "meterDistance":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">
               Distance entre le compteur et l&apos;emplacement de la borne ?
             </h3>
             <OptionButtons options={METER_DISTANCES} value={state.meterDistance} onSelect={(v) => selectAndAdvance("meterDistance", v)} />
@@ -270,14 +270,14 @@ export default function InstallationRequestForm({
       case "timeline":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">Quel est votre délai souhaité ?</h3>
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">Quel est votre délai souhaité ?</h3>
             <OptionButtons options={TIMELINES} value={state.timeline} onSelect={(v) => selectAndAdvance("timeline", v)} />
           </>
         );
       case "hasElectricVehicle":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">
               Possédez-vous déjà un véhicule électrique ?
             </h3>
             <OptionButtons
@@ -290,7 +290,7 @@ export default function InstallationRequestForm({
       case "hasBornAlready":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">Avez-vous déjà votre borne de recharge ?</h3>
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">Avez-vous déjà votre borne de recharge ?</h3>
             <OptionButtons
               options={["Oui, je l'ai déjà", "Non, j'ai besoin d'en acheter une"]}
               value={state.hasBornAlready ? "Oui, je l'ai déjà" : ""}
@@ -301,7 +301,7 @@ export default function InstallationRequestForm({
       case "vehicleBrand":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">Quelle est la marque de votre véhicule ?</h3>
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">Quelle est la marque de votre véhicule ?</h3>
             <input
               autoFocus
               value={state.vehicleBrand}
@@ -321,7 +321,7 @@ export default function InstallationRequestForm({
       case "contact":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">Vos coordonnées</h3>
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">Vos coordonnées</h3>
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block">
                 <span className={labelClass}>Prénom</span>
@@ -376,7 +376,7 @@ export default function InstallationRequestForm({
       case "address":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">Où se trouve votre logement ?</h3>
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">Où se trouve votre logement ?</h3>
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block">
                 <span className={labelClass}>Adresse</span>
@@ -422,7 +422,7 @@ export default function InstallationRequestForm({
       case "photos":
         return (
           <>
-            <h3 className="mb-3 font-display text-display-3 font-light text-paper">
+            <h3 className="mb-3 font-display text-display-3 font-semibold text-paper">
               Photos de votre tableau électrique
             </h3>
             <p className="mb-6 text-sm text-paper/60">
@@ -453,7 +453,7 @@ export default function InstallationRequestForm({
       case "comment":
         return (
           <>
-            <h3 className="mb-8 font-display text-display-3 font-light text-paper">Un commentaire sur votre projet ?</h3>
+            <h3 className="mb-8 font-display text-display-3 font-semibold text-paper">Un commentaire sur votre projet ?</h3>
             <textarea
               autoFocus
               value={state.comment}

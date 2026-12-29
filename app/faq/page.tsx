@@ -40,8 +40,7 @@ export default async function FaqPage() {
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
         )}
         <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
-        <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">Aide</p>
-        <h1 className="font-display text-display-2 font-light text-paper">Questions fréquentes</h1>
+        <h1 className="font-display text-display-2 font-semibold text-paper">Questions fréquentes</h1>
 
         {categories.map((category) => (
           <div key={category} className="mt-14">

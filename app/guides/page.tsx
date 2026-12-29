@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
+import GuideBrowser from "@/components/guides/GuideBrowser";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { getPublishedBlogPosts } from "@/lib/content";
 
@@ -16,8 +15,22 @@ export const metadata: Metadata = {
   alternates: { canonical: "/guides" },
 };
 
+const TOPICS = ["Prix et aides", "Choisir sa borne", "Une panne, un doute", "Copropriété et location", "Entreprise", "Installation et technique", "Ma voiture"];
+
+/** Les catégories en base sont trop larges (« Guide d'achat » contient 65 articles) : on affine ici. */
+function topicOf({ slug, title, category }: { slug: string; title: string; category: string | null }) {
+  if (category === "Prix & aides") return TOPICS[0];
+  if (category === "Copropriété") return TOPICS[3];
+  if (/voyant|disjoncte|panne|bloque|interrompue|lente|ne-charge-pas|arnaques/.test(slug)) return TOPICS[2];
+  if (/entreprise|collaborateur|flotte|parking|supervision|ocpp|partage|bureaux|hotel|restaurant|promoteur|operateur/.test(slug)) return TOPICS[4];
+  if (/^Quelle borne de recharge (choisir )?pour une? /.test(title)) return TOPICS[6];
+  if (category === "Guide d'achat" || /puissance-pour|7kw-ou|22-kw|monophasee-triphasee|wallbox-borne/.test(slug)) return TOPICS[1];
+  return TOPICS[5];
+}
+
 export default async function GuidesPage() {
   const posts = await getPublishedBlogPosts();
+  const guides = posts.map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt ?? "", topic: topicOf(p) }));
   const crumbs = [{ label: "Accueil", href: "/" }, { label: "Conseils & guides" }];
 
   return (
@@ -28,40 +41,14 @@ export default async function GuidesPage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(crumbs, SITE_URL)) }}
         />
         <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
-        <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">Conseils & guides</p>
-        <h1 className="font-display text-display-2 font-light text-paper">
+        <h1 className="font-display text-display-2 max-w-3xl font-semibold text-paper">
           Tout comprendre sur la recharge électrique
         </h1>
         <p className="mt-6 max-w-2xl text-paper/70">
           Puissance, prix, installation, copropriété… nos guides vous aident à faire les bons choix.
         </p>
 
-        <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
-            <Link
-              key={post.id}
-              href={`/guides/${post.slug}`}
-              className="group overflow-hidden rounded-2xl border border-line transition hover:border-charge"
-            >
-              {post.coverImage && (
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-raised">
-                  <Image
-                    src={post.coverImage}
-                    alt={post.title}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="object-cover transition duration-500 group-hover:scale-105"
-                  />
-                </div>
-              )}
-              <div className="p-6">
-                {post.category && <p className="mb-2 text-xs uppercase tracking-wide text-fog">{post.category}</p>}
-                <h2 className="font-display text-lg text-paper">{post.title}</h2>
-                <p className="mt-2 text-sm text-paper/60">{post.excerpt}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
+        {posts.length > 0 && <GuideBrowser guides={guides} topics={TOPICS.filter((t) => guides.some((g) => g.topic === t))} />}
 
         {posts.length === 0 && <p className="mt-16 text-paper/60">Nos premiers guides arrivent très bientôt.</p>}
       </div>

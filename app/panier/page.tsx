@@ -19,7 +19,7 @@ export default function PanierPage() {
   return (
     <div className="min-h-screen bg-ink px-6 pb-32 pt-40 md:px-12">
       <div className="mx-auto max-w-content">
-        <h1 className="mb-12 font-display text-display-2 font-light text-paper">Votre panier</h1>
+        <h1 className="mb-12 font-display text-display-2 font-semibold text-paper">Votre panier</h1>
 
         {lines.length === 0 ? (
           <div className="flex flex-col items-start gap-6">

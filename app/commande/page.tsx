@@ -62,12 +62,12 @@ export default function CommandePage() {
 
   if (lines.length === 0 && !payment) {
     return (
-      <main className="min-h-screen bg-ink px-6 pb-32 pt-40 text-paper md:px-12">
+      <div className="min-h-screen bg-ink px-6 pb-32 pt-40 text-paper md:px-12">
         <div className="mx-auto max-w-content">
-          <h1 className="font-display text-display-2 font-light">Votre panier est vide</h1>
+          <h1 className="font-display text-display-2 font-semibold">Votre panier est vide</h1>
           <Link href="/produits" className="mt-8 inline-block underline">Retour aux produits</Link>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -78,11 +78,11 @@ export default function CommandePage() {
   const recapTotal = payment ? payment.total : recapSubtotal + recapShipping;
 
   return (
-    <main className="min-h-screen bg-ink px-6 pb-32 pt-40 text-paper md:px-12">
+    <div className="min-h-screen bg-ink px-6 pb-32 pt-40 text-paper md:px-12">
       <div className="mx-auto max-w-content">
         <div className="mb-12">
           <p className="mb-3 text-xs uppercase tracking-[0.2em] text-fog">Commande sécurisée</p>
-          <h1 className="font-display text-display-2 font-light">Finalisez votre achat</h1>
+          <h1 className="font-display text-display-2 font-semibold">Finalisez votre achat</h1>
         </div>
 
         <div className="grid gap-12 lg:grid-cols-[1fr_360px]">
@@ -120,7 +120,7 @@ export default function CommandePage() {
 
               {!payment && (
                 <>
-                  <button disabled={loading} className="w-full rounded-full bg-paper px-6 py-4 font-medium text-ink transition-opacity hover:opacity-90 disabled:opacity-50">
+                  <button disabled={loading} className="w-full rounded-full btn-wave btn-wave-primary bg-paper px-6 py-4 font-medium text-white disabled:opacity-50">
                     {loading ? "Préparation du paiement…" : "Continuer vers le paiement"}
                   </button>
                   <p className="text-center text-xs text-fog">Le paiement par carte se fait directement sur cette page, sans redirection.</p>
@@ -146,6 +146,6 @@ export default function CommandePage() {
           </aside>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

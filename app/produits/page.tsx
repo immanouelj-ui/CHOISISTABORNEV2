@@ -3,7 +3,7 @@ import Link from "next/link";
 import Filters from "@/components/products/Filters";
 import ProductGrid from "@/components/products/ProductGrid";
 import { getCategoryContent } from "@/lib/catalog-content";
-import { getBrandsAndCategories, getCategoriesWithCounts, getFilteredProducts } from "@/lib/products";
+import { getAllProducts, getBrandsAndCategories, getCategoriesWithCounts, getFilteredProducts } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -33,7 +33,7 @@ export function generateMetadata({ searchParams }: { searchParams: SearchParams 
 }
 
 export default async function ProduitsPage({ searchParams }: { searchParams: SearchParams }) {
-  const [{ brands, categories }, counts, products] = await Promise.all([
+  const [{ brands }, counts, products, allProducts] = await Promise.all([
     getBrandsAndCategories(),
     getCategoriesWithCounts(),
     getFilteredProducts({
@@ -45,17 +45,19 @@ export default async function ProduitsPage({ searchParams }: { searchParams: Sea
       connectivity: searchParams.connectivity,
       sort: searchParams.sort,
     }),
+    getAllProducts(),
   ]);
 
   const filtered = FILTER_KEYS.some((key) => Boolean(searchParams[key]));
   const visibleCategories = counts.filter((c) => c.count > 0);
+  // Une marque ou un rayon sans produit n'est pas proposé dans les filtres.
+  const stockedBrands = new Set(allProducts.map((p) => p.brand.slug));
   const showPower = products.some((p) => p.productType === "CHARGER");
 
   return (
     <div className="min-h-screen bg-ink px-6 pb-24 pt-32 md:px-12 md:pt-36">
       <div className="mx-auto max-w-content">
-        <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-charge">La boutique IRV’OHM</p>
-        <h1 className="mb-3 max-w-3xl font-display text-display-2 font-semibold text-paper">
+        <h1 className="mb-5 max-w-3xl font-display text-display-2 font-semibold text-paper">
           Bornes de recharge pour voiture électrique
         </h1>
         <p className="mb-10 max-w-2xl text-base leading-7 text-paper/70">
@@ -70,29 +72,19 @@ export default async function ProduitsPage({ searchParams }: { searchParams: Sea
         </p>
 
         {!filtered && visibleCategories.length > 0 && (
-          <ul className="mb-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mb-10 flex flex-wrap gap-3">
             {visibleCategories.map((c) => (
               <li key={c.slug}>
-                <Link
-                  href={`/boutique/${c.slug}`}
-                  className="group flex h-full flex-col justify-between rounded-2xl border border-line bg-ink-soft p-6 transition hover:border-paper/40 hover:bg-ink-raised"
-                >
-                  <div>
-                    <p className="font-display text-xl font-light text-paper">{getCategoryContent(c.slug)?.h1 ?? c.name}</p>
-                    <p className="mt-2 text-sm text-paper/60">
-                      {c.count} produit{c.count > 1 ? "s" : ""}
-                    </p>
-                  </div>
-                  <span aria-hidden="true" className="mt-6 text-paper/40 transition group-hover:translate-x-1 group-hover:text-charge-bright">
-                    →
-                  </span>
+                <Link href={`/boutique/${c.slug}`} className="group inline-flex min-h-11 items-center gap-3 rounded-full bg-charge-dim px-5 py-2.5 text-sm font-semibold text-charge-bright transition-colors hover:bg-charge hover:text-white">
+                  {getCategoryContent(c.slug)?.h1 ?? c.name}
+                  <span className="font-normal opacity-80">{c.count}</span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
 
-        <Filters brands={brands} categories={categories} showPower={showPower} />
+        <Filters brands={brands.filter((b) => stockedBrands.has(b.slug))} categories={visibleCategories} showPower={showPower} />
         <p className="mb-6 text-sm text-paper/60">
           {products.length} produit{products.length > 1 ? "s" : ""}
           {filtered ? " pour cette recherche" : ""}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
+import Motion from "@/components/animations/Motion";
 import AnimatedHeader from "@/components/layout/AnimatedHeader";
 import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/layout/CartDrawer";
@@ -9,6 +11,10 @@ import GoogleTag from "@/components/layout/GoogleTag";
 
 import { COMPANY, COMPANY_PROFILES } from "@/lib/company";
 import { SITE_URL } from "@/lib/site";
+
+// Fichiers servis par le site : aucune requête vers Google Fonts.
+const manrope = localFont({ src: "./fonts/manrope.woff2", weight: "200 800", variable: "--ff-manrope", display: "swap" });
+const inter = localFont({ src: "./fonts/inter.woff2", weight: "100 900", variable: "--ff-inter", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -70,7 +76,7 @@ const websiteJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={`${manrope.variable} ${inter.variable}`}>
       <head>
         {/* Google tag (gtag.js) — consentement refusé par défaut, accordé via GoogleTag après acceptation */}
         <Script src="https://www.googletagmanager.com/gtag/js?id=AW-18509034830" strategy="afterInteractive" />
@@ -92,12 +98,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased font-body">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
+        <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-paper focus:px-5 focus:py-3 focus:text-sm focus:text-white">
+          Aller au contenu
+        </a>
         <AnimatedHeader />
-        <main>{children}</main>
+        <main id="contenu">{children}</main>
         <Footer />
         <CartDrawer />
         <CookieConsent />
         <GoogleTag />
+        <Motion />
       </body>
     </html>
   );

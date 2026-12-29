@@ -28,7 +28,7 @@ export default function CartInstallCrossSell({
       </p>
       <button
         onClick={() => setOpen(true)}
-        className="mt-5 inline-flex items-center justify-center rounded-full bg-paper px-6 py-3 text-sm font-medium text-ink transition-colors duration-300 hover:bg-charge hover:text-paper"
+        className="mt-5 inline-flex items-center justify-center rounded-full btn-wave btn-wave-primary bg-paper px-6 py-3 text-sm font-medium text-white"
       >
         Demander un devis d&apos;installation
       </button>

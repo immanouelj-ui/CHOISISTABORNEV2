@@ -1,76 +1,83 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
-import { X } from "lucide-react";
+import { Phone, X } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
+import { COMPANY, phoneHref } from "@/lib/company";
 
 const LINKS = [
-  { href: "/produits", label: "Boutique" },
+  { href: "/produits", label: "Bornes de recharge" },
   { href: "/installation", label: "Installation" },
   { href: "/simulateur", label: "Simulateur" },
   { href: "/guides", label: "Conseils" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function AnimatedMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const linksRef = useRef<HTMLAnchorElement[]>([]);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const timeline = useRef<gsap.core.Timeline>();
 
-  useLayoutEffect(() => {
-    if (!panelRef.current) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => {
     const ctx = gsap.context(() => {
-      if (open) {
-        gsap.set(panelRef.current, { display: "flex" });
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.fromTo(panelRef.current, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: reduced ? 0.01 : 0.6 });
-        tl.fromTo(
-          linksRef.current,
-          { y: 40, opacity: 0 },
-          { y: 0, opacity: 1, duration: reduced ? 0.01 : 0.5, stagger: reduced ? 0 : 0.06 },
-          "-=0.25",
-        );
-      } else if (panelRef.current) {
-        gsap.to(panelRef.current, {
-          clipPath: "inset(0 0 100% 0)",
-          duration: reduced ? 0.01 : 0.45,
-          ease: "power3.in",
-          onComplete: () => gsap.set(panelRef.current, { display: "none" }),
-        });
-      }
-    });
+      timeline.current = gsap
+        .timeline({ paused: true, defaults: { ease: "power3.out" } })
+        .set(panelRef.current, { autoAlpha: 1 })
+        .fromTo(panelRef.current, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.5 })
+        .from("[data-item]", { y: 32, opacity: 0, duration: 0.45, stagger: 0.05 }, "-=0.25");
+    }, panelRef);
     return () => ctx.revert();
-  }, [open]);
+  }, []);
+
+  useEffect(() => {
+    const tl = timeline.current;
+    if (!tl) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!open) {
+      if (reduced) tl.progress(0).pause();
+      else tl.timeScale(1.8).reverse();
+      return;
+    }
+    if (reduced) tl.progress(1);
+    else tl.timeScale(1).play();
+
+    const trigger = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [open, onClose]);
 
   return (
     <div
       ref={panelRef}
-      className="fixed inset-0 z-[70] hidden flex-col bg-ink px-6 pt-28 pb-10 md:hidden"
-      style={{ clipPath: "inset(0 0 100% 0)" }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      className="invisible fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-ink px-6 pb-8 pt-24 lg:hidden"
     >
-      <button
-        onClick={onClose}
-        aria-label="Fermer le menu"
-        className="absolute right-6 top-8 text-paper"
-      >
-        <X size={28} strokeWidth={1.5} />
+      <button ref={closeRef} type="button" onClick={onClose} aria-label="Fermer le menu" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center text-paper">
+        <X size={26} strokeWidth={1.7} />
       </button>
-      <nav className="flex flex-1 flex-col justify-center gap-6">
-        {LINKS.map((link, i) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            onClick={onClose}
-            ref={(el) => {
-              if (el) linksRef.current[i] = el;
-            }}
-            className="font-display text-4xl font-light tracking-tight text-paper"
-          >
+      <nav aria-label="Menu principal" className="flex flex-1 flex-col justify-center gap-1">
+        {LINKS.map((link) => (
+          <Link key={link.href} data-item href={link.href} onClick={onClose} className="py-2.5 font-display text-3xl font-semibold tracking-tight text-paper">
             {link.label}
           </Link>
         ))}
       </nav>
-      <p className="text-sm text-fog">Choisissez la borne qui vous correspond.</p>
+      <div data-item className="mt-8 grid gap-3 border-t border-line pt-6">
+        <ButtonLink href="/installation#devis" onClick={onClose} size="lg">Demander un devis</ButtonLink>
+        <a href={phoneHref()} className="flex min-h-11 items-center justify-center gap-2 font-medium text-paper"><Phone size={18} className="text-charge" /> {COMPANY.phone}</a>
+      </div>
     </div>
   );
 }

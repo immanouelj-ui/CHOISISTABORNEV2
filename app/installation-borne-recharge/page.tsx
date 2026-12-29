@@ -27,8 +27,7 @@ export default async function InstallationDepartmentsIndexPage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(crumbs, SITE_URL)) }}
         />
         <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
-        <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">Zones d&apos;intervention</p>
-        <h1 className="font-display text-display-2 font-light text-paper">
+        <h1 className="font-display text-display-2 font-semibold text-paper">
           Installation de borne de recharge, département par département
         </h1>
         <p className="mt-6 max-w-2xl text-paper/70">
