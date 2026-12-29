@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { RotateCcw, ShieldCheck, Truck, Wrench } from "lucide-react";
+import { AlertTriangle, RotateCcw, ShieldCheck, Truck, Wrench } from "lucide-react";
 import type { ProductDTO } from "@/lib/types";
 import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
@@ -28,6 +28,8 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
   const main = images[0];
   const isCharger = product.productType === "CHARGER";
   const inStock = product.stock > 0;
+  // Caractéristiques du groupe « Avertissement » : à lire avant l'achat, donc affichées ici.
+  const warnings = product.specifications?.filter((s) => s.group === "Avertissement") ?? [];
   const tone = stockTone(product.stock);
 
   // Mobile : la barre d'achat apparaît quand les boutons principaux quittent l'écran.
@@ -132,6 +134,16 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
               {inStock ? `Expédition estimée sous ${product.leadTimeDays} jour${product.leadTimeDays > 1 ? "s" : ""} ouvré${product.leadTimeDays > 1 ? "s" : ""}` : "Contactez-nous pour connaître la date de retour en stock."}
             </p>
           </div>
+
+          {warnings.map((w) => (
+            <div key={w.name} role="note" className="mt-4 flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+              <AlertTriangle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-700" />
+              <p>
+                <strong className="font-semibold">{w.name} :</strong> {w.value}{" "}
+                <Link href="/contact" className="font-semibold underline underline-offset-4">Nous contacter</Link>
+              </p>
+            </div>
+          ))}
 
           <div ref={buyRef} className="mt-6 flex flex-col gap-3">
             {inStock ? (
