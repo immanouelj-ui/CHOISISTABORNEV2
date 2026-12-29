@@ -256,17 +256,27 @@ export async function getProductsByCategorySlug(slug: string): Promise<ProductDT
 }
 
 /**
- * Vente additionnelle : sur une fiche borne on propose des accessoires,
- * sur une fiche accessoire on propose d'autres accessoires puis des bornes.
+ * Vente additionnelle. Un accessoire signé par un fabricant de bornes (module
+ * Linky Wallbox, par exemple) ne fonctionne qu'avec ses propres bornes : on ne
+ * le propose que sur la même marque. Les autres accessoires sont universels.
+ * Sur une fiche accessoire, on propose les bornes compatibles de la marque.
  */
 export async function getCrossSellProducts(product: ProductDTO, limit = 4): Promise<ProductDTO[]> {
-  const accessories = await prisma.product.findMany({
-    where: { isActive: true, productType: "ACCESSORY", NOT: { id: product.id } },
+  const items = await prisma.product.findMany({
+    where:
+      product.productType === "ACCESSORY"
+        ? { isActive: true, productType: "CHARGER", brandId: product.brand.id }
+        : {
+            isActive: true,
+            productType: "ACCESSORY",
+            NOT: { id: product.id },
+            OR: [{ brandId: product.brand.id }, { brand: { products: { none: { productType: "CHARGER" } } } }],
+          },
     include,
     take: limit,
     orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
   });
-  return accessories.map((item) => toProductDTO(item as PrismaProduct));
+  return items.map((item) => toProductDTO(item as PrismaProduct));
 }
 
 /** Bornes en stock à proposer sous un guide : modèles partagés pour les sujets pro, résidentiels sinon. */
