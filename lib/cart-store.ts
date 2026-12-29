@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { trackCommerce } from "@/lib/analytics";
 
 export type CartLine = {
   productId: string;
@@ -20,7 +21,7 @@ type CartState = {
   open: () => void;
   close: () => void;
   toggle: () => void;
-  addItem: (line: Omit<CartLine, "quantity">, quantity?: number) => void;
+  addItem: (line: Omit<CartLine, "quantity">, quantity?: number, openDrawer?: boolean) => void;
   removeItem: (productId: string) => void;
   setQuantity: (productId: string, quantity: number) => void;
   clear: () => void;
@@ -35,20 +36,21 @@ export const useCartStore = create<CartState>()(
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
       toggle: () => set((s) => ({ isOpen: !s.isOpen })),
-      addItem: (line, quantity = 1) => {
+      addItem: (line, quantity = 1, openDrawer = true) => {
+        trackCommerce("add_to_cart", [{ id: line.productId, name: line.name, price: line.price, quantity }]);
         const existing = get().lines.find((l) => l.productId === line.productId);
         if (existing) {
           set({
             lines: get().lines.map((l) =>
               l.productId === line.productId ? { ...l, quantity: l.quantity + quantity } : l,
             ),
-            isOpen: true,
+            isOpen: openDrawer,
             lastAddedId: line.productId,
           });
         } else {
           set({
             lines: [...get().lines, { ...line, quantity }],
-            isOpen: true,
+            isOpen: openDrawer,
             lastAddedId: line.productId,
           });
         }

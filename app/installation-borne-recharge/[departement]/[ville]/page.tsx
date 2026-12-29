@@ -53,12 +53,15 @@ export default async function CityInstallationPage({
     { label: city.name },
   ];
 
-  const localBusinessJsonLd = {
+  // Un service proposé dans la ville, pas un établissement : déclarer une adresse
+  // locale inexistante est contraire aux règles de Google sur les données structurées.
+  const serviceJsonLd = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: `CHOISISTABORNE — Installation borne de recharge ${city.name}`,
-    areaServed: city.name,
-    address: { "@type": "PostalAddress", addressLocality: city.name, postalCode: city.postalCode ?? undefined, addressCountry: "FR" },
+    "@type": "Service",
+    name: `Installation de borne de recharge à ${city.name}`,
+    serviceType: "Installation de borne de recharge",
+    areaServed: { "@type": "City", name: city.name },
+    provider: { "@type": "Organization", name: "CHOISISTABORNE", url: SITE_URL },
     url: `${SITE_URL}/installation-borne-recharge/${city.department.slug}/${city.slug}`,
   };
 
@@ -81,7 +84,7 @@ export default async function CityInstallationPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(crumbs, SITE_URL)) }}
         />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
         {faqJsonLd && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
         )}

@@ -1,4 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { GUIDE_CONTENT } from "@/lib/guide-content";
+
+/** Titre et extrait à jour partout où un guide est cité (accueil, liste, pages villes). */
+function withRichContent<T extends { slug: string; title: string; excerpt: string }>(post: T): T {
+  const rich = GUIDE_CONTENT[post.slug];
+  return rich ? { ...post, title: rich.title, excerpt: rich.excerpt } : post;
+}
 
 export async function getAllDepartments() {
   return prisma.department.findMany({
@@ -31,10 +38,11 @@ export async function getLocalPage(departmentSlug: string, citySlug: string) {
 }
 
 export async function getPublishedBlogPosts() {
-  return prisma.blogPost.findMany({
+  const posts = await prisma.blogPost.findMany({
     where: { isPublished: true },
     orderBy: { publishedAt: "desc" },
   });
+  return posts.map(withRichContent);
 }
 
 function hashString(value: string): number {
@@ -89,5 +97,8 @@ export async function getPostsBySlugs(slugs: string[]) {
     where: { slug: { in: slugs }, isPublished: true },
   });
   // Conserve l'ordre demandé.
-  return slugs.map((s) => posts.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => Boolean(p));
+  return slugs
+    .map((s) => posts.find((p) => p.slug === s))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .map(withRichContent);
 }

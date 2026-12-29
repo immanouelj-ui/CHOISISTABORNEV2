@@ -27,11 +27,11 @@ Le site est accessible sur **http://localhost:3000**.
 - **Webhook Stripe** (`/api/stripe/webhook`) : confirmation du paiement, passage de la commande à `PAID`, mise à jour du paiement et décrément du stock de manière transactionnelle et idempotente.
 - **Confirmation** (`/paiement/succes`) et **annulation** (`/paiement/annule`) du paiement.
 - **Installation & génération de leads** (`/installation`) : formulaire de demande de devis, cross-sell sur le panier et les fiches produit, CRM interne (`/admin/prospects`) avec statuts et notes.
-- **SEO local** (`/installation-borne-recharge/[departement]/[ville]`) : pages locales éditoriales par département et par ville, avec FAQ et LocalBusiness JSON-LD, listées en base (`Department`, `City`, `LocalPage`).
+- **SEO local** (`/installation-borne-recharge/[departement]/[ville]`) : pages locales éditoriales par département et par ville, avec FAQ et Service JSON-LD, listées en base (`Department`, `City`, `LocalPage`).
 - **Conseils & guides** (`/guides`) : articles de blog SEO stockés en base (`BlogPost`).
 - **FAQ, À propos, Contact** et pages légales (`/mentions-legales`, `/cgv`, `/confidentialite`, `/cookies`) avec bandeau de gestion des cookies.
 - **Prisma / Supabase PostgreSQL** : utilisateurs, produits, panier, commandes, lignes de commande, paiements, avis, coupons, adresses, prospects d'installation, contenus locaux et blog.
-- **SEO / accessibilité** : métadonnées, sitemap (produits + pages locales + guides), robots, JSON-LD (Product, Organization, WebSite, BreadcrumbList, FAQPage, LocalBusiness, Article) et respect de `prefers-reduced-motion`.
+- **SEO / accessibilité** : métadonnées, sitemap (produits + pages locales + guides), robots, JSON-LD (Product, Organization, WebSite, BreadcrumbList, FAQPage, Service, Article) et respect de `prefers-reduced-motion`.
 
 ### Ce qui reste à construire
 
@@ -39,6 +39,12 @@ Compte tenu de l'ampleur du cahier des charges, cette itération priorise le cœ
 moteur stratégique de génération de leads d'installation + SEO local/contenu. Restent notamment à développer :
 facturation PDF automatique, envoi d'emails transactionnels, gestion fine du stock (mouvements, seuils), variantes
 produits, promotions/codes promo côté admin, avis clients avec formulaire de dépôt, et intégration Analytics/GTM.
+
+## Identité de l'entreprise
+
+Complétez `lib/company.ts` (raison sociale, SIRET, adresse, téléphone, e-mail, médiateur). Ces informations sont
+obligatoires et alimentent toutes les pages légales, le pied de page et les e-mails. Renseignez aussi
+`ADMIN_NOTIFICATION_EMAIL` pour être prévenu des ventes, devis et messages.
 
 ## Stripe — configuration
 
@@ -63,9 +69,7 @@ https://VOTRE-DOMAINE/api/stripe/webhook
 
 Événements nécessaires :
 
-- `checkout.session.completed`
-- `checkout.session.async_payment_succeeded`
-- `checkout.session.expired`
+- `payment_intent.succeeded`
 - `payment_intent.payment_failed`
 
 Copiez la signature du webhook (`whsec_...`) dans `STRIPE_WEBHOOK_SECRET`.

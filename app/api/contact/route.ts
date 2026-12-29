@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendAdminContactEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -34,6 +35,8 @@ export async function POST(request: Request) {
         createdAt: new Date(),
       },
     });
+
+    await sendAdminContactEmail({ firstName, lastName, email, phone, subject, message });
 
     return NextResponse.json({ ok: true });
   } catch (error) {

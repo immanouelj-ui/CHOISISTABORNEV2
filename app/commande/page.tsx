@@ -4,12 +4,13 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useCartStore, cartTotal } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/types";
+import { trackCommerce } from "@/lib/analytics";
+import { FREE_SHIPPING_FROM, SHIPPING_FEE, WITHDRAWAL_DAYS, shippingCostFor } from "@/lib/shipping";
 import PaymentForm from "@/components/checkout/PaymentForm";
 import PaymentBadges from "@/components/checkout/PaymentBadges";
 
 export default function CommandePage() {
   const lines = useCartStore((s) => s.lines);
-  const clear = useCartStore((s) => s.clear);
   const [sameBilling, setSameBilling] = useState(true);
   const [deliveryMode, setDeliveryMode] = useState<"home" | "pickup">("home");
   const [pickupDetails, setPickupDetails] = useState("");
@@ -48,7 +49,9 @@ export default function CommandePage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Impossible de créer la commande.");
       setCheckoutLines(lines);
-      clear();
+      // Le panier n'est vidé qu'une fois le paiement accepté (voir OrderPlaced) :
+      // un client qui recharge la page ou dont la carte est refusée ne perd rien.
+      trackCommerce("begin_checkout", lines.map((l) => ({ id: l.productId, name: l.name, price: l.price, quantity: l.quantity })));
       setPayment({ clientSecret: data.clientSecret, orderNumber: data.orderNumber, total: data.totalTTC, shippingCost: data.shippingCost });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Une erreur est survenue.");
@@ -71,7 +74,7 @@ export default function CommandePage() {
   const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const recapLines = payment ? checkoutLines : lines;
   const recapSubtotal = cartTotal(recapLines);
-  const recapShipping = payment ? payment.shippingCost : recapSubtotal >= 1000 ? 0 : 9.90;
+  const recapShipping = payment ? payment.shippingCost : shippingCostFor(recapSubtotal);
   const recapTotal = payment ? payment.total : recapSubtotal + recapShipping;
 
   return (
@@ -89,18 +92,18 @@ export default function CommandePage() {
                 <section className="rounded-3xl border border-line p-7 md:p-9">
                   <h2 className="mb-6 font-display text-2xl">Coordonnées</h2>
                   <div className="grid gap-5 md:grid-cols-2">
-                    <label className="md:col-span-2">Nom complet<input required value={form.name} onChange={(e) => update("name", e.target.value)} className="checkout-input" /></label>
-                    <label>E-mail<input required type="email" value={form.email} onChange={(e) => update("email", e.target.value)} className="checkout-input" /></label>
-                    <label>Téléphone<input value={form.phone} onChange={(e) => update("phone", e.target.value)} className="checkout-input" /></label>
+                    <label className="md:col-span-2">Nom complet<input required autoComplete="name" value={form.name} onChange={(e) => update("name", e.target.value)} className="checkout-input" /></label>
+                    <label>E-mail<input required type="email" autoComplete="email" value={form.email} onChange={(e) => update("email", e.target.value)} className="checkout-input" /></label>
+                    <label>Téléphone <span className="text-xs text-fog">(pour le transporteur)</span><input type="tel" autoComplete="tel" value={form.phone} onChange={(e) => update("phone", e.target.value)} className="checkout-input" /></label>
                   </div>
                 </section>
 
                 <section className="rounded-3xl border border-line p-7 md:p-9">
                   <h2 className="mb-6 font-display text-2xl">Livraison</h2>
                   <div className="grid gap-5 md:grid-cols-2">
-                    <label className="md:col-span-2">Adresse<input required value={form.shippingLine1} onChange={(e) => update("shippingLine1", e.target.value)} className="checkout-input" /></label>
-                    <label>Code postal<input required value={form.shippingPostalCode} onChange={(e) => update("shippingPostalCode", e.target.value)} className="checkout-input" /></label>
-                    <label>Ville<input required value={form.shippingCity} onChange={(e) => update("shippingCity", e.target.value)} className="checkout-input" /></label>
+                    <label className="md:col-span-2">Adresse<input required autoComplete="shipping address-line1" value={form.shippingLine1} onChange={(e) => update("shippingLine1", e.target.value)} className="checkout-input" /></label>
+                    <label>Code postal<input required inputMode="numeric" autoComplete="shipping postal-code" value={form.shippingPostalCode} onChange={(e) => update("shippingPostalCode", e.target.value)} className="checkout-input" /></label>
+                    <label>Ville<input required autoComplete="shipping address-level2" value={form.shippingCity} onChange={(e) => update("shippingCity", e.target.value)} className="checkout-input" /></label>
                   </div>
                   <label className="mt-6 flex items-center gap-3 text-sm text-paper/80"><input type="checkbox" checked={sameBilling} onChange={(e) => setSameBilling(e.target.checked)} /> Adresse de facturation identique</label>
                   {!sameBilling && (
@@ -113,7 +116,7 @@ export default function CommandePage() {
                 </section>
               </fieldset>
 
-              {error && <div className="rounded-2xl border border-red-400/40 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>}
+              {error && <div className="rounded-2xl border border-red-400/40 bg-red-400/10 p-4 text-sm text-red-700">{error}</div>}
 
               {!payment && (
                 <>
@@ -139,7 +142,7 @@ export default function CommandePage() {
             <div className="space-y-4">
               {recapLines.map((line) => <div key={line.productId} className="flex justify-between gap-4 text-sm"><span className="text-paper/70">{line.name} × {line.quantity}</span><span>{formatPrice(line.price * line.quantity)}</span></div>)}
             </div>
-            <div className="mt-6 space-y-3 border-t border-line pt-5 text-sm"><div className="flex justify-between text-paper/70"><span>Sous-total</span><span>{formatPrice(recapSubtotal)}</span></div><div className="flex justify-between text-paper/70"><span>Livraison Chronopost</span><span>{recapShipping === 0 ? <span className="font-semibold text-emerald-400">Offerte</span> : formatPrice(recapShipping)}</span></div><div className="flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total</span><span>{formatPrice(recapTotal)}</span></div><p className="text-xs text-paper/40">Livraison offerte dès 1 000 € d’achats. Tarif fixe de 9,90 € en dessous.</p></div>
+            <div className="mt-6 space-y-3 border-t border-line pt-5 text-sm"><div className="flex justify-between text-paper/70"><span>Sous-total</span><span>{formatPrice(recapSubtotal)}</span></div><div className="flex justify-between text-paper/70"><span>Livraison Chronopost</span><span>{recapShipping === 0 ? <span className="font-semibold text-emerald-700">Offerte</span> : formatPrice(recapShipping)}</span></div><div className="flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total</span><span>{formatPrice(recapTotal)}</span></div><p className="text-xs text-fog">Livraison offerte dès {formatPrice(FREE_SHIPPING_FROM)} d’achats, {formatPrice(SHIPPING_FEE)} en dessous.</p><p className="text-xs text-fog">Vous disposez de {WITHDRAWAL_DAYS} jours après la livraison pour changer d’avis. <Link href="/cgv" target="_blank" className="underline underline-offset-4">Conditions de vente</Link></p></div>
           </aside>
         </div>
       </div>

@@ -25,8 +25,8 @@ export default function CookiesPage() {
             première visite, ou en supprimant les cookies depuis les paramètres de votre navigateur.
           </p>
           <p>
-            Cette page doit être complétée avec la liste précise des cookies déposés (nom, finalité, durée de
-            conservation, éditeur) une fois les outils de mesure d&apos;audience effectivement configurés.
+            Les cookies de mesure et de conversion proviennent de Google (Google Ads). Ils ne sont déposés que si vous
+            cliquez sur « Accepter ». Le paiement est assuré par Stripe, qui dépose ses propres cookies pour prévenir la fraude.
           </p>
         </div>
       </div>

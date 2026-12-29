@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { sendAdminOrderEmail, sendOrderConfirmationEmail } from "@/lib/email";
 import { verifyStripeWebhookSignature } from "@/lib/stripe";
 
 export const runtime = "nodejs";
@@ -25,24 +26,26 @@ export async function POST(request: Request) {
     if (!orderId) return NextResponse.json({ received: true });
 
     if (event.type === "payment_intent.succeeded") {
-      await prisma.$transaction(async (tx) => {
+      const paidOrder = await prisma.$transaction(async (tx) => {
         // Atomic claim prevents two Stripe deliveries from decrementing stock twice.
         const paymentClaim = await tx.payment.updateMany({
           where: {
             orderId,
             transactionId: paymentIntent?.id,
-            status: "PENDING",
+            // FAILED compris : après un refus de carte, le client peut réussir
+            // un second essai sur le même PaymentIntent.
+            status: { in: ["PENDING", "FAILED"] },
           },
           data: { status: "PROCESSING", updatedAt: new Date() },
         });
 
-        if (paymentClaim.count !== 1) return;
+        if (paymentClaim.count !== 1) return null;
 
         const order = await tx.order.findUnique({
           where: { id: orderId },
           include: { items: true },
         });
-        if (!order || order.paymentStatus === "PAID") return;
+        if (!order || order.paymentStatus === "PAID") return null;
 
         for (const item of order.items) {
           // Les articles en rupture restent commandables : ne jamais bloquer
@@ -66,7 +69,11 @@ export async function POST(request: Request) {
             updatedAt: now,
           },
         });
+        return order;
       });
+
+      // Hors transaction ; send() n'échoue jamais, la vente reste enregistrée.
+      if (paidOrder) await Promise.all([sendOrderConfirmationEmail(paidOrder), sendAdminOrderEmail(paidOrder)]);
     }
 
     if (event.type === "payment_intent.payment_failed") {
@@ -74,7 +81,8 @@ export async function POST(request: Request) {
       await prisma.$transaction([
         prisma.order.updateMany({
           where: { id: orderId, paymentStatus: { not: "PAID" } },
-          data: { status: "CANCELLED", paymentStatus: "FAILED", updatedAt: now },
+          // La commande reste ouverte : un refus de carte n'est pas une annulation.
+          data: { paymentStatus: "FAILED", updatedAt: now },
         }),
         prisma.payment.updateMany({
           where: { orderId, status: { not: "PAID" } },

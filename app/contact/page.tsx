@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ContactForm from "@/components/contact/ContactForm";
+import { COMPANY, companyAddress, phoneHref } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -22,10 +23,16 @@ export default function ContactPage() {
             Notre équipe vous répond pour toute question sur nos bornes, une commande en cours ou votre projet
             d&apos;installation.
           </p>
-          <p className="mt-10 text-sm text-fog">
-            Les coordonnées de l&apos;entreprise (adresse, téléphone, SIRET) seront affichées ici dès leur
-            communication par CHOISISTABORNE.
-          </p>
+          <address className="mt-10 space-y-2 not-italic text-paper">
+            {COMPANY.phone && (
+              <p>
+                <a href={phoneHref()} className="font-display text-2xl font-semibold hover:text-charge">{COMPANY.phone}</a>
+                {COMPANY.hours && <span className="block text-sm text-fog">{COMPANY.hours}</span>}
+              </p>
+            )}
+            {COMPANY.email && <p><a href={`mailto:${COMPANY.email}`} className="underline underline-offset-4">{COMPANY.email}</a></p>}
+            {companyAddress() && <p className="text-sm text-paper/70">{COMPANY.legalName}<br />{companyAddress()}</p>}
+          </address>
         </div>
         <ContactForm />
       </div>

@@ -68,14 +68,14 @@ export default function AnimatedHeader() {
           </Link>
 
           <nav className="hidden items-center gap-8 text-sm text-paper/80 md:flex">
-            <Link href="/produits" className="transition-colors hover:text-paper">Boutique</Link>
+            <Link href="/produits" className="transition-colors hover:text-paper">Bornes de recharge</Link>
             <Link href="/installation" className="transition-colors hover:text-paper">Installation</Link>
             <Link href="/simulateur" className="transition-colors hover:text-paper">Simulateur</Link>
             <Link href="/guides" className="transition-colors hover:text-paper">Conseils</Link>
           </nav>
 
           <div className="flex items-center gap-4 text-paper">
-            <button aria-label="Rechercher" className="hidden transition-opacity hover:opacity-70 md:block"><Search size={20} strokeWidth={1.5} /></button>
+            <Link href="/produits" aria-label="Rechercher un produit" className="hidden transition-opacity hover:opacity-70 md:block"><Search size={20} strokeWidth={1.5} /></Link>
             {isAdmin && (
               <Link href="/admin" aria-label="Administration" title="Administration" className="hidden items-center gap-1.5 text-xs font-semibold text-charge transition-opacity hover:opacity-70 lg:flex">
                 <ShieldCheck size={18} strokeWidth={1.7} /> Admin

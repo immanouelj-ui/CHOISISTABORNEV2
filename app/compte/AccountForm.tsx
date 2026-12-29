@@ -146,7 +146,7 @@ export default function AccountForm() {
           <span className="mb-2 block text-sm text-paper/70">Mot de passe</span>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "register" ? "new-password" : "current-password"} minLength={mode === "register" ? 8 : 1} required className="w-full rounded-xl border border-line bg-ink px-4 py-3 text-paper outline-none transition focus:border-charge" placeholder={mode === "register" ? "8 caractères minimum" : "Votre mot de passe"} />
         </label>
-        {error && <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
+        {error && <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-700">{error}</p>}
         <Button type="submit" disabled={loading} className="w-full">
           {loading ? "Veuillez patienter…" : mode === "register" ? "Créer mon compte" : "Se connecter"}
         </Button>

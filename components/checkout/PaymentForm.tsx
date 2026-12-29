@@ -50,7 +50,7 @@ function PayButton({ total, orderNumber }: { total: number; orderNumber: string 
   return (
     <form onSubmit={submit} className="space-y-6">
       <PaymentElement />
-      {error && <div className="rounded-2xl border border-red-400/40 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>}
+      {error && <div className="rounded-2xl border border-red-400/40 bg-red-400/10 p-4 text-sm text-red-700">{error}</div>}
       <button
         type="submit"
         disabled={!stripe || loading}
@@ -77,12 +77,12 @@ export default function PaymentForm({
       options={{
         clientSecret,
         appearance: {
-          theme: "night",
+          theme: "stripe",
           variables: {
-            colorPrimary: "#2F6BFF",
-            colorBackground: "#121418",
-            colorText: "#F4F3EF",
-            colorDanger: "#F87171",
+            colorPrimary: "#2358E6",
+            colorBackground: "#FFFFFF",
+            colorText: "#14171C",
+            colorDanger: "#B91C1C",
             borderRadius: "12px",
           },
         },

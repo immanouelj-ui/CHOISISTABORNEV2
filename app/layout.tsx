@@ -7,27 +7,20 @@ import CartDrawer from "@/components/layout/CartDrawer";
 import CookieConsent from "@/components/layout/CookieConsent";
 import GoogleTag from "@/components/layout/GoogleTag";
 
+import { COMPANY } from "@/lib/company";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "CHOISISTABORNE — Accessoires & gadgets pour la recharge électrique",
+    default: "CHOISISTABORNE — Bornes de recharge pour voiture électrique",
     template: "%s — CHOISISTABORNE",
   },
   description:
-    "Accessoires premium, gadgets pratiques et solutions de rangement pour organiser et simplifier la recharge de votre véhicule électrique.",
-  keywords: [
-    "accessoires recharge voiture électrique",
-    "enrouleur câble recharge",
-    "préau borne de recharge",
-    "borne de recharge",
-    "câble type 2",
-    "gadgets voiture électrique",
-  ],
+    "Bornes de recharge Schneider, Wallbox, Hager, Legrand, Teltonika et V2C pour la maison et l'entreprise. Prix TTC, conseils et installation sur devis.",
   openGraph: {
-    title: "CHOISISTABORNE — Accessoires & gadgets pour la recharge",
-    description: "Des accessoires utiles et bien pensés pour la recharge électrique.",
+    title: "CHOISISTABORNE — Bornes de recharge pour voiture électrique",
+    description: "Bornes de recharge pour la maison et l'entreprise, conseils et installation sur devis.",
     url: SITE_URL,
     siteName: "CHOISISTABORNE",
     images: [{ url: "/images/misc/og-cover.jpg", width: 1200, height: 630, alt: "Borne de recharge CHOISISTABORNE installée sur un mur en briques" }],
@@ -47,7 +40,14 @@ const organizationJsonLd = {
   "@type": "Organization",
   name: "CHOISISTABORNE",
   url: SITE_URL,
-  logo: `${SITE_URL}/images/misc/og-cover.jpg`,
+  logo: `${SITE_URL}/images/misc/logo-plug.png`,
+  legalName: COMPANY.legalName || undefined,
+  vatID: COMPANY.vatNumber || undefined,
+  email: COMPANY.email || undefined,
+  telephone: COMPANY.phone || undefined,
+  address: COMPANY.street
+    ? { "@type": "PostalAddress", streetAddress: COMPANY.street, postalCode: COMPANY.postalCode, addressLocality: COMPANY.city, addressCountry: "FR" }
+    : undefined,
   slogan: "La recharge, bien pensée.",
   contactPoint: {
     "@type": "ContactPoint",

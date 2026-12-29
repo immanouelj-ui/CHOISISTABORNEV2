@@ -6,6 +6,9 @@ import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
 import { getBlogPostBySlug, getCitiesForGuide } from "@/lib/content";
 import { pickShowcaseImage } from "@/lib/images";
+import ProductGrid from "@/components/products/ProductGrid";
+import { GUIDE_CONTENT } from "@/lib/guide-content";
+import { getChargersForGuide } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -15,13 +18,16 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const post = await getBlogPostBySlug(params.slug);
   if (!post) return {};
+  const rich = GUIDE_CONTENT[post.slug];
+  const title = rich?.metaTitle ?? post.title;
+  const description = rich?.metaDescription ?? post.metaDescription ?? post.excerpt;
   return {
-    title: post.title,
-    description: post.metaDescription ?? post.excerpt,
+    title,
+    description,
     alternates: { canonical: `/guides/${post.slug}` },
     openGraph: {
-      title: post.title,
-      description: post.metaDescription ?? post.excerpt,
+      title,
+      description,
       images: [post.coverImage ?? pickShowcaseImage(post.slug)],
     },
   };
@@ -30,22 +36,30 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function GuideArticlePage({ params }: { params: { slug: string } }) {
   const post = await getBlogPostBySlug(params.slug);
   if (!post || !post.isPublished) notFound();
-  const cities = await getCitiesForGuide(post.slug);
+  const rich = GUIDE_CONTENT[post.slug];
+  const title = rich?.title ?? post.title;
+  const excerpt = rich?.excerpt ?? post.excerpt;
+  const [cities, chargers] = await Promise.all([
+    getCitiesForGuide(post.slug),
+    getChargersForGuide(post.slug).catch(() => []),
+  ]);
 
   const crumbs = [
     { label: "Accueil", href: "/" },
     { label: "Conseils & guides", href: "/guides" },
-    { label: post.title },
+    { label: title },
   ];
 
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: post.title,
-    description: post.excerpt,
+    headline: title,
+    description: excerpt,
     image: post.coverImage ? [post.coverImage] : undefined,
     datePublished: post.publishedAt.toISOString(),
-    dateModified: post.updatedAt.toISOString(),
+    dateModified: rich ? new Date(rich.updatedAt).toISOString() : post.updatedAt.toISOString(),
+    author: { "@type": "Organization", name: "CHOISISTABORNE", url: SITE_URL },
+    publisher: { "@type": "Organization", name: "CHOISISTABORNE", url: SITE_URL },
   };
 
   return (
@@ -59,8 +73,8 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
 
         <div className="mb-6"><Breadcrumbs items={crumbs} /></div>
         {post.category && <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">{post.category}</p>}
-        <h1 className="font-display text-display-2 font-light text-paper">{post.title}</h1>
-        <p className="mt-6 text-lg text-paper/70">{post.excerpt}</p>
+        <h1 className="font-display text-display-2 font-light text-paper">{title}</h1>
+        <p className="mt-6 text-lg text-paper/70">{excerpt}</p>
 
         {post.coverImage && (
           <div className="relative mt-10 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-ink-raised">
@@ -69,19 +83,58 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
         )}
 
         <article className="prose-invert mt-10 max-w-none space-y-6 text-paper/80">
-          {post.content.split("\n\n").map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
+          {rich
+            ? rich.sections.map((section) => {
+                const List = section.ordered ? "ol" : "ul";
+                return (
+                  <section key={section.heading} className="space-y-4 pt-4">
+                    <h2 className="font-display text-2xl text-paper">{section.heading}</h2>
+                    {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                    {section.list && (
+                      <List className={`space-y-3 pl-6 ${section.ordered ? "list-decimal" : "list-disc"}`}>
+                        {section.list.map((item) => <li key={item}>{item}</li>)}
+                      </List>
+                    )}
+                  </section>
+                );
+              })
+            : post.content.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          {rich && (
+            <section className="space-y-4 pt-4">
+              <h2 className="font-display text-2xl text-paper">Questions fréquentes</h2>
+              {rich.faq.map((item) => (
+                <div key={item.question}>
+                  <h3 className="font-medium text-paper">{item.question}</h3>
+                  <p className="mt-1">{item.answer}</p>
+                </div>
+              ))}
+            </section>
+          )}
         </article>
 
         <div className="mt-16 rounded-3xl border border-line bg-ink-soft p-8 text-center">
-          <p className="font-display text-xl text-paper">Prêt à choisir votre borne ?</p>
-          <p className="mt-2 text-paper/60">Trouvez la borne adaptée à votre véhicule et faites-la installer par un professionnel.</p>
+          <p className="font-display text-xl text-paper">{rich?.troubleshooting ? "Le problème persiste ?" : "Prêt à choisir votre borne ?"}</p>
+          <p className="mt-2 text-paper/60">
+            {rich?.troubleshooting
+              ? "Décrivez-nous la panne, ou comparez les modèles si votre borne doit être remplacée."
+              : "Trouvez la borne adaptée à votre véhicule et faites-la installer par un professionnel."}
+          </p>
           <div className="mt-6 flex flex-wrap justify-center gap-4">
             <ButtonLink href="/produits">Voir les bornes</ButtonLink>
-            <ButtonLink href="/installation" variant="secondary">Demander une installation</ButtonLink>
+            {rich?.troubleshooting ? (
+              <ButtonLink href="/contact" variant="secondary">Décrire ma panne</ButtonLink>
+            ) : (
+              <ButtonLink href="/installation" variant="secondary">Demander une installation</ButtonLink>
+            )}
           </div>
         </div>
+
+        {chargers.length > 0 && (
+          <section className="mt-16" aria-label="Bornes disponibles">
+            <h2 className="mb-6 font-display text-lg text-paper">Bornes en stock</h2>
+            <ProductGrid products={chargers} compact />
+          </section>
+        )}
 
         {cities.length > 0 && (
           <div className="mt-16">

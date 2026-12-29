@@ -1,7 +1,7 @@
 import ProductCard from "./ProductCard";
 import type { ProductDTO } from "@/lib/types";
 
-export default function ProductGrid({ products }: { products: ProductDTO[] }) {
+export default function ProductGrid({ products, compact = false }: { products: ProductDTO[]; compact?: boolean }) {
   if (products.length === 0) {
     return (
       <div className="py-24 text-center text-paper/60">
@@ -10,7 +10,7 @@ export default function ProductGrid({ products }: { products: ProductDTO[] }) {
     );
   }
   return (
-    <div className="grid grid-cols-2 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className={`grid grid-cols-2 gap-6 ${compact ? "sm:grid-cols-3" : "lg:grid-cols-4"}`}>
       {products.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}
