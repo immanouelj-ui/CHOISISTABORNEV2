@@ -122,11 +122,11 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
           <div data-pg-text className="order-2 md:order-1">
             <p className="mb-3 text-sm text-fog">Installation</p>
             <h2 className="mb-4 font-display text-display-3 font-light text-paper">
-              Posée par des professionnels certifiés.
+              Posée par un professionnel qualifié IRVE.
             </h2>
             <p className="max-w-md text-paper/70">
-              Nos installateurs partenaires interviennent partout en France et s&apos;occupent de la mise
-              en conformité complète de votre installation électrique.
+              IRV&apos;OHM, notre entreprise d&apos;installation, étudie votre raccordement et les protections
+              nécessaires, puis vous remet un devis gratuit.
             </p>
             <div className="mt-8 rounded-2xl border border-charge/30 bg-charge/10 p-6">
               <p className="font-display text-lg text-paper">Cette borne vous intéresse ?</p>

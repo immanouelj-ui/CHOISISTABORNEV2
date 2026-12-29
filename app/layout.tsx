@@ -7,7 +7,7 @@ import CartDrawer from "@/components/layout/CartDrawer";
 import CookieConsent from "@/components/layout/CookieConsent";
 import GoogleTag from "@/components/layout/GoogleTag";
 
-import { COMPANY } from "@/lib/company";
+import { COMPANY, COMPANY_PROFILES } from "@/lib/company";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -45,6 +45,7 @@ const organizationJsonLd = {
   vatID: COMPANY.vatNumber || undefined,
   email: COMPANY.email || undefined,
   telephone: COMPANY.phone || undefined,
+  sameAs: COMPANY_PROFILES,
   address: COMPANY.street
     ? { "@type": "PostalAddress", streetAddress: COMPANY.street, postalCode: COMPANY.postalCode, addressLocality: COMPANY.city, addressCountry: "FR" }
     : undefined,

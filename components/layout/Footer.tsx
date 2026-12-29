@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COMPANY, companyAddress, phoneHref } from "@/lib/company";
+import { COMPANY, QUALIFICATION, companyAddress, phoneHref } from "@/lib/company";
 
 const COLUMNS = [
   {
@@ -80,7 +80,6 @@ export default function Footer() {
         </div>
 
         <div
-         
           className="mt-16 flex flex-col gap-4 border-t border-line pt-6 text-xs text-fog md:flex-row md:items-center md:justify-between"
         >
           <div className="space-y-1">
@@ -93,6 +92,7 @@ export default function Footer() {
             {COMPANY.legalName && (
               <p>{[COMPANY.legalName, companyAddress(), COMPANY.siret && `SIRET ${COMPANY.siret}`].filter(Boolean).join(" · ")}</p>
             )}
+            <p><a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-paper">{QUALIFICATION.label}</a></p>
             <p>© {new Date().getFullYear()} CHOISISTABORNE. Tous droits réservés.</p>
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
