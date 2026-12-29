@@ -116,8 +116,9 @@ export default async function InstallationPage({
               <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-paper">{QUALIFICATION.label}</a>
             </p>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-ink-raised lg:aspect-square">
+          <div className="unveil relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-ink-raised lg:aspect-square">
             <Image
+              data-parallax
               src="/images/products/chargepoint-home-flex-installation.webp"
               alt="Borne de recharge murale branchée à une voiture électrique dans un garage"
               fill
@@ -149,7 +150,7 @@ export default async function InstallationPage({
         </div>
       </section>
 
-      <section className="bg-ink-soft px-6 py-16 md:px-12 md:py-24">
+      <section data-curtain className="bg-ink-soft px-6 py-16 md:px-12 md:py-24">
         <div className="mx-auto grid max-w-content gap-16 lg:grid-cols-2">
           <div>
             <h2 className="mb-8 font-display text-display-3 font-semibold text-paper">Pourquoi passer par CHOISISTABORNE</h2>

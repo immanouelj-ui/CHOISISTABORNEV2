@@ -111,7 +111,7 @@ export default function ChargeTime() {
   }, [overnight]);
 
   return (
-    <section className="bg-night px-6 py-20 text-white md:px-12 md:py-28" aria-labelledby="temps-de-charge">
+    <section data-glow className="bg-night px-6 py-20 text-white md:px-12 md:py-28" aria-labelledby="temps-de-charge">
       <div ref={root} className="mx-auto grid max-w-content items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
         <div>
           <h2 id="temps-de-charge" className="max-w-xl font-display text-display-3 font-semibold">Combien de temps pour recharger chez vous ?</h2>

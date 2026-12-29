@@ -17,6 +17,7 @@ export default function CartDrawer() {
   const isOpen = useCartStore((s) => s.isOpen);
   const close = useCartStore((s) => s.close);
   const lines = useCartStore((s) => s.lines);
+  const lastAddedId = useCartStore((s) => s.lastAddedId);
   const removeItem = useCartStore((s) => s.removeItem);
 
   useCartStock(isOpen);
@@ -99,7 +100,7 @@ export default function CartDrawer() {
             </div>
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
               {lines.map((line) => (
-                <div key={line.productId} className="flex gap-4">
+                <div key={line.productId} className={`flex gap-4 ${isOpen && line.productId === lastAddedId ? "line-in" : ""}`}>
                   <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-ink">
                     <Image src={line.image} alt={line.name} fill sizes="96px" className="object-contain p-2" />
                   </div>

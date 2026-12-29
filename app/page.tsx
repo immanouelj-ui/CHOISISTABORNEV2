@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CreditCard, RotateCcw, Truck, Wrench } from "lucide-react";
 import ChargeTime from "@/components/home/ChargeTime";
+import MediaStage from "@/components/home/MediaStage";
 import ProductGrid from "@/components/products/ProductGrid";
 import { ButtonLink } from "@/components/ui/Button";
 import WaveDivider from "@/components/ui/WaveDivider";
@@ -97,9 +98,9 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-[2rem] border border-line bg-ink-soft">
+          <div className="unveil overflow-hidden rounded-[2rem] border border-line bg-ink-soft">
             <div className="relative aspect-[4/3] overflow-hidden">
-              <Image src="/images/hero/hero-main.webp" alt="Borne de recharge posée contre un mur en briques, branchée à une voiture électrique" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+              <Image data-parallax src="/images/hero/hero-main.webp" alt="Borne de recharge posée contre un mur en briques, branchée à une voiture électrique" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
             </div>
             {hero && (
               <Link href={`/produits/${hero.slug}`} className="group flex items-center justify-between gap-4 px-5 py-4 md:px-6">
@@ -127,8 +128,8 @@ export default async function HomePage() {
           ].map(([Icon, title, text]) => {
             const I = Icon as typeof Truck;
             return (
-              <li key={title as string} className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-charge-dim text-charge"><I size={20} /></span>
+              <li key={title as string} className="group flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-charge-dim text-charge transition duration-300 ease-premium group-hover:-rotate-12 group-hover:scale-110 group-hover:bg-charge group-hover:text-white"><I size={20} /></span>
                 <span>
                   <span className="block text-sm font-semibold text-paper">{title as string}</span>
                   <span className="block text-sm text-fog">{text as string}</span>
@@ -159,10 +160,12 @@ export default async function HomePage() {
             <h2 className="mb-10 font-display text-display-3 font-semibold">Où allez-vous recharger ?</h2>
             <div data-reveal-group className="grid gap-4 md:grid-cols-2">
               {rayons.map((item) => (
+                <div key={item.slug}>
                 <Link
-                  key={item.slug}
                   href={`/boutique/${item.slug}`}
-                  className="group flex items-start justify-between gap-6 rounded-3xl bg-charge-dim p-7 transition-colors hover:bg-[#d8e2ff] md:p-10"
+                  data-tilt
+                  data-glow
+                  className="group flex h-full items-start justify-between gap-6 rounded-3xl bg-charge-dim p-7 md:p-10"
                 >
                   <span>
                     <span className="block font-display text-2xl font-semibold">{item.title}</span>
@@ -170,6 +173,7 @@ export default async function HomePage() {
                   </span>
                   <ArrowRight size={22} aria-hidden="true" className="mt-1 shrink-0 text-charge transition-transform group-hover:translate-x-1" />
                 </Link>
+                </div>
               ))}
             </div>
           </div>
@@ -179,6 +183,8 @@ export default async function HomePage() {
       <WaveDivider />
       <ChargeTime />
       <WaveDivider className="-mt-px rotate-180 text-night" />
+
+      <MediaStage />
 
       <section className="px-6 py-14 md:px-12 md:py-20">
         <div className="mx-auto grid max-w-content gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">

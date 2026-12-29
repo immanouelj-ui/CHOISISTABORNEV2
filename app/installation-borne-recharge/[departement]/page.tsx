@@ -57,8 +57,9 @@ export default async function DepartmentPage({ params }: { params: { departement
           <ButtonLink href="/produits" variant="secondary" size="lg">Voir les bornes</ButtonLink>
         </div>
 
-        <div className="relative mt-12 aspect-[21/9] w-full overflow-hidden rounded-3xl bg-ink-raised">
+        <div className="unveil relative mt-12 aspect-[21/9] w-full overflow-hidden rounded-3xl bg-ink-raised">
           <Image
+            data-parallax
             src={heroImage}
             alt={`Installation de borne de recharge dans le département ${department.name}`}
             fill
