@@ -106,11 +106,15 @@ export default async function ProductPage({ params }: { params: { slug: string }
       <ProductGallery product={product} />
 
       {completeYourSetup.length > 0 && (
-        <section className="bg-ink px-6 pt-24 md:px-12" aria-label="Compléter votre installation">
+        <section className="bg-ink px-6 pt-24 md:px-12" aria-label={isCharger ? "Compléter votre installation" : "Borne compatible"}>
           <div className="mx-auto max-w-content">
-            <h2 className="mb-3 font-display text-display-3 font-semibold text-paper">Complétez votre installation</h2>
+            <h2 className="mb-3 font-display text-display-3 font-semibold text-paper">
+              {isCharger ? "Complétez votre installation" : "Borne compatible"}
+            </h2>
             <p className="mb-10 max-w-xl text-sm text-paper/60">
-              Rangement, protection et confort : les accessoires les plus utiles autour de votre recharge.
+              {isCharger
+                ? "Les accessoires compatibles avec cette borne."
+                : "Cet accessoire fonctionne avec la borne ci-dessous."}
             </p>
             <ProductGrid products={completeYourSetup} />
           </div>
