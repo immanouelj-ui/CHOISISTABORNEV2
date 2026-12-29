@@ -13,6 +13,11 @@ ScrollTrigger.config({ ignoreMobileResize: true });
  *  - data-reveal        : le bloc monte et apparaît
  *  - data-reveal-group  : ses enfants apparaissent l'un après l'autre
  *  - data-draw          : un trait se dessine de gauche à droite
+ *  - h2                 : le titre se dévoile derrière un cache
+ *  - data-parallax      : la photo glisse moins vite que son cadre
+ *  - data-stage         : la photo s'ouvre jusqu'à occuper toute la largeur
+ *  - data-curtain       : la section s'élargit jusqu'aux bords de l'écran
+ *  - data-progress      : barre de lecture en haut de la page
  *  - .btn-wave-primary  : la vague du bouton se soulève une fois à son arrivée
  *
  * Rien n'est masqué en CSS : sans JavaScript, ou pour ce qui est déjà à l'écran,
@@ -53,6 +58,56 @@ export default function Motion() {
           clearProps: "transform,opacity,visibility",
           scrollTrigger: { trigger: group, start: "top 88%", once: true },
         });
+      });
+
+      root.querySelectorAll("h2").forEach((el) => {
+        if (!below(el) || el.closest("[data-reveal], [data-reveal-group], [data-pg-text]")) return;
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(0% 0% 100% 0%)", y: 30 },
+          {
+            // Marges négatives : les jambages et les accents ne sont pas coupés.
+            clipPath: "inset(-15% -5% -25% -5%)",
+            y: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            clearProps: "clipPath,transform",
+            scrollTrigger: { trigger: el, start: "top 92%", once: true },
+          },
+        );
+      });
+
+      root.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
+        const frame = el.parentElement;
+        if (!frame) return;
+        // Photo déjà à l'écran : elle part de sa position exacte, sans saut.
+        const first = !below(frame);
+        gsap.fromTo(
+          el,
+          { yPercent: first ? 0 : -6 },
+          { yPercent: 6, ease: "none", scrollTrigger: { trigger: frame, start: first ? 0 : "top bottom", end: "bottom top", scrub: true } },
+        );
+      });
+
+      root.querySelectorAll("[data-stage]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(10% 12% 10% 12% round 2rem)" },
+          { clipPath: "inset(0% 0% 0% 0% round 2rem)", ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 35%", scrub: 0.5 } },
+        );
+      });
+
+      root.querySelectorAll("[data-curtain]").forEach((el) => {
+        if (!below(el)) return;
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(0% 5% 0% 5% round 3rem)" },
+          { clipPath: "inset(0% 0% 0% 0% round 0rem)", ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 40%", scrub: 0.5 } },
+        );
+      });
+
+      root.querySelectorAll("[data-progress]").forEach((el) => {
+        gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: root, start: 0, end: "bottom bottom", scrub: 0.3 } });
       });
 
       root.querySelectorAll("[data-draw]").forEach((el) => {

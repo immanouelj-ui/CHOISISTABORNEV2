@@ -21,12 +21,11 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
     gsap.utils.toArray<HTMLElement>("[data-pg-panel]").forEach((panel) => {
       gsap.fromTo(
         panel.querySelector("[data-pg-img]"),
-        { scale: reduced ? 1 : 1.15, opacity: reduced ? 1 : 0 },
+        { clipPath: reduced ? "inset(0% 0% 0% 0% round 1.5rem)" : "inset(100% 0% 0% 0% round 1.5rem)" },
         {
-          scale: 1,
-          opacity: 1,
-          duration: 1,
-          ease: "power3.out",
+          clipPath: "inset(0% 0% 0% 0% round 1.5rem)",
+          duration: 1.1,
+          ease: "power3.inOut",
           scrollTrigger: { trigger: panel, start: "top 80%" },
         },
       );
@@ -94,7 +93,7 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
         </section>
       )}
 
-      <section data-pg-panel className="bg-ink-soft px-6 py-16 md:px-12 md:py-24">
+      <section data-pg-panel data-curtain className="bg-ink-soft px-6 py-16 md:px-12 md:py-24">
         <div data-pg-text className="mx-auto max-w-content">
           <h2 className="mb-10 font-display text-display-3 font-semibold text-paper">Détails techniques</h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

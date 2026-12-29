@@ -69,6 +69,7 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
 
   return (
     <div className="min-h-screen bg-ink px-6 pb-24 pt-32 md:px-12">
+      <div data-progress aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-charge" />
       <div className="mx-auto max-w-3xl">
         <script
           type="application/ld+json"

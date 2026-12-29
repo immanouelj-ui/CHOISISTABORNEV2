@@ -12,6 +12,8 @@ export default function WaveDivider({ className = "text-night" }: { className?: 
     if (reduced) return;
     const scrollTrigger = { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: 0.8 };
     gsap.fromTo("[data-back]", { xPercent: -8 }, { xPercent: -34, ease: "none", scrollTrigger });
+    // La vague se gonfle en entrant à l'écran.
+    gsap.fromTo("svg", { scaleY: 0.35, transformOrigin: "50% 100%" }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 60%", scrub: 0.8 } });
     gsap.fromTo("[data-front]", { xPercent: -42 }, { xPercent: -14, ease: "none", scrollTrigger });
   });
 

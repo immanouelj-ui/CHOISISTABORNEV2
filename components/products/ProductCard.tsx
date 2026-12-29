@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ShoppingBag } from "lucide-react";
+import { Check, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { ProductDTO } from "@/lib/types";
 import { connectivityLabel, formatPrice, phaseLabel } from "@/lib/types";
@@ -30,16 +30,24 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
     if (secondary) gsap.to(cardRef.current?.querySelector("[data-card-img-secondary]") ?? [], { opacity: 0, duration: 0.35 });
   };
 
+  const [added, setAdded] = useState(false);
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), 2200);
+    return () => clearTimeout(timer);
+  }, [added]);
+
   const quickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     addItem({ productId: product.id, slug: product.slug, name: product.name, brand: product.brand.name, price: product.price, image: main?.url ?? "", stock: product.stock });
+    setAdded(true);
   };
 
   return (
     <article className="group flex min-w-0 flex-col">
       <Link href={`/produits/${product.slug}`} ref={cardRef} onMouseEnter={onEnter} onMouseLeave={onLeave} className="block">
-        <div className="relative aspect-square overflow-hidden rounded-2xl border border-line bg-white transition-colors duration-300 group-hover:border-charge/50">
+        <div data-tilt className="relative aspect-square overflow-hidden rounded-2xl border border-line bg-white transition-colors duration-300 group-hover:border-charge/50">
           {main ? (
             <Image data-card-img-main src={main.url} alt={main.alt} fill quality={95}
               sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
@@ -64,7 +72,7 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <span className="font-display text-lg font-bold tracking-tight text-paper sm:text-xl">{formatPrice(product.price)} <span className="text-xs font-normal text-fog">TTC</span></span>
           <Button size="sm" variant="secondary" onClick={quickAdd} disabled={product.stock <= 0} aria-label={`Ajouter ${product.name} au panier`} className="h-11 w-11 shrink-0 !px-0 sm:w-auto sm:!px-4">
-            <ShoppingBag size={16} /><span className="hidden sm:inline">Ajouter</span>
+            {added ? <Check size={16} className="pop-in" /> : <ShoppingBag size={16} />}<span className="hidden sm:inline">{added ? "Ajouté" : "Ajouter"}</span>
           </Button>
         </div>
       </div>

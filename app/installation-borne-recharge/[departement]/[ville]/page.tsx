@@ -117,8 +117,9 @@ export default async function CityInstallationPage({
           <ButtonLink href={phoneHref()} variant="secondary" size="lg">{COMPANY.phone}</ButtonLink>
         </div>
 
-        <div className="relative mt-12 aspect-[21/9] w-full overflow-hidden rounded-3xl bg-ink-raised">
+        <div className="unveil relative mt-12 aspect-[21/9] w-full overflow-hidden rounded-3xl bg-ink-raised">
           <Image
+            data-parallax
             src={heroImage}
             alt={`Installation de borne de recharge à ${city.name}`}
             fill

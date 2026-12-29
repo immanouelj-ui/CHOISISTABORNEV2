@@ -33,6 +33,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
   const tone = stockTone(product.stock);
 
   // Mobile : la barre d'achat apparaît quand les boutons principaux quittent l'écran.
+  const [changed, setChanged] = useState(false); // fondu seulement après un choix, pas au chargement
   const buyRef = useRef<HTMLDivElement>(null);
   const [showBar, setShowBar] = useState(false);
   useEffect(() => {
@@ -78,13 +79,14 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
           <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-white">
             {current && (
               <Image
+                key={current.url}
                 src={current.url}
                 alt={current.alt}
                 fill
                 priority
                 quality={95}
                 sizes="(min-width: 1024px) 55vw, 100vw"
-                className="object-contain p-6 md:p-10"
+                className={`object-contain p-6 md:p-10 ${changed ? "photo-in" : ""}`}
               />
             )}
             {product.badge && (
@@ -99,7 +101,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
                 <li key={img.url}>
                   <button
                     type="button"
-                    onClick={() => setActive(i)}
+                    onClick={() => { setActive(i); setChanged(true); }}
                     aria-label={`Voir la photo ${i + 1}`}
                     aria-current={i === active}
                     className={`relative block aspect-square w-full overflow-hidden rounded-xl bg-ink-raised ring-2 transition ${
