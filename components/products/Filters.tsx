@@ -15,7 +15,7 @@ const CONNECTIVITY: Choice[] = [
   { value: "wifi", label: "Wi-Fi" },
   { value: "wifi_bluetooth", label: "Wi-Fi + Bluetooth" },
   { value: "wifi_4g", label: "Wi-Fi + 4G" },
-  { value: "none", label: "Sans connectivité" },
+  { value: "none", label: "Sans Wi-Fi" },
 ];
 const SORT: Choice[] = [
   { value: "price-asc", label: "Prix croissant" },
