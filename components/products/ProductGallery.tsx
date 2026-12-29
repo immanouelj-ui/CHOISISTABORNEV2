@@ -63,6 +63,8 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
           { label: "Disponibilité", value: stockLabel(product.stock) },
         ];
 
+  const details = product.specifications?.filter((s) => s.group !== "Avertissement") ?? [];
+
   return (
     <div ref={ref}>
       {detail && (
@@ -103,9 +105,9 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
               </div>
             ))}
           </div>
-          {!!product.specifications?.length && (
+          {details.length > 0 && (
             <dl className="mt-10 max-w-3xl divide-y divide-line border-y border-line">
-              {product.specifications.map((s) => (
+              {details.map((s) => (
                 <div key={`${s.group}-${s.name}`} className="grid gap-1 py-4 sm:grid-cols-[1fr_1.4fr] sm:gap-6">
                   <dt className="text-sm text-fog">{s.name}</dt>
                   <dd className="text-paper">{s.value}</dd>
