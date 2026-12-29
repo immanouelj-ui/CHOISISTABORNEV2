@@ -1,3 +1,6 @@
+import { BUSINESS_GUIDES } from "@/lib/business-guides";
+import { VEHICLE_GUIDES } from "@/lib/vehicle-guides";
+
 /**
  * Versions enrichies des guides les plus vus dans Google.
  *
@@ -11,13 +14,21 @@ export type GuideContent = {
   metaDescription: string;
   excerpt: string;
   updatedAt: string;
-  sections: { heading: string; paragraphs?: string[]; list?: string[]; ordered?: boolean }[];
+  sections: {
+    heading: string;
+    table?: { head: string[]; rows: string[][] };
+    paragraphs?: string[];
+    list?: string[];
+    ordered?: boolean;
+  }[];
   faq: { question: string; answer: string }[];
   /** Guide de dépannage : l'appel à l'action propose de l'aide avant un achat. */
   troubleshooting?: boolean;
 };
 
 export const GUIDE_CONTENT: Record<string, GuideContent> = {
+  ...VEHICLE_GUIDES,
+  ...BUSINESS_GUIDES,
   "voyant-rouge-borne-recharge": {
     title: "Voyant rouge sur la borne de recharge : que faire ?",
     metaTitle: "Borne de recharge voyant rouge (fixe ou clignotant) : que faire",

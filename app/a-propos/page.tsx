@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
-import { COMPANY, QUALIFICATION, companyAddress } from "@/lib/company";
+import { COMPANY, QUALIFICATION, TRACK_RECORD, companyAddress } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "À propos de CHOISISTABORNE",
@@ -38,7 +38,7 @@ export default function AboutPage() {
           <p>
             CHOISISTABORNE est la boutique en ligne de {COMPANY.legalName}, entreprise d&apos;installation de bornes de
             recharge ({companyAddress()}). Vous achetez votre borne auprès d&apos;une entreprise dont c&apos;est le
-            métier, et vous pouvez aussi nous confier la pose.
+            métier, et vous pouvez aussi nous confier la pose. {TRACK_RECORD}.
           </p>
           <p>
             <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="text-charge underline underline-offset-4">{QUALIFICATION.label}</a> : vous pouvez la vérifier dans

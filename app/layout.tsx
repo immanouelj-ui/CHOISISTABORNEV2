@@ -21,17 +21,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: "CHOISISTABORNE — Bornes de recharge pour voiture électrique",
     description: "Bornes de recharge pour la maison et l'entreprise, conseils et installation sur devis.",
-    url: SITE_URL,
     siteName: "CHOISISTABORNE",
     images: [{ url: "/images/misc/og-cover.jpg", width: 1200, height: 630, alt: "Borne de recharge CHOISISTABORNE installée sur un mur en briques" }],
     locale: "fr_FR",
     type: "website",
   },
   twitter: {
+    // Titre, description et image viennent de chaque page.
     card: "summary_large_image",
-    title: "CHOISISTABORNE",
-    description: "Choisissez la borne qui vous correspond.",
-    images: ["/images/misc/og-cover.jpg"],
   },
 };
 

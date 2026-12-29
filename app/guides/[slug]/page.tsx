@@ -4,14 +4,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
-import { getBlogPostBySlug, getCitiesForGuide } from "@/lib/content";
+import { getBlogPostBySlug, getPriorityCities, getRelatedGuides, withoutNetworkClaims } from "@/lib/content";
+import { COMPANY, TRACK_RECORD } from "@/lib/company";
 import { pickShowcaseImage } from "@/lib/images";
+import GuideTable from "@/components/guides/GuideTable";
 import ProductGrid from "@/components/products/ProductGrid";
 import { GUIDE_CONTENT } from "@/lib/guide-content";
 import { getChargersForGuide } from "@/lib/products";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// Page mise en cache et recalculée au plus une fois par heure : réponse rapide pour Google et les visiteurs.
+export const revalidate = 3600;
+export const generateStaticParams = () => [];
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -22,7 +25,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const title = rich?.metaTitle ?? post.title;
   const description = rich?.metaDescription ?? post.metaDescription ?? post.excerpt;
   return {
-    title,
+    // Sans le nom du site : Google coupe les titres au-delà d'environ 60 caractères.
+    title: { absolute: title },
     description,
     alternates: { canonical: `/guides/${post.slug}` },
     openGraph: {
@@ -39,9 +43,10 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
   const rich = GUIDE_CONTENT[post.slug];
   const title = rich?.title ?? post.title;
   const excerpt = rich?.excerpt ?? post.excerpt;
-  const [cities, chargers] = await Promise.all([
-    getCitiesForGuide(post.slug),
+  const [cities, chargers, related] = await Promise.all([
+    getPriorityCities(),
     getChargersForGuide(post.slug).catch(() => []),
+    getRelatedGuides(post.slug),
   ]);
 
   const crumbs = [
@@ -55,10 +60,10 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
     "@type": "Article",
     headline: title,
     description: excerpt,
-    image: post.coverImage ? [post.coverImage] : undefined,
+    image: post.coverImage ? [new URL(post.coverImage, SITE_URL).toString()] : undefined,
     datePublished: post.publishedAt.toISOString(),
     dateModified: rich ? new Date(rich.updatedAt).toISOString() : post.updatedAt.toISOString(),
-    author: { "@type": "Organization", name: "CHOISISTABORNE", url: SITE_URL },
+    author: { "@type": "Organization", name: COMPANY.legalName, url: `${SITE_URL}/a-propos` },
     publisher: { "@type": "Organization", name: "CHOISISTABORNE", url: SITE_URL },
   };
 
@@ -75,6 +80,11 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
         {post.category && <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">{post.category}</p>}
         <h1 className="font-display text-display-2 font-light text-paper">{title}</h1>
         <p className="mt-6 text-lg text-paper/70">{excerpt}</p>
+        <p className="mt-4 text-sm text-fog">
+          Par <Link href="/a-propos" className="underline underline-offset-4">{COMPANY.legalName}</Link>, installateur de
+          bornes de recharge. {TRACK_RECORD}. Mis à jour le{" "}
+          {new Date(rich?.updatedAt ?? post.updatedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.
+        </p>
 
         {post.coverImage && (
           <div className="relative mt-10 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-ink-raised">
@@ -89,6 +99,7 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
                 return (
                   <section key={section.heading} className="space-y-4 pt-4">
                     <h2 className="font-display text-2xl text-paper">{section.heading}</h2>
+                    {section.table && <GuideTable {...section.table} caption={section.heading} />}
                     {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                     {section.list && (
                       <List className={`space-y-3 pl-6 ${section.ordered ? "list-decimal" : "list-disc"}`}>
@@ -98,7 +109,7 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
                   </section>
                 );
               })
-            : post.content.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            : withoutNetworkClaims(post.content.replace(/\r/g, "")).split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           {rich && (
             <section className="space-y-4 pt-4">
               <h2 className="font-display text-2xl text-paper">Questions fréquentes</h2>
@@ -134,6 +145,21 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
             <h2 className="mb-6 font-display text-lg text-paper">Bornes en stock</h2>
             <ProductGrid products={chargers} compact />
           </section>
+        )}
+
+        {related.length > 0 && (
+          <nav className="mt-16" aria-label="Guides liés">
+            <h2 className="mb-6 font-display text-lg text-paper">À lire aussi</h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {related.map((guide) => (
+                <li key={guide.id}>
+                  <Link href={`/guides/${guide.slug}`} className="text-sm text-paper/80 underline-offset-4 transition hover:text-paper hover:underline">
+                    {guide.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         )}
 
         {cities.length > 0 && (

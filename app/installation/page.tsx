@@ -5,7 +5,7 @@ import { CheckCircle2, MapPin } from "lucide-react";
 import InstallationRequestForm from "@/components/installation/InstallationRequestForm";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { prisma } from "@/lib/prisma";
-import { COMPANY, QUALIFICATION, phoneHref } from "@/lib/company";
+import { COMPANY, QUALIFICATION, TRACK_RECORD, phoneHref } from "@/lib/company";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -15,7 +15,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   title: "Installation de borne de recharge par un professionnel qualifié",
   description:
-    "Achetez votre borne de recharge sur CHOISISTABORNE et faites-la installer par un professionnel IRVE. Devis gratuit, intervention en maison, appartement, copropriété ou entreprise.",
+    "Faites installer votre borne de recharge par un professionnel qualifié IRVE : maison, copropriété ou entreprise. Devis gratuit et sans engagement.",
   alternates: { canonical: "/installation" },
   openGraph: {
     title: "Installation de borne de recharge — CHOISISTABORNE",
@@ -118,6 +118,7 @@ export default async function InstallationPage({
             partout en France.
           </p>
           <p className="mt-3 text-sm text-paper/75">
+            {TRACK_RECORD}.{" "}
             <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-paper">{QUALIFICATION.label}</a>
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">

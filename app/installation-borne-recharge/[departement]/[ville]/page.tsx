@@ -5,11 +5,15 @@ import { notFound } from "next/navigation";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import InstallationRequestForm from "@/components/installation/InstallationRequestForm";
 import { ButtonLink } from "@/components/ui/Button";
-import { getLocalPage, getGuidesForCity } from "@/lib/content";
+import { getGuidesForLocalPages, getLocalPage, withoutNetworkClaims } from "@/lib/content";
+import GuideTable from "@/components/guides/GuideTable";
+import { PRICE_TABLE } from "@/lib/business-guides";
+import { COMPANY, QUALIFICATION, TRACK_RECORD, phoneHref } from "@/lib/company";
 import { pickShowcaseImage } from "@/lib/images";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// Page mise en cache et recalculée au plus une fois par heure : réponse rapide pour Google et les visiteurs.
+export const revalidate = 3600;
+export const generateStaticParams = () => [];
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -20,14 +24,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const result = await getLocalPage(params.departement, params.ville);
   if (!result) return {};
-  const { localPage, city } = result;
+  const { city } = result;
+  const title = `Installateur borne de recharge ${city.name} (${city.department.code})`;
+  const description = `Faites poser votre borne de recharge à ${city.name} : maison, copropriété ou entreprise. Prix indicatifs dès 1 200 € en 7,4 kW, devis gratuit par IRV'OHM.`;
   return {
-    title: localPage.title,
-    description: localPage.metaDescription,
+    // Sans le nom du site : Google coupe les titres au-delà d'environ 60 caractères.
+    title: { absolute: title },
+    description,
     alternates: { canonical: `/installation-borne-recharge/${params.departement}/${city.slug}` },
     openGraph: {
-      title: localPage.title,
-      description: localPage.metaDescription,
+      title,
+      description,
       images: [pickShowcaseImage(city.slug)],
     },
   };
@@ -41,10 +48,18 @@ export default async function CityInstallationPage({
   const result = await getLocalPage(params.departement, params.ville);
   if (!result) notFound();
   const { city, localPage, siblingCities } = result;
-  const guides = await getGuidesForCity(city.slug);
+  const guides = await getGuidesForLocalPages();
   const heroImage = pickShowcaseImage(city.slug);
 
-  const faqEntries: { q: string; a: string }[] = localPage.faq ? JSON.parse(localPage.faq) : [];
+  const storedFaq: { q: string; a: string }[] = localPage.faq ? JSON.parse(localPage.faq) : [];
+  const faqEntries = [
+    {
+      q: `Combien coûte la pose d'une borne à ${city.name} ?`,
+      a: "Comptez en général 1 200 à 2 000 € pour une borne 7,4 kW, pose comprise. Le prix dépend surtout de la distance au tableau électrique et des travaux. Le devis est gratuit.",
+    },
+    ...storedFaq.filter((item) => withoutNetworkClaims(item.a) === item.a),
+  ];
+  const content = withoutNetworkClaims(localPage.content);
 
   const crumbs = [
     { label: "Accueil", href: "/" },
@@ -61,7 +76,7 @@ export default async function CityInstallationPage({
     name: `Installation de borne de recharge à ${city.name}`,
     serviceType: "Installation de borne de recharge",
     areaServed: { "@type": "City", name: city.name },
-    provider: { "@type": "Organization", name: "CHOISISTABORNE", url: SITE_URL },
+    provider: { "@type": "Organization", name: COMPANY.legalName, telephone: COMPANY.phone, url: SITE_URL },
     url: `${SITE_URL}/installation-borne-recharge/${city.department.slug}/${city.slug}`,
   };
 
@@ -93,12 +108,16 @@ export default async function CityInstallationPage({
         <p className="mb-4 text-sm uppercase tracking-[0.2em] text-charge">
           Installation borne de recharge — {city.department.name}
         </p>
-        <h1 className="max-w-3xl font-display text-display-2 font-light text-paper">{localPage.title}</h1>
-        <p className="mt-6 max-w-2xl text-lg text-paper/75">{localPage.intro}</p>
+        <h1 className="max-w-3xl font-display text-display-2 font-light text-paper">Installateur de borne de recharge à {city.name}</h1>
+        <p className="mt-6 max-w-2xl text-lg text-paper/75">{withoutNetworkClaims(localPage.intro)}</p>
+        <p className="mt-4 text-sm text-paper/75">
+          {COMPANY.legalName}, basée à {COMPANY.city}. {TRACK_RECORD}.{" "}
+          <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{QUALIFICATION.label}</a>
+        </p>
 
         <div className="mt-8 flex flex-wrap gap-4">
           <ButtonLink href={`#devis-${city.slug}`} size="lg">Demander un devis à {city.name}</ButtonLink>
-          <ButtonLink href="/produits" variant="secondary" size="lg">Voir les bornes</ButtonLink>
+          <ButtonLink href={phoneHref()} variant="secondary" size="lg">{COMPANY.phone}</ButtonLink>
         </div>
 
         <div className="relative mt-12 aspect-[21/9] w-full overflow-hidden rounded-3xl bg-ink-raised">
@@ -113,10 +132,24 @@ export default async function CityInstallationPage({
         </div>
 
         <div className="mt-16 grid gap-16 lg:grid-cols-[1.2fr_1fr]">
-          <article className="prose-invert max-w-none space-y-6 text-paper/80">
-            {localPage.content.split("\n\n").map((paragraph, index) => (
+          <article className="prose-invert min-w-0 max-w-none space-y-6 text-paper/80">
+            <h2 className="font-display text-2xl text-paper">Poser une borne à {city.name}</h2>
+            {content.split("\n\n").filter(Boolean).map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
             ))}
+            <h2 className="pt-4 font-display text-2xl text-paper">Prix indicatifs, pose comprise</h2>
+            <GuideTable {...PRICE_TABLE} caption="Prix indicatifs d'une borne de recharge posée" />
+            <p>
+              Ces fourchettes concernent une installation courante. Le détail est expliqué dans notre{" "}
+              <Link href="/guides/prix-installation-borne-de-recharge" className="underline underline-offset-4">guide des prix</Link>.
+            </p>
+            <h2 className="pt-4 font-display text-2xl text-paper">Comment se passe votre projet</h2>
+            <ol className="list-decimal space-y-3 pl-6">
+              <li>Vous décrivez votre logement, votre voiture et l&apos;emplacement prévu.</li>
+              <li>Nous étudions la distance au tableau et les protections nécessaires.</li>
+              <li>Vous recevez un devis gratuit, sans engagement.</li>
+              <li>La borne est posée, testée et vous est expliquée.</li>
+            </ol>
           </article>
 
           <div id={`devis-${city.slug}`}>

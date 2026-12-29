@@ -41,6 +41,9 @@ export const QUALIFICATION = {
   url: "https://www.qualit-enr.org/entreprises/irvohm/",
 };
 
+/** Chiffre déclaré par le dirigeant le 29/12/2026. Garder de quoi le justifier (factures, attestations). */
+export const TRACK_RECORD = "Plus de 500 installations réalisées";
+
 /** Autres pages officielles de l'entreprise, lues par Google. */
 export const COMPANY_PROFILES = [
   "https://www.irvohm.fr/",
