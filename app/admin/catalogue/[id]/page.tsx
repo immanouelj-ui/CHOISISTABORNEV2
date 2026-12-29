@@ -77,7 +77,7 @@ export default async function EditProductPage({ params }: { params: { id: string
               <Field name="shippingInfo" label="Informations livraison" value="" placeholder="Livraison 2 à 5 jours ouvrés" />
             </div>
             <div className="mt-5 flex flex-wrap gap-6">
-              <Check name="inStock" label="Disponible" checked={product.inStock} />
+              <Check name="inStock" label="Disponible à la vente" checked={product.inStock} />
               <Check name="isActive" label="Produit actif" checked={product.isActive} />
               <Check name="isFeatured" label="Mis en avant" checked={product.isFeatured} />
               <Check name="isBestSeller" label="Best-seller" checked={product.isBestSeller} />

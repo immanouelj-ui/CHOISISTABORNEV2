@@ -3,19 +3,23 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Minus, Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useCartStore, cartTotal } from "@/lib/cart-store";
 import { FREE_SHIPPING_FROM } from "@/lib/shipping";
 import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
+import CartNotices from "@/components/cart/CartNotices";
+import QuantityStepper from "@/components/cart/QuantityStepper";
+import { useCartStock } from "@/components/cart/useCartStock";
 import { ButtonLink } from "@/components/ui/Button";
 
 export default function CartDrawer() {
   const isOpen = useCartStore((s) => s.isOpen);
   const close = useCartStore((s) => s.close);
   const lines = useCartStore((s) => s.lines);
-  const setQuantity = useCartStore((s) => s.setQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
+
+  useCartStock(isOpen);
 
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -75,6 +79,7 @@ export default function CartDrawer() {
           </button>
         </div>
 
+        <CartNotices className="shrink-0 px-6 pt-4" />
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
             <p className="text-paper/70">Votre panier est vide pour l&apos;instant.</p>
@@ -116,25 +121,7 @@ export default function CartDrawer() {
                     </div>
 
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center rounded-full border border-line">
-                        <button
-                          type="button"
-                          onClick={() => setQuantity(line.productId, line.quantity - 1)}
-                          className="flex h-9 w-9 items-center justify-center text-paper/70 hover:text-paper"
-                          aria-label="Diminuer la quantité"
-                        >
-                          <Minus size={14} />
-                        </button>
-                        <span className="w-4 text-center text-sm">{line.quantity}</span>
-                        <button
-                          type="button"
-                          onClick={() => setQuantity(line.productId, line.quantity + 1)}
-                          className="flex h-9 w-9 items-center justify-center text-paper/70 hover:text-paper"
-                          aria-label="Augmenter la quantité"
-                        >
-                          <Plus size={14} />
-                        </button>
-                      </div>
+                      <QuantityStepper line={line} />
                       <p className="shrink-0 text-sm text-paper">{formatPrice(line.price * line.quantity)}</p>
                     </div>
                   </div>

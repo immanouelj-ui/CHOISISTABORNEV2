@@ -157,10 +157,11 @@ const fieldList = (fields: Record<string, string | undefined | null>) =>
     .map(([label, value]) => `<p style="margin: 6px 0;"><strong>${label} :</strong> ${escapeHtml(value!).replace(/\n/g, "<br>")}</p>`)
     .join("");
 
-export async function sendAdminOrderEmail(order: OrderForEmail) {
+export async function sendAdminOrderEmail(order: OrderForEmail, shortages: string[] = []) {
   await notifyAdmin(
-    `Nouvelle vente : ${formatPrice(order.totalTTC)} (${order.orderNumber})`,
+    `${shortages.length > 0 ? "STOCK INSUFFISANT — " : ""}Nouvelle vente : ${formatPrice(order.totalTTC)} (${order.orderNumber})`,
     fieldList({
+      "Stock insuffisant, à réapprovisionner ou à rembourser": shortages.join(", "),
       Client: order.customerName,
       "E-mail": order.customerEmail,
       Téléphone: order.customerPhone,

@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
         price: product.price,
         itemCondition: "https://schema.org/NewCondition",
         availability:
-          product.inStock && product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/BackOrder",
+          product.inStock && product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
         url: `${SITE_URL}/produits/${product.slug}`,
         seller: { "@type": "Organization", name: "CHOISISTABORNE" },
         shippingDetails: {

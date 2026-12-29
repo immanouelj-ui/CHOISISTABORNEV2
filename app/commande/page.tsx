@@ -6,11 +6,14 @@ import { useCartStore, cartTotal } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/types";
 import { trackCommerce } from "@/lib/analytics";
 import { FREE_SHIPPING_FROM, SHIPPING_FEE, WITHDRAWAL_DAYS, shippingCostFor } from "@/lib/shipping";
+import CartNotices from "@/components/cart/CartNotices";
+import { useCartStock } from "@/components/cart/useCartStock";
 import PaymentForm from "@/components/checkout/PaymentForm";
 import PaymentBadges from "@/components/checkout/PaymentBadges";
 
 export default function CommandePage() {
   const lines = useCartStore((s) => s.lines);
+  const applyStock = useCartStore((s) => s.applyStock);
   const [sameBilling, setSameBilling] = useState(true);
   const [deliveryMode, setDeliveryMode] = useState<"home" | "pickup">("home");
   const [pickupDetails, setPickupDetails] = useState("");
@@ -29,6 +32,7 @@ export default function CommandePage() {
   });
   const [payment, setPayment] = useState<{ clientSecret: string; orderNumber: string; total: number; shippingCost: number } | null>(null);
   const [checkoutLines, setCheckoutLines] = useState<typeof lines>([]);
+  useCartStock(!payment);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,6 +51,8 @@ export default function CommandePage() {
         }),
       });
       const data = await response.json();
+      // Quelqu'un a acheté entre-temps : le panier est ajusté, le client valide de nouveau.
+      if (data.stock) applyStock(data.stock);
       if (!response.ok) throw new Error(data.error || "Impossible de créer la commande.");
       setCheckoutLines(lines);
       // Le panier n'est vidé qu'une fois le paiement accepté (voir OrderPlaced) :
@@ -65,6 +71,7 @@ export default function CommandePage() {
       <div className="min-h-screen bg-ink px-6 pb-32 pt-40 text-paper md:px-12">
         <div className="mx-auto max-w-content">
           <h1 className="font-display text-display-2 font-semibold">Votre panier est vide</h1>
+          <CartNotices className="mt-6 max-w-2xl" />
           <Link href="/produits" className="mt-8 inline-block underline">Retour aux produits</Link>
         </div>
       </div>
@@ -85,6 +92,7 @@ export default function CommandePage() {
           <h1 className="font-display text-display-2 font-semibold">Finalisez votre achat</h1>
         </div>
 
+        <CartNotices className="mb-8 max-w-2xl" />
         <div className="grid gap-12 lg:grid-cols-[1fr_360px]">
           <div className="space-y-8">
             <form onSubmit={submit} className="space-y-8">
@@ -132,7 +140,7 @@ export default function CommandePage() {
               <section className="rounded-3xl border border-line p-7 md:p-9">
                 <h2 className="mb-3 font-display text-2xl">Paiement</h2>
                 <PaymentBadges className="mb-6" />
-                <PaymentForm clientSecret={payment.clientSecret} total={payment.total} orderNumber={payment.orderNumber} />
+                <PaymentForm clientSecret={payment.clientSecret} total={payment.total} orderNumber={payment.orderNumber} items={checkoutLines} />
               </section>
             )}
           </div>

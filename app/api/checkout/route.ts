@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { createStripePaymentIntent } from "@/lib/stripe";
+import { availableStock } from "@/lib/stock";
 import { shippingCostFor } from "@/lib/shipping";
 
 export const runtime = "nodejs";
@@ -81,7 +82,21 @@ export async function POST(request: Request) {
     });
 
     if (products.length !== requested.size) {
-      return NextResponse.json({ error: "Un ou plusieurs produits ne sont plus disponibles." }, { status: 409 });
+      const found = new Set(products.map((p) => p.id));
+      const stock = Object.fromEntries([...requested.keys()].filter((id) => !found.has(id)).map((id) => [id, 0]));
+      return NextResponse.json({ error: "Un ou plusieurs produits ne sont plus disponibles.", stock }, { status: 409 });
+    }
+
+    // Le contrôle du navigateur peut être contourné ou dépassé : seul celui-ci fait foi.
+    const short = products.filter((p) => requested.get(p.id)! > availableStock(p));
+    if (short.length > 0) {
+      return NextResponse.json(
+        {
+          error: "Le stock a changé : votre panier a été ajusté. Vérifiez-le avant de continuer.",
+          stock: Object.fromEntries(short.map((p) => [p.id, availableStock(p)])),
+        },
+        { status: 409 },
+      );
     }
 
     const orderItems = products.map((product) => {

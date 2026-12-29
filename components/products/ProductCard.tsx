@@ -8,6 +8,7 @@ import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { ProductDTO } from "@/lib/types";
 import { connectivityLabel, formatPrice, phaseLabel } from "@/lib/types";
+import { stockLabel, stockTone } from "@/lib/stock";
 import { useCartStore } from "@/lib/cart-store";
 
 export default function ProductCard({ product }: { product: ProductDTO }) {
@@ -15,7 +16,7 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
   const addItem = useCartStore((s) => s.addItem);
   const main = product.images.find((i) => i.kind === "main") ?? product.images[0];
   const secondary = product.images.find((i) => i.kind === "detail") ?? product.images[1];
-  const inStock = product.inStock && product.stock > 0;
+  const tone = stockTone(product.stock);
   const specs = product.powerKw
     ? [`${String(product.powerKw).replace(".", ",")} kW`, phaseLabel[product.phase], product.connectivity !== "none" && connectivityLabel[product.connectivity]].filter(Boolean).join(" · ")
     : "";
@@ -32,7 +33,7 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
   const quickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem({ productId: product.id, slug: product.slug, name: product.name, brand: product.brand.name, price: product.price, image: main?.url ?? "" });
+    addItem({ productId: product.id, slug: product.slug, name: product.name, brand: product.brand.name, price: product.price, image: main?.url ?? "", stock: product.stock });
   };
 
   return (
@@ -56,13 +57,13 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
         <p className="text-xs font-medium text-fog">{product.brand.name}</p>
         <Link href={`/produits/${product.slug}`} className="mt-1 line-clamp-3 text-sm font-semibold leading-snug text-paper transition-colors hover:text-charge sm:text-base sm:leading-snug">{product.name}</Link>
         {specs && <p className="mt-1.5 text-xs text-fog sm:text-sm">{specs}</p>}
-        <p className={`mt-2 flex items-center gap-1.5 text-xs font-medium ${inStock ? "text-emerald-700" : "text-fog"}`}>
-          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${inStock ? "bg-emerald-600" : "bg-fog"}`} />
-          {inStock ? "En stock" : "Sur commande"}
+        <p className={`mt-2 flex items-center gap-1.5 text-xs font-medium ${tone.text}`}>
+          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
+          {stockLabel(product.stock)}
         </p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <span className="font-display text-lg font-bold tracking-tight text-paper sm:text-xl">{formatPrice(product.price)} <span className="text-xs font-normal text-fog">TTC</span></span>
-          <Button size="sm" variant="secondary" onClick={quickAdd} aria-label={`Ajouter ${product.name} au panier`} className="h-11 w-11 shrink-0 !px-0 sm:w-auto sm:!px-4">
+          <Button size="sm" variant="secondary" onClick={quickAdd} disabled={product.stock <= 0} aria-label={`Ajouter ${product.name} au panier`} className="h-11 w-11 shrink-0 !px-0 sm:w-auto sm:!px-4">
             <ShoppingBag size={16} /><span className="hidden sm:inline">Ajouter</span>
           </Button>
         </div>
