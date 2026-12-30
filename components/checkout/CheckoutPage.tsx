@@ -2,7 +2,8 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { useCartStore, cartTotal } from "@/lib/cart-store";
+import { useCartStore, cartTotal, lineKey } from "@/lib/cart-store";
+import { nameWithColor } from "@/lib/options";
 import { formatPrice } from "@/lib/types";
 import { trackCommerce } from "@/lib/analytics";
 import { DELIVERY_MODES, FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, WITHDRAWAL_DAYS, shippingCostFor, type DeliveryMode } from "@/lib/shipping";
@@ -81,7 +82,7 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
           relayId: isPickup ? relay?.id : undefined,
           sameBilling,
           deliveryMode,
-          items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity })),
+          items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity, color: line.color })),
         }),
       });
       const data = await response.json();
@@ -205,7 +206,7 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
           <aside className="h-fit rounded-3xl border border-line p-7 lg:sticky lg:top-32">
             <h2 className="mb-6 font-display text-xl">Récapitulatif</h2>
             <div className="space-y-4">
-              {recapLines.map((line) => <div key={line.productId} className="flex justify-between gap-4 text-sm"><span className="text-paper/70">{line.name} × {line.quantity}</span><span>{formatPrice(line.price * line.quantity)}</span></div>)}
+              {recapLines.map((line) => <div key={lineKey(line)} className="flex justify-between gap-4 text-sm"><span className="text-paper/70">{nameWithColor(line.name, line.color)} × {line.quantity}</span><span>{formatPrice(line.price * line.quantity)}</span></div>)}
             </div>
             <div className="mt-6 space-y-3 border-t border-line pt-5 text-sm"><div className="flex justify-between text-paper/70"><span>Sous-total</span><span>{formatPrice(recapSubtotal)}</span></div><div className="flex justify-between text-paper/70"><span>{isPickup ? "Chronopost en point relais" : "Chronopost à domicile"}</span><span>{recapShipping === 0 ? <span className="font-semibold text-emerald-700">Offerte</span> : formatPrice(recapShipping)}</span></div><div className="flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total</span><span>{formatPrice(recapTotal)}</span></div><p className="text-xs text-fog">Livraison offerte dès {formatPrice(FREE_SHIPPING_FROM)} d’achats.</p><p className="text-xs text-fog">Vous disposez de {WITHDRAWAL_DAYS} jours après la livraison pour changer d’avis, en ligne avec le bouton « <Link href="/retractation" target="_blank" className="underline underline-offset-4">Renoncer au contrat ici</Link> » en bas de chaque page. Les frais de retour sont à votre charge. <Link href="/cgv" target="_blank" className="underline underline-offset-4">Conditions de vente</Link></p></div>
           </aside>

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { OPTION_GROUP, facadeColors } from "@/lib/options";
 import { availableStock } from "@/lib/stock";
 import type { ProductDTO } from "@/lib/types";
 
@@ -8,6 +9,7 @@ const include = {
   images: {
     orderBy: { order: "asc" as const },
   },
+  specifications: { where: { group: OPTION_GROUP } },
 } as const;
 
 type PrismaProduct = Awaited<ReturnType<typeof prisma.product.findMany>>[number] & {
@@ -21,6 +23,7 @@ type PrismaProduct = Awaited<ReturnType<typeof prisma.product.findMany>>[number]
     kind: string;
     order: number;
   }>;
+  specifications: Array<{ group: string; name: string; value: string }>;
 };
 
 function toProductDTO(product: PrismaProduct): ProductDTO {
@@ -56,6 +59,7 @@ function toProductDTO(product: PrismaProduct): ProductDTO {
     leadTimeDays: product.leadTimeDays,
     connectorType: product.connectorType,
     cableLengthMeters: product.cableLengthMeters ?? null,
+    colors: facadeColors(product.specifications),
     brand: {
       id: product.brand.id,
       name: product.brand.name,

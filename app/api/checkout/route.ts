@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { createStripePaymentIntent } from "@/lib/stripe";
 import { getRelay } from "@/lib/chronopost";
 import { relayAddress } from "@/lib/relay";
+import { COLOR_OPTION, OPTION_GROUP, facadeColors, nameWithColor } from "@/lib/options";
 import { availableStock } from "@/lib/stock";
 import { DELIVERY_MODES, PICKUP_MAX_ITEMS, shippingCostFor } from "@/lib/shipping";
 
@@ -68,6 +69,7 @@ export async function POST(request: Request) {
     const userId = authenticatedUserId;
 
     const requested = new Map<string, number>();
+    const requestedLines = new Map<string, { productId: string; color: string; quantity: number }>();
     for (const item of items) {
       const productId = clean(item?.productId);
       const quantity = Number(item?.quantity);
@@ -79,6 +81,9 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Quantité maximale dépassée." }, { status: 400 });
       }
       requested.set(productId, totalQuantity);
+      const color = clean(item?.color);
+      const key = `${productId}:${color}`;
+      requestedLines.set(key, { productId, color, quantity: (requestedLines.get(key)?.quantity || 0) + quantity });
     }
 
     const articleCount = [...requested.values()].reduce((sum, quantity) => sum + quantity, 0);
@@ -88,7 +93,7 @@ export async function POST(request: Request) {
 
     const products = await prisma.product.findMany({
       where: { id: { in: [...requested.keys()] }, isActive: true },
-      include: { images: { where: { isPrimary: true }, take: 1, orderBy: { order: "asc" } } },
+      include: { images: { where: { isPrimary: true }, take: 1, orderBy: { order: "asc" } }, specifications: { where: { group: OPTION_GROUP, name: COLOR_OPTION } } },
     });
 
     if (products.length !== requested.size) {
@@ -109,12 +114,23 @@ export async function POST(request: Request) {
       );
     }
 
-    const orderItems = products.map((product) => {
-      const quantity = requested.get(product.id)!;
+    const byId = new Map(products.map((product) => [product.id, product]));
+    for (const { productId, color } of requestedLines.values()) {
+      const product = byId.get(productId)!;
+      const colors = facadeColors(product.specifications);
+      if (colors.length > 0 && !colors.includes(color)) {
+        return NextResponse.json({ error: `Choisissez la couleur de façade de « ${product.name} » : retirez-la du panier, puis ajoutez-la depuis sa fiche.` }, { status: 400 });
+      }
+    }
+
+    // Une ligne par couleur : le bon de commande dit exactement quoi expédier.
+    const orderItems = [...requestedLines.values()].map(({ productId, color, quantity }) => {
+      const product = byId.get(productId)!;
+      const hasColors = facadeColors(product.specifications).length > 0;
       return {
         id: crypto.randomUUID(),
         productId: product.id,
-        productName: product.name,
+        productName: nameWithColor(product.name, hasColors ? color : undefined),
         productSku: product.sku,
         unitPriceHT: product.priceHT,
         unitPriceTTC: product.priceTTC,

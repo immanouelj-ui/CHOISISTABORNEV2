@@ -29,7 +29,7 @@ export default function AnimatedHeader() {
   const [user, setUser] = useState<SessionUser | null>(null);
   const lines = useCartStore((s) => s.lines);
   const toggleCart = useCartStore((s) => s.toggle);
-  const lastAddedId = useCartStore((s) => s.lastAddedId);
+  const lastAddedKey = useCartStore((s) => s.lastAddedKey);
   const count = cartCount(lines);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -65,9 +65,9 @@ export default function AnimatedHeader() {
   }, []);
 
   useEffect(() => {
-    if (!lastAddedId || !badgeRef.current) return;
+    if (!lastAddedKey || !badgeRef.current) return;
     gsap.fromTo(badgeRef.current, { scale: 1.6 }, { scale: 1, duration: 0.45, ease: "back.out(3)" });
-  }, [lastAddedId]);
+  }, [lastAddedKey]);
 
   const isAdmin = user?.role === "ADMIN";
 

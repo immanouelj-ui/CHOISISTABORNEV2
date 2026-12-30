@@ -32,6 +32,8 @@ export type ProductDTO = {
   leadTimeDays: number;
   connectorType: string;
   cableLengthMeters: number | null;
+  /** Couleurs de façade au choix ; vide si le produit n'a pas cette option. */
+  colors: string[];
   /** Renseigné uniquement sur la fiche produit. */
   specifications?: { group: string; name: string; value: string }[];
 };

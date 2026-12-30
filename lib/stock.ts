@@ -19,6 +19,7 @@ export const stockTone = (stock: number) =>
 /** Stock actuel des produits donnés, lu en base. */
 export async function fetchStock(ids: string[]): Promise<Record<string, number> | null> {
   if (ids.length === 0) return {};
+  ids = [...new Set(ids)];
   try {
     const response = await fetch(`/api/stock?ids=${ids.map(encodeURIComponent).join(",")}`, { cache: "no-store" });
     return response.ok ? ((await response.json()).stock as Record<string, number>) : null;

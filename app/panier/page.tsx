@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { useCartStore, cartTotal } from "@/lib/cart-store";
+import { useCartStore, cartTotal, lineKey } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/types";
 import { FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, SHIPPING_FEES, shippingCostFor } from "@/lib/shipping";
 import CartNotices from "@/components/cart/CartNotices";
@@ -36,17 +36,18 @@ export default function PanierPage() {
           <div className="grid gap-12 lg:grid-cols-[1fr_360px]">
             <div className="space-y-6">
               {lines.map((line) => (
-                <div key={line.productId} className="flex gap-6 border-b border-line pb-6">
+                <div key={lineKey(line)} className="flex gap-6 border-b border-line pb-6">
                   <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-2xl bg-ink-raised">
-                    <Image src={line.image} alt={line.name} fill sizes="128px" className="object-contain p-2" />
+                    {line.image && <Image src={line.image} alt={line.name} fill sizes="128px" className="object-contain p-2" />}
                   </div>
                   <div className="flex flex-1 flex-col justify-between">
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <p className="text-xs uppercase tracking-wide text-fog">{line.brand}</p>
                         <Link href={`/produits/${line.slug}`} className="font-display text-lg text-paper hover:underline">{line.name}</Link>
+                        {line.color && <p className="mt-1 text-sm text-paper/70">Façade : {line.color.toLowerCase()}</p>}
                       </div>
-                      <button onClick={() => removeItem(line.productId)} aria-label="Retirer l'article" className="text-fog hover:text-paper"><X size={18} /></button>
+                      <button onClick={() => removeItem(lineKey(line))} aria-label="Retirer l'article" className="text-fog hover:text-paper"><X size={18} /></button>
                     </div>
                     <div className="flex items-center justify-between">
                       <QuantityStepper line={line} />
