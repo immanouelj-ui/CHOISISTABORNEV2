@@ -191,7 +191,7 @@ export const SELECTIONS: Selection[] = [
     },
     faq: [
       { question: "Faut-il des panneaux solaires pour utiliser la Trydan ?", answer: "Non. Elle fonctionne aussi sans panneaux : vous programmez la recharge aux heures les moins chères dans l'application V2C Cloud." },
-      { question: "La Trydan lit-elle le compteur Linky ?", answer: "Non, elle n'a pas de module Linky intégré. L'adaptation à la consommation du logement demande un compteur ou un module compatible, non inclus." },
+      { question: "La Trydan lit-elle le compteur Linky ?", answer: "Non, elle n'a pas de module Linky intégré. L'adaptation à la consommation du logement demande un compteur compatible, non inclus et non vendu ici." },
     ],
     guideSlugs: ["quelle-marque-de-borne-choisir", "borne-recharge-panneaux-solaires", "cable-de-recharge-type-2"],
     match: brand("v2c"),
