@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCartStore, cartTotal } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/types";
 import { trackCommerce } from "@/lib/analytics";
-import { DELIVERY_MODES, FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, SHIPPING_FEE, WITHDRAWAL_DAYS, shippingCostFor, type DeliveryMode } from "@/lib/shipping";
+import { DELIVERY_MODES, FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, WITHDRAWAL_DAYS, shippingCostFor, type DeliveryMode } from "@/lib/shipping";
 import CartNotices from "@/components/cart/CartNotices";
 import { useCartStock } from "@/components/cart/useCartStock";
 import { searchAddress, type AddressMatch } from "@/lib/address";
@@ -115,7 +115,7 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
   const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const recapLines = payment ? checkoutLines : lines;
   const recapSubtotal = cartTotal(recapLines);
-  const recapShipping = payment ? payment.shippingCost : shippingCostFor(recapSubtotal);
+  const recapShipping = payment ? payment.shippingCost : shippingCostFor(recapSubtotal, deliveryMode);
   const recapTotal = payment ? payment.total : recapSubtotal + recapShipping;
 
   return (
@@ -146,6 +146,7 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
                     {DELIVERY_MODES.filter((mode) => mode.id === "home" || relayEnabled).map((mode) => {
                       const disabled = mode.id === "pickup" && !pickupAllowed;
                       const checked = deliveryMode === mode.id;
+                      const price = shippingCostFor(recapSubtotal, mode.id);
                       return (
                         <label key={mode.id} className={`flex items-start gap-3 rounded-2xl border p-4 transition-colors ${checked ? "border-charge bg-charge-dim" : "border-line"} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
                           <input type="radio" name="deliveryMode" value={mode.id} checked={checked} disabled={disabled} onChange={() => setChosenMode(mode.id)} className="mt-1 h-4 w-4 shrink-0 accent-charge" />
@@ -153,7 +154,7 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
                             <span className="block font-semibold text-paper">{mode.label}</span>
                             <span className="block text-sm text-fog">{disabled ? `Disponible jusqu’à ${PICKUP_MAX_ITEMS} articles par commande` : mode.text}</span>
                           </span>
-                          <span className="shrink-0 font-semibold text-paper">{recapShipping === 0 ? <span className="text-emerald-700">Offerte</span> : formatPrice(recapShipping)}</span>
+                          <span className="shrink-0 font-semibold text-paper">{price === 0 ? <span className="text-emerald-700">Offerte</span> : formatPrice(price)}</span>
                         </label>
                       );
                     })}
@@ -206,7 +207,7 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
             <div className="space-y-4">
               {recapLines.map((line) => <div key={line.productId} className="flex justify-between gap-4 text-sm"><span className="text-paper/70">{line.name} × {line.quantity}</span><span>{formatPrice(line.price * line.quantity)}</span></div>)}
             </div>
-            <div className="mt-6 space-y-3 border-t border-line pt-5 text-sm"><div className="flex justify-between text-paper/70"><span>Sous-total</span><span>{formatPrice(recapSubtotal)}</span></div><div className="flex justify-between text-paper/70"><span>{isPickup ? "Chronopost en point relais" : "Chronopost à domicile"}</span><span>{recapShipping === 0 ? <span className="font-semibold text-emerald-700">Offerte</span> : formatPrice(recapShipping)}</span></div><div className="flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total</span><span>{formatPrice(recapTotal)}</span></div><p className="text-xs text-fog">Livraison offerte dès {formatPrice(FREE_SHIPPING_FROM)} d’achats, {formatPrice(SHIPPING_FEE)} en dessous.</p><p className="text-xs text-fog">Vous disposez de {WITHDRAWAL_DAYS} jours après la livraison pour changer d’avis, en ligne avec le bouton « <Link href="/retractation" target="_blank" className="underline underline-offset-4">Renoncer au contrat ici</Link> » en bas de chaque page. Les frais de retour sont à votre charge. <Link href="/cgv" target="_blank" className="underline underline-offset-4">Conditions de vente</Link></p></div>
+            <div className="mt-6 space-y-3 border-t border-line pt-5 text-sm"><div className="flex justify-between text-paper/70"><span>Sous-total</span><span>{formatPrice(recapSubtotal)}</span></div><div className="flex justify-between text-paper/70"><span>{isPickup ? "Chronopost en point relais" : "Chronopost à domicile"}</span><span>{recapShipping === 0 ? <span className="font-semibold text-emerald-700">Offerte</span> : formatPrice(recapShipping)}</span></div><div className="flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total</span><span>{formatPrice(recapTotal)}</span></div><p className="text-xs text-fog">Livraison offerte dès {formatPrice(FREE_SHIPPING_FROM)} d’achats.</p><p className="text-xs text-fog">Vous disposez de {WITHDRAWAL_DAYS} jours après la livraison pour changer d’avis, en ligne avec le bouton « <Link href="/retractation" target="_blank" className="underline underline-offset-4">Renoncer au contrat ici</Link> » en bas de chaque page. Les frais de retour sont à votre charge. <Link href="/cgv" target="_blank" className="underline underline-offset-4">Conditions de vente</Link></p></div>
           </aside>
         </div>
       </div>

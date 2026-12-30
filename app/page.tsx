@@ -11,7 +11,7 @@ import { COMPANY, TRACK_RECORD } from "@/lib/company";
 import { getPostsBySlugs } from "@/lib/content";
 import { getCategoriesWithCounts, getFeaturedProducts } from "@/lib/products";
 import { formatPrice } from "@/lib/types";
-import { FREE_SHIPPING_FROM, SHIPPING_FEE } from "@/lib/shipping";
+import { FREE_SHIPPING_FROM, SHIPPING_FEES } from "@/lib/shipping";
 
 // La page lit la base à la demande (comme le reste de la boutique) et ne doit
 // jamais casser si la base est momentanément indisponible : voir les try/catch.
@@ -121,7 +121,7 @@ export default async function HomePage() {
       <section aria-label="Nos engagements" className="border-y border-line bg-ink-soft px-6 py-8 md:px-12">
         <ul className="mx-auto grid max-w-content grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
           {[
-            [Truck, "Livraison Chronopost", `${formatPrice(SHIPPING_FEE)}, offerte dès ${formatPrice(FREE_SHIPPING_FROM)}`],
+            [Truck, "Livraison Chronopost", `Dès ${formatPrice(SHIPPING_FEES.pickup)}, offerte à partir de ${formatPrice(FREE_SHIPPING_FROM)}`],
             [CreditCard, "Paiement sécurisé", "Carte bancaire, paiement en 3x"],
             [RotateCcw, "14 jours pour changer d'avis", "Après la livraison"],
             [Wrench, "Installation sur devis", "Par IRV'OHM, qualifiée IRVE"],

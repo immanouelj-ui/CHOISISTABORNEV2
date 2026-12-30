@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { COMPANY, companyAddress } from "@/lib/company";
-import { FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, SHIPPING_FEE, WITHDRAWAL_DAYS } from "@/lib/shipping";
+import { FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, SHIPPING_FEES, WITHDRAWAL_DAYS } from "@/lib/shipping";
 import { WITHDRAWAL_NEXT_STEPS } from "@/lib/returns";
 import { SITE_URL } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/Button";
@@ -32,7 +32,7 @@ const SECTIONS: { id?: string; title: string; text: string[] }[] = [
     title: "Prix",
     text: [
       "Les prix sont indiqués en euros, toutes taxes comprises. Le prix appliqué est celui affiché au moment de la commande.",
-      `La livraison coûte ${formatPrice(SHIPPING_FEE)} par commande et elle est offerte à partir de ${formatPrice(FREE_SHIPPING_FROM)} d'achats. Son montant est affiché dans le panier, avant le paiement.`,
+      `La livraison coûte ${formatPrice(SHIPPING_FEES.home)} par commande à domicile et ${formatPrice(SHIPPING_FEES.pickup)} en point relais. Elle est offerte à partir de ${formatPrice(FREE_SHIPPING_FROM)} d'achats. Son montant est affiché avant le paiement.`,
     ],
   },
   {

@@ -3,7 +3,7 @@ import { BUSINESS_GUIDES } from "@/lib/business-guides";
 import type { ChatMessage } from "@/lib/assistant-config";
 import { COMPANY, QUALIFICATION, companyAddress, phoneHref } from "@/lib/company";
 import { prisma } from "@/lib/prisma";
-import { FREE_SHIPPING_FROM, SHIPPING_FEE, WITHDRAWAL_DAYS } from "@/lib/shipping";
+import { FREE_SHIPPING_FROM, SHIPPING_FEES, WITHDRAWAL_DAYS } from "@/lib/shipping";
 import { availableStock, stockLabel } from "@/lib/stock";
 import { formatPrice, isCharger } from "@/lib/types";
 
@@ -87,7 +87,7 @@ const TOPICS: { title: string; match: RegExp; answer: string }[] = [
   {
     title: "Livraison",
     match: / (livr\w*|expedi\w*|frais de port|envoi\w*|transporteur\w*|delai\w*) /,
-    answer: `La livraison en France coûte ${formatPrice(SHIPPING_FEE)} par commande. Elle est offerte à partir de ${formatPrice(FREE_SHIPPING_FROM)} d'achats. Le délai d'expédition estimé est indiqué sur chaque fiche produit.`,
+    answer: `La livraison Chronopost en France coûte ${formatPrice(SHIPPING_FEES.home)} par commande à domicile et ${formatPrice(SHIPPING_FEES.pickup)} en point relais. Elle est offerte à partir de ${formatPrice(FREE_SHIPPING_FROM)} d'achats. Le délai d'expédition estimé est indiqué sur chaque fiche produit.`,
   },
   {
     title: "Aides et TVA",
