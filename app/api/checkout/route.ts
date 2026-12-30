@@ -3,6 +3,8 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { createStripePaymentIntent } from "@/lib/stripe";
+import { getRelay, isRelayEnabled } from "@/lib/chronopost";
+import { relayAddress } from "@/lib/relay";
 import { availableStock } from "@/lib/stock";
 import { DELIVERY_MODES, PICKUP_MAX_ITEMS, shippingCostFor } from "@/lib/shipping";
 
@@ -24,11 +26,8 @@ export async function POST(request: Request) {
     const shippingCity = clean(body.shippingCity);
     const deliveryMode = body.deliveryMode === "pickup" ? "pickup" : "home";
     const carrier = DELIVERY_MODES.find((mode) => mode.id === deliveryMode)!.carrier;
-    const pickupName = clean(body.pickupName).slice(0, 120);
-    const pickupAddress = clean(body.pickupAddress).slice(0, 250);
-    const shippingAddress = deliveryMode === "pickup"
-      ? `Point relais Pickup : ${pickupName}, ${pickupAddress}. Adresse du client : ${shippingLine1}, ${shippingPostalCode} ${shippingCity}, France`
-      : `${shippingLine1}, ${shippingPostalCode} ${shippingCity}, France`;
+    const relayId = clean(body.relayId);
+    const customerAddress = `${shippingLine1}, ${shippingPostalCode} ${shippingCity}, France`;
     const sameBilling = body.sameBilling !== false;
     const billingLine1 = sameBilling ? shippingLine1 : clean(body.billingLine1);
     const billingPostalCode = sameBilling ? shippingPostalCode : clean(body.billingPostalCode);
@@ -44,8 +43,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Informations client ou panier incomplets." }, { status: 400 });
     }
 
-    if (deliveryMode === "pickup" && (!pickupName || !pickupAddress || !phone)) {
-      return NextResponse.json({ error: "Indiquez le nom et l'adresse du relais, ainsi que votre téléphone." }, { status: 400 });
+    if (deliveryMode === "pickup" && (!/^[A-Za-z0-9]{1,20}$/.test(relayId) || !phone)) {
+      return NextResponse.json({ error: "Choisissez un point relais et indiquez votre téléphone." }, { status: 400 });
     }
 
     let authenticatedUserId: string | null = null;
@@ -132,6 +131,14 @@ export async function POST(request: Request) {
     const shippingCost = shippingCostFor(subtotalTTC);
     const totalTTC = Number((subtotalTTC + shippingCost).toFixed(2));
     const taxAmount = Number((subtotalTTC - subtotalHT).toFixed(2));
+    let shippingAddress = customerAddress;
+    if (deliveryMode === "pickup") {
+      const relay = isRelayEnabled() ? await getRelay(relayId).catch((error) => (console.error("Relay lookup error:", error), null)) : null;
+      if (!relay) {
+        return NextResponse.json({ error: "Ce point relais n'est pas disponible pour le moment. Choisissez-en un autre ou la livraison à domicile." }, { status: 409 });
+      }
+      shippingAddress = `Relais Pickup ${relay.id} : ${relay.name}, ${relayAddress(relay)}. Adresse du client : ${customerAddress}`;
+    }
     const orderNumber = `CT-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const orderId = crypto.randomUUID();
     const now = new Date();

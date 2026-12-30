@@ -16,6 +16,7 @@ const SECTIONS = [
   { title: "Durée de conservation", text: "Les données sont conservées pendant la durée nécessaire aux finalités poursuivies et dans le respect des obligations légales et comptables." },
   { title: "Vos droits", text: "Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et de portabilité de vos données, ainsi que d'un droit d'opposition. Vous pouvez exercer ces droits via la page Contact, et introduire une réclamation auprès de la CNIL (cnil.fr)." },
   { title: "Sous-traitants", text: "Certaines opérations (paiement, hébergement, envoi d'emails) sont confiées à des prestataires tiers soumis à des obligations contractuelles de confidentialité et de sécurité." },
+  { title: "Adresse et point relais", text: "Pendant la commande, l'adresse que vous tapez est envoyée à la Base Adresse Nationale (service public de l'IGN) pour vous proposer l'adresse exacte. Si vous choisissez un point relais, votre adresse est envoyée à Chronopost pour trouver les relais proches, et la carte est fournie par l'IGN." },
   {
     title: "Assistant de la boutique",
     text: `L'assistant donne des réponses automatiques. Vos messages servent uniquement à vous répondre et ne sont pas enregistrés par CHOISISTABORNE. N'y écrivez pas de données personnelles.${
