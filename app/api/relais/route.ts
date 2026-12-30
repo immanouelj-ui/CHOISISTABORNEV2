@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   const city = (params.get("ville") || "").trim().slice(0, 80);
   const address = (params.get("adresse") || "").trim().slice(0, 120);
   if (!/^\d{5}$/.test(postalCode)) return NextResponse.json({ error: "Code postal invalide." }, { status: 400 });
-  if (!isRelayEnabled()) return NextResponse.json({ error: "Point relais indisponible." }, { status: 503 });
+  if (!(await isRelayEnabled())) return NextResponse.json({ error: "Point relais indisponible." }, { status: 503 });
 
   try {
     return NextResponse.json({ relays: await searchRelays({ address, postalCode, city }) });

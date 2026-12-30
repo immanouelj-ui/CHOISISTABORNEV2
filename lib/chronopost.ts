@@ -1,8 +1,9 @@
 /**
  * Relais Pickup : service web officiel de Chronopost (serveur uniquement).
- * Identifiants du contrat Chronopost, à renseigner dans Vercel :
- * CHRONOPOST_ACCOUNT_NUMBER (8 chiffres) et CHRONOPOST_PASSWORD (6 chiffres).
+ * Identifiants dans la table Supabase « private_settings », illisible par le public :
+ * chronopost_account_number (8 chiffres) et chronopost_password (6 chiffres).
  */
+import { prisma } from "@/lib/prisma";
 import type { Relay } from "@/lib/relay";
 
 const ENDPOINT = "https://ws.chronopost.fr/recherchebt-ws-cxf/PointRelaisServiceWS";
@@ -13,16 +14,23 @@ const MAX_WEIGHT_GRAMS = 20000;
 const LOCKER = /^consigne/i;
 const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
-const credentials = () => ({
-  accountNumber: process.env.CHRONOPOST_ACCOUNT_NUMBER?.trim() || "",
-  password: process.env.CHRONOPOST_PASSWORD?.trim() || "",
-});
+async function credentials() {
+  const rows = await prisma.privateSetting.findMany({ where: { key: { in: ["chronopost_account_number", "chronopost_password"] } } });
+  const value = (key: string) => rows.find((row) => row.key === key)?.value.trim() || "";
+  const accountNumber = value("chronopost_account_number");
+  const password = value("chronopost_password");
+  return accountNumber && password ? { accountNumber, password } : null;
+}
 
 /** Sans identifiants, le point relais n'est pas proposé au client. */
-export const isRelayEnabled = () => {
-  const { accountNumber, password } = credentials();
-  return Boolean(accountNumber && password);
-};
+export async function isRelayEnabled() {
+  try {
+    return (await credentials()) !== null;
+  } catch (error) {
+    console.error("Chronopost settings error:", error);
+    return false;
+  }
+}
 
 const encode = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -40,7 +48,9 @@ const read = (xml: string, tag: string) => {
 };
 
 async function call(operation: string, params: Record<string, string>) {
-  const fields = Object.entries({ ...credentials(), ...params })
+  const account = await credentials();
+  if (!account) throw new Error("Chronopost : identifiants absents de private_settings");
+  const fields = Object.entries({ ...account, ...params })
     .map(([key, value]) => `<${key}>${encode(value)}</${key}>`)
     .join("");
   const response = await fetch(ENDPOINT, {

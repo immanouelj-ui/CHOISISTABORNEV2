@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { createStripePaymentIntent } from "@/lib/stripe";
-import { getRelay, isRelayEnabled } from "@/lib/chronopost";
+import { getRelay } from "@/lib/chronopost";
 import { relayAddress } from "@/lib/relay";
 import { availableStock } from "@/lib/stock";
 import { DELIVERY_MODES, PICKUP_MAX_ITEMS, shippingCostFor } from "@/lib/shipping";
@@ -133,7 +133,7 @@ export async function POST(request: Request) {
     const taxAmount = Number((subtotalTTC - subtotalHT).toFixed(2));
     let shippingAddress = customerAddress;
     if (deliveryMode === "pickup") {
-      const relay = isRelayEnabled() ? await getRelay(relayId).catch((error) => (console.error("Relay lookup error:", error), null)) : null;
+      const relay = relayId ? await getRelay(relayId).catch((error) => (console.error("Relay lookup error:", error), null)) : null;
       if (!relay) {
         return NextResponse.json({ error: "Ce point relais n'est pas disponible pour le moment. Choisissez-en un autre ou la livraison à domicile." }, { status: 409 });
       }
