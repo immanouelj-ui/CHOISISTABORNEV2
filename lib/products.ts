@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { OPTION_GROUP, facadeColors } from "@/lib/options";
 import { highlightedFirst } from "@/lib/highlight";
 import { availableStock } from "@/lib/stock";
+import { variantGroup, type VariantChoice } from "@/lib/variants";
 import type { ProductDTO } from "@/lib/types";
 
 const include = {
@@ -112,7 +113,8 @@ export async function getRelatedProducts(
   const products = await prisma.product.findMany({
     where: {
       categoryId: product.category.id,
-      NOT: { id: product.id },
+      // Les autres versions de la même borne sont déjà proposées en haut de la fiche.
+      slug: { notIn: [product.slug, ...variantGroup(product.slug).map((v) => v.slug)] },
       isActive: true,
     },
     include,
@@ -121,6 +123,17 @@ export async function getRelatedProducts(
   });
 
   return products.map((item) => toProductDTO(item as PrismaProduct));
+}
+
+/** Versions en vente de la même borne, celle affichée comprise. */
+export async function getProductVariants(slug: string): Promise<VariantChoice[]> {
+  const group = variantGroup(slug);
+  if (!group.length) return [];
+  const active = await prisma.product.findMany({
+    where: { isActive: true, slug: { in: group.map((v) => v.slug) } },
+    select: { slug: true },
+  });
+  return group.filter((v) => active.some((p) => p.slug === v.slug));
 }
 
 export type ProductFilters = {
