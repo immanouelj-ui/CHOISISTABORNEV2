@@ -1,4 +1,5 @@
 import { BUSINESS_GUIDES } from "@/lib/business-guides";
+import { SALES_GUIDES } from "@/lib/sales-guides";
 import { VEHICLE_GUIDES } from "@/lib/vehicle-guides";
 
 /**
@@ -29,6 +30,7 @@ export type GuideContent = {
 export const GUIDE_CONTENT: Record<string, GuideContent> = {
   ...VEHICLE_GUIDES,
   ...BUSINESS_GUIDES,
+  ...SALES_GUIDES,
   "voyant-rouge-borne-recharge": {
     title: "Voyant rouge sur la borne de recharge : que faire ?",
     metaTitle: "Borne de recharge voyant rouge (fixe ou clignotant) : que faire",

@@ -2,7 +2,7 @@ import Image from "next/image";
 
 const FEATURES = [
   { title: "Programmation par créneaux", text: "Rechargez aux heures les moins chères, en automatique ou en manuel." },
-  { title: "Puissance ajustée à la maison", text: "Avec un compteur ou un module compatible, vendu en option, la borne suit votre consommation et évite les surcharges." },
+  { title: "Puissance ajustée à la maison", text: "Avec un compteur compatible, non inclus, la borne suit votre consommation et évite les surcharges." },
   { title: "Alexa et Home Assistant", text: "La borne s'intègre à votre installation domotique." },
   { title: "API ouverte", text: "Protocole OCPP 1.6 JSON et API pour les développeurs." },
 ];
