@@ -29,7 +29,7 @@ export const COMPANY = {
   city: "Sarcelles",
   /** Obligatoires. */
   phone: "06 51 07 88 28",
-  email: "contact@irvohm.fr",
+  email: "contact@choisistaborne.fr",
   /** Ex. « du lundi au vendredi, 9 h – 18 h ». */
   hours: "du lundi au vendredi, 9 h – 18 h",
   /** Obligatoire. */
