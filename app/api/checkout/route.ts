@@ -128,7 +128,7 @@ export async function POST(request: Request) {
 
     const subtotalTTC = Number(orderItems.reduce((sum, item) => sum + item.totalTTC, 0).toFixed(2));
     const subtotalHT = Number(orderItems.reduce((sum, item) => sum + item.totalHT, 0).toFixed(2));
-    const shippingCost = shippingCostFor(subtotalTTC);
+    const shippingCost = shippingCostFor(subtotalTTC, deliveryMode);
     const totalTTC = Number((subtotalTTC + shippingCost).toFixed(2));
     const taxAmount = Number((subtotalTTC - subtotalHT).toFixed(2));
     let shippingAddress = customerAddress;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { useCartStore, cartTotal } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/types";
-import { FREE_SHIPPING_FROM, shippingCostFor } from "@/lib/shipping";
+import { FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, SHIPPING_FEES, shippingCostFor } from "@/lib/shipping";
 import CartNotices from "@/components/cart/CartNotices";
 import QuantityStepper from "@/components/cart/QuantityStepper";
 import { useCartStock } from "@/components/cart/useCartStock";
@@ -17,6 +17,8 @@ export default function PanierPage() {
   const lines = useCartStore((s) => s.lines);
   const removeItem = useCartStore((s) => s.removeItem);
   const total = cartTotal(lines);
+  const shipping = shippingCostFor(total, "home");
+  const pickupPossible = lines.reduce((sum, line) => sum + line.quantity, 0) <= PICKUP_MAX_ITEMS;
   useCartStock();
 
   return (
@@ -60,9 +62,9 @@ export default function PanierPage() {
             <div className="h-fit rounded-3xl border border-line p-8">
               <h2 className="mb-6 font-display text-xl text-paper">Récapitulatif</h2>
               <div className="mb-2 flex justify-between text-sm text-paper/70"><span>Sous-total</span><span>{formatPrice(total)}</span></div>
-              <div className="mb-2 flex justify-between text-sm text-paper/70"><span>Livraison Chronopost</span><span>{shippingCostFor(total) === 0 ? <span className="font-semibold text-emerald-700">Offerte</span> : formatPrice(shippingCostFor(total))}</span></div>
-              <p className="mb-6 text-xs text-fog">Livraison offerte dès {formatPrice(FREE_SHIPPING_FROM)} d’achats.</p>
-              <div className="mb-8 flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total estimé</span><span>{formatPrice(total + shippingCostFor(total))}</span></div>
+              <div className="mb-2 flex justify-between text-sm text-paper/70"><span>Chronopost à domicile</span><span>{shipping === 0 ? <span className="font-semibold text-emerald-700">Offerte</span> : formatPrice(shipping)}</span></div>
+              <p className="mb-6 text-xs text-fog">{shipping > 0 && pickupPossible && <>Ou {formatPrice(SHIPPING_FEES.pickup)} en point relais, à choisir à l’étape suivante. </>}Livraison offerte dès {formatPrice(FREE_SHIPPING_FROM)} d’achats.</p>
+              <div className="mb-8 flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total estimé</span><span>{formatPrice(total + shipping)}</span></div>
               <ButtonLink href="/commande" className="w-full" size="lg">Passer au paiement</ButtonLink>
               <PaymentBadges className="mt-4 justify-center text-center" />
             </div>

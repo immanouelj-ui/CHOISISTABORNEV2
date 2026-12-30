@@ -78,7 +78,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
         seller: { "@type": "Organization", name: "CHOISISTABORNE" },
         shippingDetails: {
           "@type": "OfferShippingDetails",
-          shippingRate: { "@type": "MonetaryAmount", value: shippingCostFor(product.price), currency: "EUR" },
+          // Le tarif à domicile : Google ne doit jamais annoncer moins que le prix payé.
+          shippingRate: { "@type": "MonetaryAmount", value: shippingCostFor(product.price, "home"), currency: "EUR" },
           shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" },
         },
         hasMerchantReturnPolicy: {
