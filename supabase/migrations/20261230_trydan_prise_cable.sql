@@ -1,5 +1,5 @@
 -- V2C Trydan en 4 versions : prise T2S ou câble T2S de 5 m, en monophasé 7,4 kW ou triphasé 22 kW.
--- Prix donnés par Manu le 30 décembre 2026 : 840 € TTC en monophasé, 920 € TTC en triphasé, prise ou câble.
+-- Prix donnés par Manu le 30 décembre 2026 : 990 € TTC en monophasé, 1 090 € TTC en triphasé, prise ou câble.
 -- Caractéristiques : fiche technique V2C Trydan (07/2026) et boutique V2C, v2charge.com/store/fr/produit/trydan-iso/.
 -- Version ISO 15118-20 choisie par Manu le 30 décembre 2026 (références V2C en ISO-FR).
 -- À COMPLÉTER AVANT APPLICATION : le stock des trois nouvelles versions, à 0 ici. Celui de la version existante n'est pas touché.
@@ -8,7 +8,7 @@ begin;
 
 update products set
   name = 'Borne V2C Trydan 7,4 kW Monophasé - Câble T2S 5 m',
-  "priceTTC" = 840, "priceHT" = 700, "connectorType" = 'ATTACHED_CABLE', "cableLengthMeters" = 5, "updatedAt" = now()
+  reference = 'TRY32-1-OL5-ISO-FR', sku = 'TRY32-1-OL5-ISO-FR', "priceTTC" = 990, "priceHT" = 825, "connectorType" = 'ATTACHED_CABLE', "cableLengthMeters" = 5, "updatedAt" = now()
 where id = 'cmtbrpa9l0011wtu3gqdimgo4';
 
 insert into products (id, reference, sku, slug, name, "brandId", "categoryId", "productType", "shortDescription", description,
@@ -19,9 +19,9 @@ select v.id, v.ref, v.ref, v.slug, v.name, p."brandId", p."categoryId", 'CHARGER
   true, true, true, false, false, false, false, true, false, p."createdAt", now()
 from products p,
  (values
-  ('v2c-trydan-74-prise', 'CB-V2C-TRYDAN-74-T2S', 'v2c-trydan-7-4kw-monophase-prise-t2s', 'Borne V2C Trydan 7,4 kW Monophasé - Prise T2S', 700, 840, 7.4, 'MONO', 'T2S', null::float),
-  ('v2c-trydan-22-prise', 'CB-V2C-TRYDAN-22-T2S', 'v2c-trydan-22kw-triphase-prise-t2s', 'Borne V2C Trydan 22 kW Triphasé - Prise T2S', 766.67, 920, 22, 'TRI', 'T2S', null),
-  ('v2c-trydan-22-cable', 'CB-V2C-TRYDAN-22-CABLE5', 'v2c-trydan-22kw-triphase-cable-5m', 'Borne V2C Trydan 22 kW Triphasé - Câble T2S 5 m', 766.67, 920, 22, 'TRI', 'ATTACHED_CABLE', 5)
+  ('v2c-trydan-74-prise', 'TRY32-1-SO-ISO-FR', 'v2c-trydan-7-4kw-monophase-prise-t2s', 'Borne V2C Trydan 7,4 kW Monophasé - Prise T2S', 825, 990, 7.4, 'MONO', 'T2S', null::float),
+  ('v2c-trydan-22-prise', 'TRY32-3-SO-ISO-FR', 'v2c-trydan-22kw-triphase-prise-t2s', 'Borne V2C Trydan 22 kW Triphasé - Prise T2S', 908.33, 1090, 22, 'TRI', 'T2S', null),
+  ('v2c-trydan-22-cable', 'TRY32-3-OL5-ISO-FR', 'v2c-trydan-22kw-triphase-cable-5m', 'Borne V2C Trydan 22 kW Triphasé - Câble T2S 5 m', 908.33, 1090, 22, 'TRI', 'ATTACHED_CABLE', 5)
  ) v(id, ref, slug, name, ht, ttc, kw, phase, connector, cable)
 where p.id = 'cmtbrpa9l0011wtu3gqdimgo4'
 on conflict (id) do nothing;

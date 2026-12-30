@@ -1,4 +1,5 @@
 import TeltonikaStory from "@/components/products/TeltonikaStory";
+import TrydanStory from "@/components/products/TrydanStory";
 import { HIGHLIGHTED_BRAND } from "@/lib/highlight";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -114,6 +115,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
       <ProductReveal key={product.id} product={product} variants={variants} />
       <ProductGallery product={product} />
       {isCharger && product.brand.slug === HIGHLIGHTED_BRAND && <TeltonikaStory />}
+      {isCharger && product.brand.slug === "v2c" && <TrydanStory hasCable={product.connectorType === "ATTACHED_CABLE"} />}
 
       {completeYourSetup.length > 0 && (
         <section className="bg-ink px-6 pt-24 md:px-12" aria-label={isCharger ? "Compléter votre installation" : "Borne compatible"}>
