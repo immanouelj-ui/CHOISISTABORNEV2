@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { COMPANY, companyAddress } from "@/lib/company";
 import { formatPrice } from "@/lib/types";
+import { deliveryPlace, trackingUrl } from "@/lib/orders";
 import { WITHDRAWAL_DAYS } from "@/lib/shipping";
 import { WITHDRAWAL_NEXT_STEPS, WITHDRAWAL_STATEMENT, formatParisDate, formatParisDateTime, refundDeadline } from "@/lib/returns";
 
@@ -143,6 +144,36 @@ export async function sendOrderConfirmationEmail(order: OrderForEmail) {
   await send({
     to: order.customerEmail,
     subject: `Commande ${order.orderNumber} confirmée`,
+    html,
+    replyTo: COMPANY.email || undefined,
+  });
+}
+
+/** Numéro de suivi au client. Renvoie true si l'e-mail est parti. */
+export async function sendShippingEmail(order: OrderForEmail, trackingNumbers: string[], isUpdate: boolean) {
+  const several = trackingNumbers.length > 1;
+  const html = emailLayout(`
+    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">${isUpdate ? "Le suivi de votre commande" : "Votre commande est expédiée"}</h1>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Bonjour ${escapeHtml(order.customerName)}, ${isUpdate ? "voici le suivi à jour de" : "nous avons expédié"} votre commande <strong>${escapeHtml(order.orderNumber)}</strong>${several ? ` en ${trackingNumbers.length} colis` : ""} avec Chronopost.
+    </p>
+    ${trackingNumbers
+      .map(
+        (number) => `<p style="font-size: 15px; margin: 24px 0 12px;">Numéro de suivi : <strong>${escapeHtml(number)}</strong></p>
+    <p style="margin: 0 0 24px;">
+      <a href="${escapeHtml(trackingUrl(number))}" style="display: inline-block; background: #121418; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 600;">
+        Suivre mon colis
+      </a>
+    </p>`,
+      )
+      .join("")}
+    <p style="font-size: 14px; line-height: 1.6; color: #6b7280;">Le suivi s'affiche une fois le colis pris en charge par Chronopost.</p>
+    <p style="font-size: 15px; line-height: 1.6;"><strong>${escapeHtml(order.carrier || "Livraison")} :</strong> ${escapeHtml(deliveryPlace(order.shippingAddress))}</p>
+    <p style="font-size: 15px; line-height: 1.6;">${order.items.map((i) => `${escapeHtml(i.productName)} × ${i.quantity}`).join("<br>")}</p>
+  `);
+  return send({
+    to: order.customerEmail,
+    subject: isUpdate ? `Suivi de votre commande ${order.orderNumber}` : `Commande ${order.orderNumber} expédiée`,
     html,
     replyTo: COMPANY.email || undefined,
   });

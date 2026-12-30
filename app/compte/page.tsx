@@ -13,7 +13,7 @@ export default function ComptePage() {
           <p className="mb-3 text-sm uppercase tracking-[0.2em] text-fog">CHOISISTABORNE</p>
           <h1 className="font-display text-display-3 font-semibold">Votre espace client</h1>
           <p className="mt-4 text-paper/60">
-            Créez votre compte pour retrouver votre panier et faciliter vos prochaines commandes.
+            Connectez-vous pour retrouver votre panier et suivre vos commandes.
           </p>
         </div>
         <AccountForm />
