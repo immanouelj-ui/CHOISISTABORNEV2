@@ -9,8 +9,8 @@
 const legacyRedirects = [
   // Produits retirés de la vente.
   { source: "/produits/enrouleur", destination: "/produits", permanent: true },
-  { source: "/produits/passerelle-linky-wallbox-pulsar", destination: "/produits?brand=wallbox", permanent: true },
-  { source: "/produits/module-linkylora-v2c-trydan", destination: "/produits?brand=v2c", permanent: true },
+  { source: "/produits/passerelle-linky-wallbox-pulsar", destination: "/boutique/borne-wallbox", permanent: true },
+  { source: "/produits/module-linkylora-v2c-trydan", destination: "/boutique/borne-v2c", permanent: true },
   { source: "/borne-de-recharge", destination: "/installation-borne-recharge", permanent: true },
   { source: "/borne-de-recharge/aix-en-provence", destination: "/installation-borne-recharge/bouches-du-rhone/aix-en-provence", permanent: true },
   { source: "/borne-de-recharge/amiens", destination: "/installation-borne-recharge/somme/amiens", permanent: true },

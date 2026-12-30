@@ -136,6 +136,21 @@ export async function getProductVariants(slug: string): Promise<VariantChoice[]>
   return group.filter((v) => active.some((p) => p.slug === v.slug));
 }
 
+/** Toutes les bornes et accessoires en vente, avec leurs caractéristiques : sert aux pages par marque, puissance et fonction. */
+export async function getProductsWithSpecs(): Promise<ProductDTO[]> {
+  const products = await prisma.product.findMany({
+    where: { isActive: true },
+    include: { ...include, specifications: { orderBy: { order: "asc" as const } } },
+    orderBy: [{ priceTTC: "asc" }, { createdAt: "asc" }],
+  });
+  return highlightedFirst(
+    products.map((product) => ({
+      ...toProductDTO(product as PrismaProduct),
+      specifications: product.specifications.map(({ group, name, value }) => ({ group, name, value })),
+    })),
+  );
+}
+
 export type ProductFilters = {
   q?: string;
   type?: "CHARGER" | "ACCESSORY";

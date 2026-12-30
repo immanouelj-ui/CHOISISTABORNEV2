@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
-import { getAllProducts, getCategoriesWithCounts } from "@/lib/products";
+import { getCategoriesWithCounts, getProductsWithSpecs } from "@/lib/products";
+import { MIN_PRODUCTS, SELECTIONS, productsOf, selectionHref } from "@/lib/selections";
 import { getAllDepartments, getPublishedBlogPosts } from "@/lib/content";
 
 import { GUIDE_CONTENT } from "@/lib/guide-content";
@@ -15,15 +16,17 @@ export const dynamic = "force-dynamic";
 // à chaque passage, et chacune est isolée (Promise.allSettled) pour qu'un
 // aléa transitoire sur l'une n'empêche pas de servir les autres URLs
 // (Google avait signalé "Impossible de récupérer le sitemap").
-const getCachedProducts = unstable_cache(getAllProducts, ["sitemap-products"], { revalidate: 3600 });
+const getCachedProducts = unstable_cache(getProductsWithSpecs, ["sitemap-products-specs"], { revalidate: 3600 });
 const getCachedCategories = unstable_cache(getCategoriesWithCounts, ["sitemap-categories"], { revalidate: 3600 });
 const getCachedDepartments = unstable_cache(getAllDepartments, ["sitemap-departments"], { revalidate: 3600 });
 const getCachedPosts = unstable_cache(getPublishedBlogPosts, ["sitemap-posts"], { revalidate: 3600 });
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [productsResult, categoriesResult, departmentsResult, postsResult] = await Promise.allSettled([
-    getCachedProducts(),
-    getCachedCategories(),
+    // Lecture directe : le cache donnait à Google des produits supprimés et oubliait les nouveaux.
+    // Il ne sert plus que de secours si la base ne répond pas.
+    getProductsWithSpecs().catch(() => getCachedProducts()),
+    getCategoriesWithCounts().catch(() => getCachedCategories()),
     getCachedDepartments(),
     getCachedPosts(),
   ]);
@@ -62,6 +65,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     }));
 
+  const selectionRoutes: MetadataRoute.Sitemap = SELECTIONS.map((s) => ({ s, items: productsOf(s, products) }))
+    .filter(({ items }) => items.length >= MIN_PRODUCTS)
+    .map(({ s, items }) => ({
+      url: `${SITE_URL}${selectionHref(s)}`,
+      lastModified: new Date(Math.max(...items.map((p) => Date.parse(p.updatedAt)))),
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    }));
+
   const departmentRoutes: MetadataRoute.Sitemap = departments.map((d) => ({
     url: `${SITE_URL}/installation-borne-recharge/${d.slug}`,
     lastModified: d.updatedAt,
@@ -87,5 +99,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: GUIDE_CONTENT[post.slug] ? 0.8 : 0.5,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...departmentRoutes, ...cityRoutes, ...guideRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...selectionRoutes, ...productRoutes, ...departmentRoutes, ...cityRoutes, ...guideRoutes];
 }

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Filters from "@/components/products/Filters";
 import ProductGrid from "@/components/products/ProductGrid";
+import SelectionLinks from "@/components/products/SelectionLinks";
+import { SELECTIONS, SELECTION_GROUPS } from "@/lib/selections";
 import { getCategoryContent } from "@/lib/catalog-content";
 import { getAllProducts, getBrandsAndCategories, getCategoriesWithCounts, getFilteredProducts } from "@/lib/products";
 
@@ -23,9 +25,9 @@ const FILTER_KEYS = ["q", "category", "brand", "minPower", "maxPrice", "connecti
 export function generateMetadata({ searchParams }: { searchParams: SearchParams }): Metadata {
   const filtered = FILTER_KEYS.some((key) => Boolean(searchParams[key]));
   return {
-    title: "Bornes de recharge pour voiture électrique : prix et modèles",
+    title: { absolute: "Bornes de recharge pour voiture électrique : prix et modèles" },
     description:
-      "Comparez les bornes de recharge 7,4, 11 et 22 kW Teltonika, Schneider, Wallbox, Hager, Legrand et V2C. Prix TTC et paiement sécurisé.",
+      "Comparez les bornes de recharge 7,4, 11 et 22 kW Teltonika, Schneider, Wallbox, Hager, Legrand et V2C. Prix TTC, stock affiché, livraison Chronopost.",
     // Toutes les combinaisons de filtres pointent vers la page sans filtre et ne sont pas indexées.
     alternates: { canonical: "/produits" },
     robots: filtered ? { index: false, follow: true } : undefined,
@@ -90,6 +92,17 @@ export default async function ProduitsPage({ searchParams }: { searchParams: Sea
           {filtered ? " pour cette recherche" : ""}
         </p>
         <ProductGrid products={products} />
+
+        {!filtered && (
+          <nav aria-label="Bornes par marque, puissance et fonction" className="mt-24 grid gap-8 md:grid-cols-3">
+            {SELECTION_GROUPS.map((group) => (
+              <div key={group}>
+                <h2 className="mb-4 font-display text-xl font-semibold text-paper">Bornes par {group.toLowerCase()}</h2>
+                <SelectionLinks selections={SELECTIONS.filter((s) => s.group === group)} />
+              </div>
+            ))}
+          </nav>
+        )}
       </div>
     </div>
   );
