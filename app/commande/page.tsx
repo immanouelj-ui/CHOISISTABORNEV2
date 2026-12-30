@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCartStore, cartTotal } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/types";
 import { trackCommerce } from "@/lib/analytics";
-import { FREE_SHIPPING_FROM, SHIPPING_FEE, WITHDRAWAL_DAYS, shippingCostFor } from "@/lib/shipping";
+import { DELIVERY_MODES, FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, SHIPPING_FEE, WITHDRAWAL_DAYS, shippingCostFor, type DeliveryMode } from "@/lib/shipping";
 import CartNotices from "@/components/cart/CartNotices";
 import { useCartStock } from "@/components/cart/useCartStock";
 import PaymentForm from "@/components/checkout/PaymentForm";
@@ -15,14 +15,15 @@ export default function CommandePage() {
   const lines = useCartStore((s) => s.lines);
   const applyStock = useCartStore((s) => s.applyStock);
   const [sameBilling, setSameBilling] = useState(true);
-  const [deliveryMode, setDeliveryMode] = useState<"home" | "pickup">("home");
-  const [pickupDetails, setPickupDetails] = useState("");
+  const [chosenMode, setChosenMode] = useState<DeliveryMode>("home");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
+    pickupName: "",
+    pickupAddress: "",
     shippingLine1: "",
     shippingPostalCode: "",
     shippingCity: "",
@@ -33,6 +34,12 @@ export default function CommandePage() {
   const [payment, setPayment] = useState<{ clientSecret: string; orderNumber: string; total: number; shippingCost: number } | null>(null);
   const [checkoutLines, setCheckoutLines] = useState<typeof lines>([]);
   useCartStock(!payment);
+
+  // Le panier peut changer (stock, quantité) après le choix du relais. Une fois le paiement ouvert, le choix est figé.
+  const articleCount = (payment ? checkoutLines : lines).reduce((sum, line) => sum + line.quantity, 0);
+  const pickupAllowed = articleCount <= PICKUP_MAX_ITEMS;
+  const deliveryMode: DeliveryMode = pickupAllowed ? chosenMode : "home";
+  const isPickup = deliveryMode === "pickup";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,7 +53,6 @@ export default function CommandePage() {
           ...form,
           sameBilling,
           deliveryMode,
-          pickupDetails,
           items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity })),
         }),
       });
@@ -102,12 +108,39 @@ export default function CommandePage() {
                   <div className="grid gap-5 md:grid-cols-2">
                     <label className="md:col-span-2">Nom complet<input required autoComplete="name" value={form.name} onChange={(e) => update("name", e.target.value)} className="checkout-input" /></label>
                     <label>E-mail<input required type="email" autoComplete="email" value={form.email} onChange={(e) => update("email", e.target.value)} className="checkout-input" /></label>
-                    <label>Téléphone <span className="text-xs text-fog">(pour le transporteur)</span><input type="tel" autoComplete="tel" value={form.phone} onChange={(e) => update("phone", e.target.value)} className="checkout-input" /></label>
+                    <label>Téléphone <span className="text-xs text-fog">{isPickup ? "(pour vous prévenir de l’arrivée du colis)" : "(pour le transporteur)"}</span><input required={isPickup} type="tel" autoComplete="tel" value={form.phone} onChange={(e) => update("phone", e.target.value)} className="checkout-input" /></label>
                   </div>
                 </section>
 
                 <section className="rounded-3xl border border-line p-7 md:p-9">
-                  <h2 className="mb-6 font-display text-2xl">Livraison</h2>
+                  <h2 id="delivery-title" className="mb-6 font-display text-2xl">Livraison</h2>
+                  <div role="radiogroup" aria-labelledby="delivery-title" className="mb-7 grid gap-3">
+                    {DELIVERY_MODES.map((mode) => {
+                      const disabled = mode.id === "pickup" && !pickupAllowed;
+                      const checked = deliveryMode === mode.id;
+                      return (
+                        <label key={mode.id} className={`flex items-start gap-3 rounded-2xl border p-4 transition-colors ${checked ? "border-charge bg-charge-dim" : "border-line"} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
+                          <input type="radio" name="deliveryMode" value={mode.id} checked={checked} disabled={disabled} onChange={() => setChosenMode(mode.id)} className="mt-1 h-4 w-4 shrink-0 accent-charge" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-semibold text-paper">{mode.label}</span>
+                            <span className="block text-sm text-fog">{disabled ? `Disponible jusqu’à ${PICKUP_MAX_ITEMS} articles par commande` : mode.text}</span>
+                          </span>
+                          <span className="shrink-0 font-semibold text-paper">{recapShipping === 0 ? <span className="text-emerald-700">Offerte</span> : formatPrice(recapShipping)}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {isPickup && (
+                    <div className="mb-7 grid gap-5 border-b border-line pb-7">
+                      <p className="text-sm text-fog">
+                        Trouvez un relais près de chez vous sur{" "}
+                        <a href="https://www.chronopost.fr/fr/relais-pickup" target="_blank" rel="noopener noreferrer" className="font-medium text-charge underline underline-offset-4">le site de Chronopost</a>, puis recopiez son nom et son adresse ici.
+                      </p>
+                      <label>Nom du relais<input required maxLength={120} value={form.pickupName} onChange={(e) => update("pickupName", e.target.value)} className="checkout-input" /></label>
+                      <label>Adresse du relais <span className="text-xs text-fog">(rue, code postal et ville)</span><input required maxLength={250} value={form.pickupAddress} onChange={(e) => update("pickupAddress", e.target.value)} className="checkout-input" /></label>
+                    </div>
+                  )}
+                  {isPickup && <h3 className="mb-4 font-semibold text-paper">Votre adresse</h3>}
                   <div className="grid gap-5 md:grid-cols-2">
                     <label className="md:col-span-2">Adresse<input required autoComplete="shipping address-line1" value={form.shippingLine1} onChange={(e) => update("shippingLine1", e.target.value)} className="checkout-input" /></label>
                     <label>Code postal<input required inputMode="numeric" autoComplete="shipping postal-code" value={form.shippingPostalCode} onChange={(e) => update("shippingPostalCode", e.target.value)} className="checkout-input" /></label>
@@ -150,7 +183,7 @@ export default function CommandePage() {
             <div className="space-y-4">
               {recapLines.map((line) => <div key={line.productId} className="flex justify-between gap-4 text-sm"><span className="text-paper/70">{line.name} × {line.quantity}</span><span>{formatPrice(line.price * line.quantity)}</span></div>)}
             </div>
-            <div className="mt-6 space-y-3 border-t border-line pt-5 text-sm"><div className="flex justify-between text-paper/70"><span>Sous-total</span><span>{formatPrice(recapSubtotal)}</span></div><div className="flex justify-between text-paper/70"><span>Livraison Chronopost</span><span>{recapShipping === 0 ? <span className="font-semibold text-emerald-700">Offerte</span> : formatPrice(recapShipping)}</span></div><div className="flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total</span><span>{formatPrice(recapTotal)}</span></div><p className="text-xs text-fog">Livraison offerte dès {formatPrice(FREE_SHIPPING_FROM)} d’achats, {formatPrice(SHIPPING_FEE)} en dessous.</p><p className="text-xs text-fog">Vous disposez de {WITHDRAWAL_DAYS} jours après la livraison pour changer d’avis, en ligne avec le bouton « <Link href="/retractation" target="_blank" className="underline underline-offset-4">Renoncer au contrat ici</Link> » en bas de chaque page. Les frais de retour sont à votre charge. <Link href="/cgv" target="_blank" className="underline underline-offset-4">Conditions de vente</Link></p></div>
+            <div className="mt-6 space-y-3 border-t border-line pt-5 text-sm"><div className="flex justify-between text-paper/70"><span>Sous-total</span><span>{formatPrice(recapSubtotal)}</span></div><div className="flex justify-between text-paper/70"><span>{isPickup ? "Chronopost en point relais" : "Chronopost à domicile"}</span><span>{recapShipping === 0 ? <span className="font-semibold text-emerald-700">Offerte</span> : formatPrice(recapShipping)}</span></div><div className="flex justify-between border-t border-line pt-4 font-display text-lg text-paper"><span>Total</span><span>{formatPrice(recapTotal)}</span></div><p className="text-xs text-fog">Livraison offerte dès {formatPrice(FREE_SHIPPING_FROM)} d’achats, {formatPrice(SHIPPING_FEE)} en dessous.</p><p className="text-xs text-fog">Vous disposez de {WITHDRAWAL_DAYS} jours après la livraison pour changer d’avis, en ligne avec le bouton « <Link href="/retractation" target="_blank" className="underline underline-offset-4">Renoncer au contrat ici</Link> » en bas de chaque page. Les frais de retour sont à votre charge. <Link href="/cgv" target="_blank" className="underline underline-offset-4">Conditions de vente</Link></p></div>
           </aside>
         </div>
       </div>

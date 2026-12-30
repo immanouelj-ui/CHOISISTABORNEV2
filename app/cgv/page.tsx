@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { COMPANY, companyAddress } from "@/lib/company";
-import { FREE_SHIPPING_FROM, SHIPPING_FEE, WITHDRAWAL_DAYS } from "@/lib/shipping";
+import { FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, SHIPPING_FEE, WITHDRAWAL_DAYS } from "@/lib/shipping";
 import { WITHDRAWAL_NEXT_STEPS } from "@/lib/returns";
 import { SITE_URL } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/Button";
@@ -44,6 +44,7 @@ const SECTIONS: { id?: string; title: string; text: string[] }[] = [
   {
     title: "Livraison",
     text: [
+      `Les commandes sont confiées à Chronopost. Vous choisissez avant le paiement la livraison à domicile ou le retrait dans un relais Pickup. Le retrait en relais est possible jusqu'à ${PICKUP_MAX_ITEMS} articles par commande.`,
       "Le délai d'expédition estimé figure sur chaque fiche produit. Sans indication de date, la livraison intervient au plus tard 30 jours après la commande.",
       "En cas de retard, vous pouvez nous demander de livrer dans un délai supplémentaire raisonnable puis, si ce délai n'est pas respecté, annuler la commande et être remboursé sous 14 jours.",
       "Vérifiez l'état du colis à la réception et signalez-nous rapidement tout dommage, photos à l'appui.",
