@@ -5,6 +5,7 @@ import ProductGallery from "@/components/products/ProductGallery";
 import ProductGrid from "@/components/products/ProductGrid";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { getCrossSellProducts, getProductBySlug, getRelatedProducts } from "@/lib/products";
+import { isInternalReference } from "@/lib/product-ids";
 import { SITE_URL } from "@/lib/site";
 import { WITHDRAWAL_DAYS, shippingCostFor } from "@/lib/shipping";
 import { formatPrice } from "@/lib/types";
@@ -60,7 +61,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
       name: product.name,
       description: product.description,
       sku: product.sku,
-      mpn: product.reference,
+      // Une référence créée par la boutique n'est pas celle du fabricant : on ne la déclare pas à Google.
+      mpn: isInternalReference(product.reference) ? undefined : product.reference,
       brand: { "@type": "Brand", name: product.brand.name },
       category: product.category.name,
       image: product.images.map((i) => new URL(i.url, SITE_URL).toString()),

@@ -1,32 +1,27 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
-import { prisma } from "@/lib/prisma";
+import { notFound } from "next/navigation";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import { Check, Field, NumberField, Section, Select, TextArea } from "@/components/admin/fields";
+import { requireAdminPage } from "@/lib/admin-auth";
+import { prisma } from "@/lib/prisma";
+import { CONNECTORS, IMAGE_SLOTS, PHASES, PRODUCT_TYPES } from "@/lib/product-form";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const ADMIN_EMAIL = "immanouelj@gmail.com";
+const ERRORS: Record<string, string> = {
+  champs: "Rien n'a été enregistré : vérifie le nom, le prix et le stock.",
+  description: "Rien n'a été enregistré : il faut une description pour que l'article soit visible.",
+  photo: "Rien n'a été enregistré : une photo ne vient pas du site. Ajoute-la avec le bouton « Ajouter une photo ».",
+  stock: "Rien n'a été enregistré : le stock a changé pendant que la fiche était ouverte, sans doute une vente. Voici les valeurs à jour.",
+  doublon: "Rien n'a été enregistré : cette référence ou cette adresse de page est déjà prise par un autre article.",
+};
 
-async function requireAdmin() {
-  const cookieStore = cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll(), setAll: (items) => items.forEach(({ name, value, options }) => cookieStore.set(name, value, options)) } }
-  );
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/compte");
-  if ((user.email ?? "").trim().toLowerCase() === ADMIN_EMAIL) return user;
-  const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } });
-  if (dbUser?.role !== "ADMIN") redirect("/");
-  return user;
-}
+/** Garde la valeur actuelle dans la liste, même si elle n'est pas prévue. */
+const withCurrent = (options: string[][], value: string) => (options.some(([id]) => id === value) ? options : [...options, [value, value]]);
 
-export default async function EditProductPage({ params }: { params: { id: string } }) {
-  await requireAdmin();
+export default async function EditProductPage({ params, searchParams }: { params: { id: string }; searchParams: { saved?: string; error?: string } }) {
+  await requireAdminPage();
   const [product, brands, categories] = await Promise.all([
     prisma.product.findUnique({ where: { id: params.id }, include: { images: { orderBy: { order: "asc" } } } }),
     prisma.brand.findMany({ orderBy: { name: "asc" } }),
@@ -35,114 +30,93 @@ export default async function EditProductPage({ params }: { params: { id: string
   if (!product) notFound();
 
   return (
-    <main className="min-h-screen bg-ink px-6 pb-24 pt-32 text-paper">
-      <div className="mx-auto max-w-5xl">
-        <Link href="/admin/catalogue" className="text-sm text-paper/50 hover:text-paper">← Catalogue</Link>
-        <div className="mt-6 mb-8">
-          <p className="mb-2 text-sm uppercase tracking-[0.2em] text-charge">Administration</p>
-          <h1 className="font-display text-display-3 font-light">Modifier le produit</h1>
-          <p className="mt-2 text-paper/50">{product.name} · {product.sku}</p>
-        </div>
+    <main className="min-h-screen bg-ink px-4 pb-24 pt-32 text-paper sm:px-6">
+      <div className="mx-auto max-w-3xl">
+        <Link href="/admin/catalogue" className="text-sm text-paper/60 hover:text-paper">← Stock et articles</Link>
+        <h1 className="mt-6 font-display text-display-3 font-semibold">Modifier l&apos;article</h1>
+        <p className="mb-8 mt-2 text-paper/60">
+          {product.name}{product.isActive && <> · <Link href={`/produits/${product.slug}`} className="underline">Voir la page</Link></>}
+        </p>
+        {searchParams.saved && <p role="status" className="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">C&apos;est enregistré.</p>}
+        {searchParams.error && <p role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{ERRORS[searchParams.error] ?? "Rien n'a été enregistré. Réessaie dans un instant."}</p>}
 
-        <form action="/api/admin/products/update" method="POST" className="space-y-8">
+        {/* La clé remet les champs à jour avec les valeurs relues en base après un enregistrement. */}
+        <form key={product.updatedAt.getTime() + product.stock} action="/api/admin/products/update" method="POST" className="space-y-6">
           <input type="hidden" name="id" value={product.id} />
-          <section className="rounded-2xl border border-line bg-ink-soft p-6">
-            <h2 className="mb-5 text-xl font-semibold">Informations générales</h2>
-            <div className="grid gap-5 md:grid-cols-2">
-              <Field name="name" label="Nom" value={product.name} />
-              <Field name="reference" label="Référence" value={product.reference} />
-              <Field name="sku" label="SKU" value={product.sku} />
-              <Field name="slug" label="Slug URL" value={product.slug} />
-              <Select name="brandId" label="Marque" value={product.brandId} options={brands.map(x => [x.id, x.name])} />
-              <Select name="categoryId" label="Catégorie" value={product.categoryId} options={categories.map(x => [x.id, x.name])} />
-            </div>
-            <div className="mt-5 grid gap-5">
-              <TextArea name="shortDescription" label="Description courte" value={product.shortDescription ?? ""} />
-              <TextArea name="description" label="Description complète" value={product.description} rows={8} />
-            </div>
-          </section>
+          <input type="hidden" name="previousStock" value={product.stock} />
 
-          <section className="rounded-2xl border border-line bg-ink-soft p-6">
-            <h2 className="mb-5 text-xl font-semibold">Prix, stock et livraison</h2>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              <NumberField name="priceHT" label="Prix HT (€)" value={product.priceHT} step="0.01" />
-              <NumberField name="priceTTC" label="Prix TTC (€)" value={product.priceTTC} step="0.01" />
-              <NumberField name="vatRate" label="TVA (%)" value={product.vatRate} step="0.01" />
-              <NumberField name="compareAtPrice" label="Ancien prix (€)" value={product.compareAtPrice ?? ""} step="0.01" />
-              <NumberField name="stock" label="Stock" value={product.stock} step="1" />
-              <NumberField name="leadTimeDays" label="Délai (jours)" value={product.leadTimeDays} step="1" />
+          <Section title="Prix et stock">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <NumberField name="priceTTC" label="Prix TTC (€)" value={product.priceTTC} step="0.01" min="0.01" required hint="Le prix HT est calculé tout seul." />
+              <NumberField name="stock" label="Quantité en stock" value={product.stock} required />
+              <NumberField name="compareAtPrice" label="Ancien prix barré (€)" value={product.compareAtPrice ?? ""} step="0.01" hint="Le prix le plus bas des 30 derniers jours. Laisse vide sans promotion." />
+              <NumberField name="leadTimeDays" label="Délai d'expédition (jours ouvrés)" value={product.leadTimeDays} />
             </div>
-            <div className="mt-5 grid gap-5 md:grid-cols-2">
-              <Field name="carrier" label="Transporteur / livraison" value="" placeholder="Chronopost / Geodis IRVE" />
-              <Field name="shippingInfo" label="Informations livraison" value="" placeholder="Livraison 2 à 5 jours ouvrés" />
-            </div>
-            <div className="mt-5 flex flex-wrap gap-6">
-              <Check name="inStock" label="Disponible à la vente" checked={product.inStock} />
-              <Check name="isActive" label="Produit actif" checked={product.isActive} />
+            <div className="mt-4 flex flex-wrap gap-x-6">
+              <Check name="isActive" label="Visible sur le site" checked={product.isActive} />
+              <Check name="inStock" label="En vente" checked={product.inStock} />
               <Check name="isFeatured" label="Mis en avant" checked={product.isFeatured} />
-              <Check name="isBestSeller" label="Best-seller" checked={product.isBestSeller} />
-              <Check name="isAdvenirEligible" label="Éligible Advenir" checked={product.isAdvenirEligible} />
+              <Check name="isBestSeller" label="Notre sélection" checked={product.isBestSeller} />
             </div>
-          </section>
+          </Section>
 
-          <section className="rounded-2xl border border-line bg-ink-soft p-6">
-            <h2 className="mb-5 text-xl font-semibold">Caractéristiques techniques</h2>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <NumberField name="powerKw" label="Puissance (kW)" value={product.powerKw ?? ""} step="0.1" />
-              <Field name="productType" label="Type (CHARGER ou ACCESSORY)" value={product.productType} />
-              <Field name="phaseType" label="Phase" value={product.phaseType} />
-              <Field name="connectorType" label="Connecteur" value={product.connectorType} />
-              <NumberField name="cableLengthMeters" label="Câble (m)" value={product.cableLengthMeters ?? ""} step="0.1" />
-              <Field name="ipRating" label="Indice IP" value={product.ipRating ?? ""} />
-              <Field name="ikRating" label="Indice IK" value={product.ikRating ?? ""} />
-              <Field name="ocppVersion" label="OCPP" value={product.ocppVersion ?? ""} />
+          <Section title="L'article">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field name="name" label="Nom" value={product.name} required className="sm:col-span-2" />
+              <Select name="brandId" label="Marque" value={product.brandId} options={brands.map((x) => [x.id, x.name])} />
+              <Select name="categoryId" label="Catégorie" value={product.categoryId} options={categories.map((x) => [x.id, x.name])} />
+              <TextArea name="shortDescription" label="Phrase d'accroche" value={product.shortDescription ?? ""} rows={2} className="sm:col-span-2" />
+              <TextArea name="description" label="Description" value={product.description} rows={8} className="sm:col-span-2" />
             </div>
-            <div className="mt-5 flex flex-wrap gap-6">
-              <Check name="hasDynamicLoad" label="Gestion dynamique" checked={product.hasDynamicLoad} />
-              <Check name="hasSolarMode" label="Mode solaire" checked={product.hasSolarMode} />
-              <Check name="hasWifi" label="Wi-Fi" checked={product.hasWifi} />
-              <Check name="hasRfid" label="RFID" checked={product.hasRfid} />
-              <Check name="has4G" label="4G" checked={product.has4G} />
-            </div>
-          </section>
+          </Section>
 
-          <section className="rounded-2xl border border-line bg-ink-soft p-6">
-            <h2 className="mb-2 text-xl font-semibold">Images du produit</h2>
-            <p className="mb-5 text-sm text-paper/50">Tu peux maintenant choisir une image depuis ton PC. Elle sera envoyée dans ton bucket Supabase « image » et son URL sera enregistrée avec le produit.</p>
-            <div className="space-y-5">
-              {["Image principale", "Détail", "Vue rapprochée", "Installation", "Détail supplémentaire"].map((label, i) => (
-                <ImageUploadField
-                  key={i}
-                  name={`image${i}`}
-                  label={label}
-                  initialUrl={product.images[i]?.url ?? ""}
-                />
+          <Section title="Photos">
+            <div className="grid gap-5 sm:grid-cols-2">
+              {IMAGE_SLOTS.map((slot, i) => (
+                <ImageUploadField key={slot.label} name={`image${i}`} label={i === 0 ? slot.label : `Photo ${i + 1}`} initialUrl={product.images[i]?.url ?? ""} />
               ))}
             </div>
-          </section>
+          </Section>
 
-          <div className="flex flex-wrap gap-3 pb-10">
-            <button className="rounded-xl bg-charge px-6 py-3 font-semibold text-ink hover:opacity-90">Enregistrer les modifications</button>
-            <Link href="/admin/catalogue" className="rounded-xl border border-line px-6 py-3 hover:bg-paper/5">Annuler</Link>
+          <details className="rounded-2xl border border-line bg-ink-soft p-5 sm:p-6">
+            <summary className="cursor-pointer text-lg font-semibold">Caractéristiques techniques</summary>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <Select name="productType" label="Type d'article" value={product.productType} options={PRODUCT_TYPES} />
+              <NumberField name="powerKw" label="Puissance (kW)" value={product.powerKw ?? ""} step="0.1" />
+              <Select name="phaseType" label="Alimentation" value={product.phaseType} options={withCurrent(PHASES, product.phaseType)} />
+              <Select name="connectorType" label="Raccordement à la voiture" value={product.connectorType} options={withCurrent(CONNECTORS, product.connectorType)} />
+              <NumberField name="cableLengthMeters" label="Longueur du câble (m)" value={product.cableLengthMeters ?? ""} step="0.1" />
+              <Field name="ipRating" label="Indice IP" value={product.ipRating ?? ""} />
+              <Field name="ikRating" label="Indice IK" value={product.ikRating ?? ""} />
+              <Field name="ocppVersion" label="Version OCPP" value={product.ocppVersion ?? ""} />
+            </div>
+            <div className="mt-4 flex flex-wrap gap-x-6">
+              <Check name="hasWifi" label="Wi-Fi" checked={product.hasWifi} />
+              <Check name="has4G" label="4G" checked={product.has4G} />
+              <Check name="hasRfid" label="Badge RFID" checked={product.hasRfid} />
+              <Check name="hasDynamicLoad" label="Gestion dynamique" checked={product.hasDynamicLoad} />
+              <Check name="hasSolarMode" label="Mode solaire" checked={product.hasSolarMode} />
+              <Check name="isAdvenirEligible" label="Éligible Advenir" checked={product.isAdvenirEligible} />
+            </div>
+          </details>
+
+          <details className="rounded-2xl border border-line bg-ink-soft p-5 sm:p-6">
+            <summary className="cursor-pointer text-lg font-semibold">Références et adresse de la page</summary>
+            <p className="mt-3 text-sm text-paper/60">Remplies toutes seules à la création. Tu n&apos;as normalement rien à changer ici.</p>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <Field name="sku" label="Référence boutique" value={product.sku} />
+              <Field name="reference" label="Référence du fabricant" value={product.reference} hint="Une valeur qui commence par CB- vient de la boutique, pas du fabricant." />
+              <Field name="slug" label="Adresse de la page" value={product.slug} hint="La changer casse les liens déjà connus de Google." />
+              <NumberField name="vatRate" label="TVA (%)" value={product.vatRate} step="0.1" />
+            </div>
+          </details>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <button className="min-h-12 rounded-xl bg-charge px-6 font-semibold text-ink hover:opacity-90">Enregistrer</button>
+            <Link href="/admin/catalogue" className="flex min-h-12 items-center justify-center rounded-xl border border-line px-6 hover:border-charge/50">Annuler</Link>
           </div>
         </form>
       </div>
     </main>
   );
-}
-
-function Field({ name, label, value, placeholder }: { name: string; label: string; value: string | number; placeholder?: string }) {
-  return <label className="block"><span className="mb-2 block text-sm text-paper/60">{label}</span><input name={name} defaultValue={value} placeholder={placeholder} className="w-full rounded-xl border border-line bg-ink px-4 py-3 text-paper outline-none focus:border-charge" /></label>;
-}
-function NumberField({ name, label, value, step }: { name: string; label: string; value: string | number; step: string }) {
-  return <label className="block"><span className="mb-2 block text-sm text-paper/60">{label}</span><input type="number" name={name} defaultValue={value} step={step} className="w-full rounded-xl border border-line bg-ink px-4 py-3 text-paper outline-none focus:border-charge" /></label>;
-}
-function TextArea({ name, label, value, rows = 4 }: { name: string; label: string; value: string; rows?: number }) {
-  return <label className="block"><span className="mb-2 block text-sm text-paper/60">{label}</span><textarea name={name} defaultValue={value} rows={rows} className="w-full rounded-xl border border-line bg-ink px-4 py-3 text-paper outline-none focus:border-charge" /></label>;
-}
-function Select({ name, label, value, options }: { name: string; label: string; value: string; options: string[][] }) {
-  return <label className="block"><span className="mb-2 block text-sm text-paper/60">{label}</span><select name={name} defaultValue={value} className="w-full rounded-xl border border-line bg-ink px-4 py-3 text-paper outline-none focus:border-charge">{options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>;
-}
-function Check({ name, label, checked }: { name: string; label: string; checked: boolean }) {
-  return <label className="flex items-center gap-2 text-sm"><input type="checkbox" name={name} value="true" defaultChecked={checked} className="h-4 w-4" />{label}</label>;
 }

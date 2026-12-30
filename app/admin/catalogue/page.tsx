@@ -1,57 +1,41 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import CatalogueList from "@/components/admin/CatalogueList";
+import { requireAdminPage } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const ADMIN_EMAIL = "immanouelj@gmail.com";
-
-async function requireAdmin() {
-  const cookieStore = cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll(), setAll: (items) => items.forEach(({ name, value, options }) => cookieStore.set(name, value, options)) } }
-  );
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/compte");
-  if ((user.email ?? "").trim().toLowerCase() === ADMIN_EMAIL) return user;
-  const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } });
-  if (dbUser?.role !== "ADMIN") redirect("/");
-  return user;
-}
-
-export default async function AdminCataloguePage() {
-  await requireAdmin();
+export default async function AdminCataloguePage({ searchParams }: { searchParams: { ajoute?: string } }) {
+  await requireAdminPage();
   const products = await prisma.product.findMany({
-    include: { brand: true, category: true },
+    include: { brand: true, category: true, images: { orderBy: { order: "asc" }, take: 1 } },
     orderBy: { createdAt: "desc" },
   });
+  const added = products.find((p) => p.id === searchParams.ajoute);
 
   return (
-    <main className="min-h-screen bg-ink px-6 pb-24 pt-32 text-paper">
+    <main className="min-h-screen bg-ink px-4 pb-24 pt-32 text-paper sm:px-6">
       <div className="mx-auto max-w-content">
-        <Link href="/admin" className="text-sm text-paper/50 hover:text-paper">← Tableau de bord</Link>
-        <div className="mt-6 mb-8 flex items-end justify-between gap-4">
-          <div><p className="mb-2 text-sm uppercase tracking-[0.2em] text-charge">Administration</p><h1 className="font-display text-display-3 font-light">Catalogue</h1></div>
-          <div className="flex gap-2"><Link href="/admin/catalogue/nouveau" className="rounded-xl bg-charge px-4 py-3 text-sm font-semibold text-ink">+ Ajouter un produit</Link><Link href="/produits" className="rounded-xl border border-line px-4 py-3 text-sm hover:bg-paper/5">Voir le site</Link></div>
+        <Link href="/admin" className="text-sm text-paper/60 hover:text-paper">← Tableau de bord</Link>
+        <div className="mb-8 mt-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-display-3 font-semibold">Stock et articles</h1>
+            <p className="mt-2 max-w-xl text-sm text-paper/60">Change une quantité puis enregistre : le site est à jour tout de suite. Le stock baisse tout seul à chaque vente payée.</p>
+          </div>
+          <Link href="/admin/catalogue/nouveau" className="flex min-h-11 items-center rounded-xl bg-charge px-5 text-sm font-semibold text-ink">+ Ajouter un article</Link>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-line bg-ink-soft">
-          <div className="grid grid-cols-[1fr_120px_120px_120px_100px] gap-4 border-b border-line p-4 text-xs uppercase tracking-wider text-paper/40"><span>Produit</span><span>Marque</span><span>Stock</span><span>Prix TTC</span><span>Action</span></div>
-          {products.map((product) => (
-            <div key={product.id} className="grid grid-cols-[1fr_120px_120px_120px_100px] gap-4 border-b border-line p-4 last:border-0 items-center">
-              <div><p className="font-medium">{product.name}</p><p className="text-xs text-paper/40">{product.sku} · {product.category.name}</p></div>
-              <span className="text-sm text-paper/70">{product.brand.name}</span>
-              <span className={product.inStock && product.stock > 0 ? "text-sm text-emerald-500" : "text-sm text-charge"}>{!product.inStock ? `${product.stock} · Vente coupée` : product.stock > 0 ? `${product.stock} en stock` : "Rupture"}</span>
-              <span className="text-sm">{product.priceTTC.toFixed(2)} €</span>
-              <Link href={`/admin/catalogue/${product.id}`} className="rounded-lg border border-charge/40 px-3 py-2 text-center text-sm text-charge hover:bg-charge/10">Modifier</Link>
-            </div>
-          ))}
-        </div>
-        {products.length === 0 && <p className="mt-6 text-paper/50">Aucun produit trouvé.</p>}
+        {added && (
+          <p className="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            {added.name} est {added.isActive ? <>en ligne. <Link className="font-semibold underline" href={`/produits/${added.slug}`}>Voir la page</Link></> : "gardé en brouillon. Ouvre-le avec « Modifier » pour le mettre en ligne."}
+          </p>
+        )}
+        <CatalogueList
+          products={products.map((p) => ({
+            id: p.id, name: p.name, sku: p.sku, brand: p.brand.name, category: p.category.name,
+            priceTTC: p.priceTTC, stock: p.stock, inStock: p.inStock, isActive: p.isActive, image: p.images[0]?.url ?? null,
+          }))}
+        />
       </div>
     </main>
   );
