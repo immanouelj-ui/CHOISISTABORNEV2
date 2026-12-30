@@ -10,6 +10,7 @@ import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { COLOR_OPTION, COLOR_SWATCHES, ILLUSTRATED_COLORS, colorPhoto } from "@/lib/options";
+import { variantOptions, type VariantChoice } from "@/lib/variants";
 import { shippingDelay } from "@/lib/highlight";
 import { stockLabel, stockTone } from "@/lib/stock";
 import { useCartStore } from "@/lib/cart-store";
@@ -20,7 +21,7 @@ import PaymentBadges from "@/components/checkout/PaymentBadges";
  * En-tête de fiche produit : photo à gauche, prix et achat à droite, visibles
  * sans scroller. (Avant : photo plein écran avec le prix sous le pli.)
  */
-export default function ProductReveal({ product }: { product: ProductDTO }) {
+export default function ProductReveal({ product, variants = [] }: { product: ProductDTO; variants?: VariantChoice[] }) {
   const addItem = useCartStore((s) => s.addItem);
   const router = useRouter();
   const [color, setColor] = useState(product.colors[0]);
@@ -134,6 +135,26 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
             <span className="text-sm text-fog">TTC</span>
             {product.powerKw ? <span className="rounded-full bg-ink-raised px-3 py-1 text-sm text-paper/80">{String(product.powerKw).replace(".", ",")} kW</span> : null}
           </div>
+
+          {variantOptions(variants, product.slug).map((row) => (
+            <nav key={row.label} aria-label={row.label} className="mt-6">
+              <p className="text-sm font-semibold text-paper">{row.label}</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {row.options.map((o) => (
+                  <li key={o.value}>
+                    <Link
+                      href={`/produits/${o.slug}`}
+                      scroll={false}
+                      aria-current={o.selected ? "true" : undefined}
+                      className={`flex min-h-11 items-center rounded-full border px-4 text-sm transition-colors ${o.selected ? "border-charge bg-charge-dim font-semibold text-charge-bright" : "border-line bg-white text-paper hover:border-charge/50"}`}
+                    >
+                      {o.value}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
 
           <div className="mt-5 rounded-xl border border-line bg-white p-4">
             <p className={`flex items-center gap-2 text-sm font-semibold ${tone.text}`}>
