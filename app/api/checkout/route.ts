@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { createStripePaymentIntent } from "@/lib/stripe";
 import { availableStock } from "@/lib/stock";
-import { shippingCostFor } from "@/lib/shipping";
+import { DELIVERY_MODES, PICKUP_MAX_ITEMS, shippingCostFor } from "@/lib/shipping";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,9 +23,11 @@ export async function POST(request: Request) {
     const shippingPostalCode = clean(body.shippingPostalCode);
     const shippingCity = clean(body.shippingCity);
     const deliveryMode = body.deliveryMode === "pickup" ? "pickup" : "home";
-    const pickupDetails = clean(body.pickupDetails);
+    const carrier = DELIVERY_MODES.find((mode) => mode.id === deliveryMode)!.carrier;
+    const pickupName = clean(body.pickupName).slice(0, 120);
+    const pickupAddress = clean(body.pickupAddress).slice(0, 250);
     const shippingAddress = deliveryMode === "pickup"
-      ? `Point relais Pickup demandé : ${pickupDetails}. Contact client : ${shippingLine1}, ${shippingPostalCode} ${shippingCity}, France`
+      ? `Point relais Pickup : ${pickupName}, ${pickupAddress}. Adresse du client : ${shippingLine1}, ${shippingPostalCode} ${shippingCity}, France`
       : `${shippingLine1}, ${shippingPostalCode} ${shippingCity}, France`;
     const sameBilling = body.sameBilling !== false;
     const billingLine1 = sameBilling ? shippingLine1 : clean(body.billingLine1);
@@ -38,8 +40,12 @@ export async function POST(request: Request) {
     if (!email || !email.includes("@")) {
       return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
     }
-    if (!name || !shippingLine1 || !shippingPostalCode || !shippingCity || (deliveryMode === "pickup" && !pickupDetails) || items.length === 0) {
+    if (!name || !shippingLine1 || !shippingPostalCode || !shippingCity || items.length === 0) {
       return NextResponse.json({ error: "Informations client ou panier incomplets." }, { status: 400 });
+    }
+
+    if (deliveryMode === "pickup" && (!pickupName || !pickupAddress || !phone)) {
+      return NextResponse.json({ error: "Indiquez le nom et l'adresse du relais, ainsi que votre téléphone." }, { status: 400 });
     }
 
     let authenticatedUserId: string | null = null;
@@ -74,6 +80,11 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Quantité maximale dépassée." }, { status: 400 });
       }
       requested.set(productId, totalQuantity);
+    }
+
+    const articleCount = [...requested.values()].reduce((sum, quantity) => sum + quantity, 0);
+    if (deliveryMode === "pickup" && articleCount > PICKUP_MAX_ITEMS) {
+      return NextResponse.json({ error: `Le point relais est limité à ${PICKUP_MAX_ITEMS} articles. Choisissez la livraison à domicile.` }, { status: 400 });
     }
 
     const products = await prisma.product.findMany({
@@ -142,6 +153,7 @@ export async function POST(request: Request) {
         customerPhone: phone,
         shippingAddress,
         billingAddress,
+        carrier,
         createdAt: now,
         updatedAt: now,
         items: { create: orderItems.map(({ image: _image, ...item }) => item) },
