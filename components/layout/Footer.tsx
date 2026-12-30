@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import LogoMark from "@/components/ui/LogoMark";
 import WaveDivider from "@/components/ui/WaveDivider";
-import { COMPANY, QUALIFICATION, companyAddress, phoneHref } from "@/lib/company";
+import { COMPANY, companyAddress, phoneHref } from "@/lib/company";
 
 const COLUMNS = [
   {
@@ -12,14 +12,6 @@ const COLUMNS = [
       { label: "Bornes pour la maison", href: "/boutique/bornes-residentielles" },
       { label: "Bornes pour entreprises", href: "/boutique/bornes-professionnelles" },
       { label: "Simulateur", href: "/simulateur" },
-    ],
-  },
-  {
-    title: "Installation",
-    links: [
-      { label: "Installation borne de recharge", href: "/installation" },
-      { label: "Demander un devis", href: "/installation#devis" },
-      { label: "Zones d'intervention", href: "/installation-borne-recharge" },
     ],
   },
   {
@@ -37,6 +29,14 @@ const COLUMNS = [
       { label: "Connexion et commandes", href: "/compte" },
       { label: "Mon panier", href: "/panier" },
       { label: "Retourner un produit", href: "/retours" },
+    ],
+  },
+  {
+    title: "Installation",
+    links: [
+      { label: "Installation borne de recharge", href: "/installation" },
+      { label: "Demander un devis", href: "/installation#devis" },
+      { label: "Zones d'intervention", href: "/installation-borne-recharge" },
     ],
   },
 ];
@@ -62,10 +62,10 @@ export default function Footer() {
               <LogoMark className="h-9 w-9" />
               <span>choisista<span className="font-extrabold">borne</span></span>
             </p>
-            <p className="mt-4 max-w-md text-white/75">Une question sur votre borne ou votre installation ? Nous répondons {COMPANY.hours}.</p>
+            <p className="mt-4 max-w-md text-white/75">Une question avant d&apos;acheter votre borne ? Nous répondons {COMPANY.hours}.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/installation#devis" variant="inverse">Demander un devis</ButtonLink>
+            <ButtonLink href="/produits" variant="inverse">Voir les bornes</ButtonLink>
             <a href={phoneHref()} className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-6 text-sm font-semibold transition-colors hover:border-white">{COMPANY.phone}</a>
             <Link href="/retractation" className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-6 text-sm font-semibold transition-colors hover:border-white">Renoncer au contrat ici</Link>
           </div>
@@ -98,10 +98,7 @@ export default function Footer() {
                 {COMPANY.email && <a href={`mailto:${COMPANY.email}`} className="underline-offset-4 hover:underline">{COMPANY.email}</a>}
               </p>
             )}
-            {COMPANY.legalName && (
-              <p>{[COMPANY.legalName, companyAddress(), COMPANY.siret && `SIRET ${COMPANY.siret}`].filter(Boolean).join(" · ")}</p>
-            )}
-            <p><a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">{QUALIFICATION.label}</a></p>
+            <p>{companyAddress()}</p>
             <p>© {new Date().getFullYear()} CHOISISTABORNE. Tous droits réservés.</p>
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">

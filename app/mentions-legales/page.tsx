@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { COMPANY, HOST, companyAddress } from "@/lib/company";
+import { COMPANY, HOST, QUALIFICATION, companyAddress } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
@@ -43,6 +43,11 @@ export default function MentionsLegalesPage() {
                 ))}
               </dl>
             )}
+            <p className="mt-4">
+              {COMPANY.legalName} :{" "}
+              <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{QUALIFICATION.label}</a>,
+              à vérifier dans l&apos;annuaire Qualit&apos;EnR.
+            </p>
             <p className="mt-4">
               Pour nous joindre : <Link href="/contact" className="underline underline-offset-4">page contact</Link>.
             </p>

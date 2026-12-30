@@ -8,6 +8,7 @@ import { Check, ShoppingBag } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import type { ProductDTO } from "@/lib/types";
 import { connectivityLabel, formatPrice, phaseLabel } from "@/lib/types";
+import { COLOR_SWATCHES, cardPhoto } from "@/lib/options";
 import { stockLabel, stockTone } from "@/lib/stock";
 import { useCartStore } from "@/lib/cart-store";
 
@@ -15,7 +16,10 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
   const cardRef = useRef<HTMLAnchorElement>(null);
   const addItem = useCartStore((s) => s.addItem);
   const main = product.images.find((i) => i.kind === "main") ?? product.images[0];
-  const secondary = product.images.find((i) => i.kind === "detail") ?? product.images[1];
+  const card = cardPhoto(product.slug, main?.url);
+  const photo = main && card ? { ...main, url: card.url, alt: card.color ? `${product.name}, façade : ${card.color.toLowerCase()}` : product.name } : main;
+  const others = product.images.filter((i) => i.url !== photo?.url);
+  const secondary = others.find((i) => i.kind === "detail") ?? others.find((i) => i !== main);
   const tone = stockTone(product.stock);
   const specs = product.powerKw
     ? [`${String(product.powerKw).replace(".", ",")} kW`, phaseLabel[product.phase], product.connectivity !== "none" && connectivityLabel[product.connectivity]].filter(Boolean).join(" · ")
@@ -48,8 +52,8 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
     <article className="group flex min-w-0 flex-col">
       <Link href={`/produits/${product.slug}`} ref={cardRef} onMouseEnter={onEnter} onMouseLeave={onLeave} className="block">
         <div data-tilt className="relative aspect-square overflow-hidden rounded-2xl border border-line bg-white transition-colors duration-300 group-hover:border-charge/50">
-          {main ? (
-            <Image data-card-img-main src={main.url} alt={main.alt} fill quality={95}
+          {photo ? (
+            <Image data-card-img-main src={photo.url} alt={photo.alt} fill quality={95}
               sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
               className="object-contain p-5 sm:p-7" />
           ) : (
@@ -65,6 +69,14 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
         <p className="text-xs font-medium text-fog">{product.brand.name}</p>
         <Link href={`/produits/${product.slug}`} className="mt-1 line-clamp-3 text-sm font-semibold leading-snug text-paper transition-colors hover:text-charge sm:text-base sm:leading-snug">{product.name}</Link>
         {specs && <p className="mt-1.5 text-xs text-fog sm:text-sm">{specs}</p>}
+        {product.colors.length > 0 && (
+          <p className="mt-2 flex items-center gap-1.5">
+            <span className="sr-only">Façade au choix : {product.colors.join(", ").toLowerCase()}</span>
+            {product.colors.map((c) => (
+              <span key={c} aria-hidden="true" className="h-3.5 w-3.5 rounded-full border border-paper/20" style={{ backgroundColor: COLOR_SWATCHES[c] ?? "#ccc" }} />
+            ))}
+          </p>
+        )}
         <p className={`mt-2 flex items-center gap-1.5 text-xs font-medium ${tone.text}`}>
           <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
           {stockLabel(product.stock)}

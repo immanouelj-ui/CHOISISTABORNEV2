@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CreditCard, RotateCcw, Truck, Wrench } from "lucide-react";
+import { ArrowRight, CreditCard, MessageCircle, RotateCcw, Truck } from "lucide-react";
 import ChargeTime from "@/components/home/ChargeTime";
 import BrandHighlight from "@/components/home/BrandHighlight";
 import MediaStage from "@/components/home/MediaStage";
 import ProductGrid from "@/components/products/ProductGrid";
 import { ButtonLink } from "@/components/ui/Button";
 import WaveDivider from "@/components/ui/WaveDivider";
-import { COMPANY, TRACK_RECORD } from "@/lib/company";
+import { COMPANY } from "@/lib/company";
 import { getPostsBySlugs } from "@/lib/content";
 import { getAllProducts, getCategoriesWithCounts } from "@/lib/products";
 import { HIGHLIGHTED_BRAND, highlightedFirst } from "@/lib/highlight";
+import { variantGroup } from "@/lib/variants";
 import { formatPrice } from "@/lib/types";
-import { FREE_SHIPPING_FROM, SHIPPING_FEES } from "@/lib/shipping";
+import { FREE_SHIPPING_FROM, SHIPPING_FEES, WITHDRAWAL_DAYS } from "@/lib/shipping";
 
 // La page lit la base à la demande (comme le reste de la boutique) et ne doit
 // jamais casser si la base est momentanément indisponible : voir les try/catch.
@@ -23,7 +24,7 @@ export const revalidate = 0;
 export const metadata: Metadata = {
   title: "Borne de recharge pour voiture électrique : maison et entreprise",
   description:
-    "Achetez votre borne de recharge 7,4, 11 ou 22 kW : Teltonika, Schneider, Wallbox, Hager, Legrand, V2C. Prix TTC, conseils et installation sur devis.",
+    "Achetez votre borne de recharge 7,4, 11 ou 22 kW : Teltonika, Schneider, Wallbox, Hager, Legrand, V2C. Prix TTC, stock affiché et livraison Chronopost.",
   alternates: { canonical: "/" },
 };
 
@@ -81,7 +82,14 @@ export default async function HomePage() {
   const highlighted = chargers.filter((p) => p.brand.slug === HIGHLIGHTED_BRAND);
   const others = chargers.filter((p) => p.brand.slug !== HIGHLIGHTED_BRAND);
   // Les produits cochés « à la une » dans l'administration passent en premier.
-  const products = [...others.filter((p) => p.featured), ...others.filter((p) => !p.featured)].slice(0, 4);
+  const ranked = [...others.filter((p) => p.featured), ...others.filter((p) => !p.featured)];
+  // Une seule version de chaque borne d'abord : la grille montre des modèles différents.
+  const isFirstVersion = (p: (typeof ranked)[number]) => {
+    const versions = variantGroup(p.slug).map((v) => v.slug);
+    return versions.length === 0 || ranked.find((r) => versions.includes(r.slug)) === p;
+  };
+  const products = [...ranked.filter(isFirstVersion), ...ranked.filter((p) => !isFirstVersion(p))].slice(0, 8);
+  const inStock = chargers.filter((p) => p.stock > 0).length;
   const hero = chargers[0];
 
   return (
@@ -93,15 +101,15 @@ export default async function HomePage() {
               La borne de recharge adaptée à votre voiture et à votre maison
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-paper/75 md:text-lg md:leading-8">
-              Teltonika, Schneider, Wallbox, Hager, Legrand, V2C : comparez, commandez en ligne et demandez un devis
-              d&apos;installation si vous en avez besoin.
+              Teltonika, Schneider, Wallbox, Hager, Legrand, V2C : comparez les prix, commandez en ligne et
+              recevez votre borne par Chronopost.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/produits" size="lg">Voir les bornes et les prix</ButtonLink>
               <ButtonLink href="/simulateur" variant="secondary" size="lg">M&apos;aider à choisir</ButtonLink>
             </div>
             <p className="mt-7 text-sm text-paper/75">
-              Vente et pose par {COMPANY.legalName}. {TRACK_RECORD}.
+              {inStock > 1 && <>{inStock} modèles en stock. </>}Vous avez {WITHDRAWAL_DAYS} jours après la livraison pour changer d&apos;avis.
             </p>
           </div>
 
@@ -131,7 +139,7 @@ export default async function HomePage() {
             [Truck, "Livraison Chronopost", `Dès ${formatPrice(SHIPPING_FEES.pickup)}, offerte à partir de ${formatPrice(FREE_SHIPPING_FROM)}`],
             [CreditCard, "Paiement sécurisé", "Carte bancaire, paiement en 3x"],
             [RotateCcw, "14 jours pour changer d'avis", "Après la livraison"],
-            [Wrench, "Installation sur devis", "Par IRV'OHM, qualifiée IRVE"],
+            [MessageCircle, "Conseil avant l'achat", `Au ${COMPANY.phone}`],
           ].map(([Icon, title, text]) => {
             const I = Icon as typeof Truck;
             return (

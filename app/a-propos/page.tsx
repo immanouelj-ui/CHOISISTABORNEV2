@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
-import { COMPANY, QUALIFICATION, TRACK_RECORD, companyAddress } from "@/lib/company";
+import { companyAddress } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "À propos de CHOISISTABORNE",
   description:
-    "CHOISISTABORNE accompagne particuliers et professionnels dans le choix et l'installation de leur borne de recharge pour véhicule électrique.",
+    "CHOISISTABORNE, la boutique en ligne pour choisir et acheter sa borne de recharge, à la maison ou en entreprise.",
   alternates: { canonical: "/a-propos" },
 };
 
@@ -24,9 +25,8 @@ export default function AboutPage() {
         <div className="mt-10 space-y-6 text-lg text-paper/75">
           <p>
             CHOISISTABORNE est né d&apos;un constat simple : choisir une borne de recharge pour véhicule électrique
-            reste souvent complexe, entre les puissances, les connecteurs, les options de connectivité et la question
-            de l&apos;installation. Nous avons construit une plateforme pensée pour lever ces obstacles, du premier
-            clic jusqu&apos;à la mise en service de votre borne.
+            reste souvent complexe, entre les puissances, les prises et les options de connectivité. Nous avons
+            construit une boutique pensée pour lever ces obstacles, du premier clic jusqu&apos;à la livraison.
           </p>
           <p>
             Notre catalogue rassemble des bornes de marques reconnues, sélectionnées pour leur fiabilité et leur
@@ -35,23 +35,18 @@ export default function AboutPage() {
             équipant sa maison ou un professionnel équipant un parking d&apos;entreprise.
           </p>
           <p>
-            CHOISISTABORNE est la boutique en ligne de {COMPANY.legalName}, entreprise d&apos;installation de bornes de
-            recharge ({companyAddress()}). Vous achetez votre borne auprès d&apos;une entreprise dont c&apos;est le
-            métier, et vous pouvez aussi nous confier la pose. {TRACK_RECORD}.
+            Notre boutique est basée en France ({companyAddress()}). L&apos;identité complète du vendeur est dans nos{" "}
+            <Link href="/mentions-legales" className="text-charge underline underline-offset-4">mentions légales</Link>.
           </p>
           <p>
-            <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="text-charge underline underline-offset-4">{QUALIFICATION.label}</a> : vous pouvez la vérifier dans
-            l&apos;annuaire officiel Qualit&apos;EnR.
-          </p>
-          <p>
-            Notre ambition : rendre l&apos;équipement en borne de recharge aussi simple qu&apos;un achat en ligne, tout
-            en garantissant le sérieux et la sécurité d&apos;une installation réalisée par un professionnel.
+            Besoin de quelqu&apos;un pour la pose ? Vous pouvez aussi demander un{" "}
+            <Link href="/installation#devis" className="text-charge underline underline-offset-4">devis d&apos;installation</Link>, gratuit et sans engagement.
           </p>
         </div>
 
         <div className="mt-14 flex flex-wrap gap-4">
           <ButtonLink href="/produits" size="lg">Découvrir les bornes</ButtonLink>
-          <ButtonLink href="/installation" variant="secondary" size="lg">En savoir plus sur l&apos;installation</ButtonLink>
+          <ButtonLink href="/simulateur" variant="secondary" size="lg">M&apos;aider à choisir</ButtonLink>
         </div>
       </div>
     </div>

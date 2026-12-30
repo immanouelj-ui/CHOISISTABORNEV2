@@ -12,9 +12,9 @@ import AnimatedMenu from "./AnimatedMenu";
 
 const NAV = [
   { href: "/produits", match: "/produits", label: "Bornes de recharge" },
-  { href: "/installation", match: "/installation", label: "Installation" },
   { href: "/simulateur", match: "/simulateur", label: "Simulateur" },
   { href: "/guides", match: "/guides", label: "Conseils" },
+  { href: "/installation", match: "/installation", label: "Installation" },
 ];
 
 const ICON = "h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-paper/5";
@@ -110,7 +110,7 @@ export default function AnimatedHeader() {
               <ShoppingBag size={20} strokeWidth={1.5} />
               {count > 0 && <span ref={badgeRef} className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] px-1 items-center justify-center rounded-full bg-charge text-[11px] font-semibold text-white">{count}</span>}
             </button>
-            <ButtonLink href="/installation#devis" size="sm" className="ml-3 !hidden lg:!inline-flex">Devis gratuit</ButtonLink>
+            <ButtonLink href="/produits" size="sm" className="ml-3 !hidden lg:!inline-flex">Acheter une borne</ButtonLink>
             <button type="button" aria-label="Ouvrir le menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} className={`flex lg:hidden ${ICON}`}><Menu size={22} strokeWidth={1.5} /></button>
           </div>
         </div>

@@ -6,6 +6,10 @@
  * champs marqués « obligatoire » doivent légalement figurer sur le site.
  * Ce fichier alimente les mentions légales, les CGV, la page contact, le pied
  * de page, les e-mails et les données structurées lues par Google.
+ *
+ * Les pages commerciales parlent au nom de `brand`. `legalName` est réservé aux
+ * endroits où la loi demande le vendeur : mentions légales, CGV, rétractation,
+ * adresse de retour et e-mail de commande.
  */
 export const COMPANY = {
   brand: "CHOISISTABORNE",
@@ -35,21 +39,15 @@ export const COMPANY = {
   mediatorUrl: "",
 };
 
-/** Qualification vérifiable par le client. Garder « probatoire » tant que l'annuaire Qualit'EnR l'indique. */
+/**
+ * Qualification de la société (legalName), pas de la marque CHOISISTABORNE : à citer
+ * seulement à côté de la raison sociale. Garder « probatoire » tant que l'annuaire
+ * Qualit'EnR l'indique.
+ */
 export const QUALIFICATION = {
   label: "Qualification IRVE Recharge Élec+ (probatoire)",
   url: "https://www.qualit-enr.org/entreprises/irvohm/",
 };
-
-/** Chiffre déclaré par le dirigeant le 29/12/2026. Garder de quoi le justifier (factures, attestations). */
-export const TRACK_RECORD = "Plus de 500 installations réalisées";
-
-/** Autres pages officielles de l'entreprise, lues par Google. */
-export const COMPANY_PROFILES = [
-  "https://www.irvohm.fr/",
-  "https://www.instagram.com/irvohm.fr/",
-  QUALIFICATION.url,
-];
 
 /** Hébergeur du site (mention obligatoire). */
 export const HOST = {

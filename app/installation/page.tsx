@@ -6,7 +6,7 @@ import InstallationRequestForm from "@/components/installation/InstallationReque
 import { ButtonLink } from "@/components/ui/Button";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { prisma } from "@/lib/prisma";
-import { COMPANY, QUALIFICATION, TRACK_RECORD, phoneHref } from "@/lib/company";
+import { COMPANY, phoneHref } from "@/lib/company";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -21,14 +21,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Installation de borne de recharge — CHOISISTABORNE",
     description: "Devis gratuit pour la pose de votre borne par un professionnel qualifié IRVE.",
-    images: ["/images/products/chargepoint-home-flex-installation.webp"],
+    images: ["/images/scenes/legrand-garage.webp"],
   },
 };
 
 const STEPS = [
   { title: "Choisissez votre borne", text: "Sélectionnez la borne adaptée à votre véhicule et à votre logement dans notre catalogue." },
   { title: "Décrivez votre besoin", text: "Renseignez votre adresse, votre type de logement et la puissance souhaitée en 2 minutes." },
-  { title: "Nous étudions votre projet", text: "L'équipe IRV'OHM vous contacte pour préciser votre besoin et établir un devis personnalisé." },
+  { title: "Nous étudions votre projet", text: "Notre équipe vous contacte pour préciser votre besoin et établir un devis personnalisé." },
   { title: "Votre installation est planifiée", text: "Vous validez le devis et convenez ensemble d'une date d'intervention." },
   { title: "Votre borne est installée", text: "L'installateur pose et met en service votre borne dans le respect des normes en vigueur." },
 ];
@@ -104,22 +104,21 @@ export default async function InstallationPage({
               Faites installer votre borne de recharge
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-paper/75">
-              {COMPANY.legalName}, notre entreprise d&apos;installation basée à {COMPANY.city}, étudie votre projet
-              partout en France. Le devis est gratuit et sans engagement.
+              Vous avez choisi votre borne ? Notre équipe étudie aussi sa pose, partout en France. Le devis est gratuit et sans engagement.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="#devis" size="lg">Demander un devis</ButtonLink>
               <ButtonLink href={phoneHref()} variant="secondary" size="lg">{COMPANY.phone}</ButtonLink>
             </div>
             <p className="mt-6 text-sm text-paper/75">
-              {TRACK_RECORD}.{" "}
-              <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-paper">{QUALIFICATION.label}</a>
+              Pas encore de borne ?{" "}
+              <Link href="/produits" className="underline underline-offset-4 hover:text-paper">Voir les bornes et les prix</Link>
             </p>
           </div>
           <div className="unveil relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-ink-raised lg:aspect-square">
             <Image
               data-parallax
-              src="/images/products/chargepoint-home-flex-installation.webp"
+              src="/images/scenes/legrand-garage.webp"
               alt="Borne de recharge murale branchée à une voiture électrique dans un garage"
               fill
               priority

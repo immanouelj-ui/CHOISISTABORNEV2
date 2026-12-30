@@ -38,5 +38,23 @@ const COLOR_PHOTOS: Record<string, Record<string, string>> = {
 /** Façades sans photo du fabricant : l'image est une photo recolorée, la fiche le dit. */
 export const ILLUSTRATED_COLORS = ["Noir"];
 
+/**
+ * Photo montrée dans les listes quand plusieurs versions d'une borne partagent la même
+ * photo principale : la grille reste variée et montre les couleurs. La fiche, elle, ne change pas.
+ */
+const CARD_PHOTOS: Record<string, { url: string; color?: string }> = {
+  "teltonika-evc3-11kw-triphase-prise-t2s": { url: `${EVC3}-bordeaux.webp`, color: "Bordeaux" },
+  "teltonika-teltocharge-22kw-triphase-4g-rfid": { url: `${EVC3}-blanc.webp`, color: "Blanc" },
+  "v2c-trydan-22kw-triphase-cable-5m": { url: "/images/products/hd/v2c-trydan-pluie.webp" },
+  "v2c-trydan-22kw-triphase-prise-t2s": { url: "/images/products/hd/v2c-trydan-prise-detail.webp" },
+  "hager-witty-borne-recharge-7-4kw-t2s-tic": { url: "/images/products/hd/hager-witty-detail.webp" },
+};
+
+/** `mainPhoto` = photo principale de la fiche ; si elle a été changée dans l'administration, c'est elle qu'on montre. */
+export function cardPhoto(slug: string, mainPhoto?: string) {
+  const shared = [`${EVC3}-gris.webp`, "/images/products/hd/v2c-trydan-face.webp", "/images/products/hd/v2c-trydan-prise.webp", "/images/products/hd/hager-witty-face.webp"];
+  return mainPhoto && shared.includes(mainPhoto) ? CARD_PHOTOS[slug] : undefined;
+}
+
 export const colorPhoto = (mainPhoto?: string, color?: string): string | undefined =>
   mainPhoto && color ? COLOR_PHOTOS[mainPhoto]?.[color] : undefined;
