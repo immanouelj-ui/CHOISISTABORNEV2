@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import ReturnStatusControl from "@/components/admin/ReturnStatusControl";
-import { checkAdmin } from "@/lib/admin-auth";
+import { requireAdminPage } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/types";
 import {
@@ -19,8 +18,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function AdminRetoursPage({ searchParams }: { searchParams: { status?: string } }) {
-  const access = await checkAdmin();
-  if (access !== "admin") redirect(access === "anonymous" ? "/compte" : "/");
+  await requireAdminPage();
 
   const active = RETURN_STATUSES.find((s) => s === searchParams.status);
   const returns = await prisma.returnRequest.findMany({

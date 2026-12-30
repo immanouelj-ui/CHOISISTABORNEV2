@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { checkAdmin } from "@/lib/admin-auth";
+import { getAdminStatus } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { RETURN_STATUSES } from "@/lib/returns";
 
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const schema = z.object({ status: z.enum(RETURN_STATUSES), adminNote: z.string().trim().max(2000) });
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  if ((await checkAdmin()) !== "admin") return NextResponse.json({ error: "Non autorisé." }, { status: 403 });
+  if (!(await getAdminStatus()).isAdmin) return NextResponse.json({ error: "Non autorisé." }, { status: 403 });
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Statut ou note invalide." }, { status: 400 });

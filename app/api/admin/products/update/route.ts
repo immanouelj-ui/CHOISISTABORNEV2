@@ -1,100 +1,106 @@
 import { NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { Prisma } from "@prisma/client";
+import { getAdminStatus } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { IMAGE_SLOTS, formBool, formNumber, formText, isAllowedImage } from "@/lib/product-form";
+import { priceWithoutVat, slugify } from "@/lib/product-ids";
 
-const ADMIN_EMAIL = "immanouelj@gmail.com";
-
-async function isAdmin() {
-  const cookieStore = cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll(), setAll: (items) => items.forEach(({ name, value, options }) => cookieStore.set(name, value, options)) } }
-  );
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return false;
-  if ((user.email ?? "").trim().toLowerCase() === ADMIN_EMAIL) return true;
-  const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } });
-  return dbUser?.role === "ADMIN";
-}
-
-const text = (value: FormDataEntryValue | null) => String(value ?? "").trim();
-const num = (value: FormDataEntryValue | null, fallback = 0) => {
-  const n = Number(String(value ?? ""));
-  return Number.isFinite(n) ? n : fallback;
-};
-const bool = (form: FormData, name: string) => form.get(name) === "true";
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  if (!(await isAdmin())) return NextResponse.redirect(new URL("/compte", request.url));
+  // 303 : après l'envoi du formulaire, le navigateur ouvre la page sans renvoyer les données.
+  const go = (path: string) => NextResponse.redirect(new URL(path, request.url), 303);
+  const { isAdmin } = await getAdminStatus();
+  if (!isAdmin) return go("/compte");
 
   const form = await request.formData();
-  const id = text(form.get("id"));
-  if (!id) return NextResponse.redirect(new URL("/admin/catalogue", request.url));
+  const id = formText(form, "id");
+  const product = id ? await prisma.product.findUnique({ where: { id }, include: { images: true } }) : null;
+  if (!product) return go("/admin/catalogue");
+  const back = (query: string) => go(`/admin/catalogue/${id}?${query}`);
 
+  const name = formText(form, "name");
+  const description = formText(form, "description");
+  const priceTTC = formNumber(form, "priceTTC");
+  const vatRate = formNumber(form, "vatRate") ?? product.vatRate;
+  const stock = formNumber(form, "stock");
+  const previousStock = formNumber(form, "previousStock");
+  const isActive = formBool(form, "isActive");
+  const slots = IMAGE_SLOTS.map(({ kind }, i) => ({ kind, url: formText(form, `image${i}`) })).filter((image) => image.url);
+
+  if (!name || !priceTTC || stock === null || !Number.isInteger(stock)) return back("error=champs");
+  if (isActive && !description) return back("error=description");
+  if (slots.some(({ url }) => !isAllowedImage(url) && !product.images.some((image) => image.url === url))) return back("error=photo");
+
+  const stockChanged = stock !== previousStock;
   try {
-    await prisma.product.update({
-      where: { id },
-      data: {
-        name: text(form.get("name")),
-        reference: text(form.get("reference")),
-        sku: text(form.get("sku")),
-        slug: text(form.get("slug")),
-        brandId: text(form.get("brandId")),
-        categoryId: text(form.get("categoryId")),
-        shortDescription: text(form.get("shortDescription")) || null,
-        description: text(form.get("description")),
-        priceHT: num(form.get("priceHT")),
-        priceTTC: num(form.get("priceTTC")),
-        vatRate: num(form.get("vatRate"), 20),
-        compareAtPrice: form.get("compareAtPrice") ? num(form.get("compareAtPrice")) : null,
-        stock: Math.max(0, Math.round(num(form.get("stock")))),
-        inStock: bool(form, "inStock"),
-        leadTimeDays: Math.max(0, Math.round(num(form.get("leadTimeDays"), 2))),
-        powerKw: form.get("powerKw") ? num(form.get("powerKw")) : null,
-        productType: text(form.get("productType")) === "ACCESSORY" ? "ACCESSORY" : "CHARGER",
-        phaseType: text(form.get("phaseType")) || "MONO",
-        connectorType: text(form.get("connectorType")) || "T2S",
-        cableLengthMeters: form.get("cableLengthMeters") ? num(form.get("cableLengthMeters")) : null,
-        ipRating: text(form.get("ipRating")) || null,
-        ikRating: text(form.get("ikRating")) || null,
-        ocppVersion: text(form.get("ocppVersion")) || null,
-        hasDynamicLoad: bool(form, "hasDynamicLoad"),
-        hasSolarMode: bool(form, "hasSolarMode"),
-        hasWifi: bool(form, "hasWifi"),
-        hasRfid: bool(form, "hasRfid"),
-        has4G: bool(form, "has4G"),
-        isFeatured: bool(form, "isFeatured"),
-        isBestSeller: bool(form, "isBestSeller"),
-        isActive: bool(form, "isActive"),
-        isAdvenirEligible: bool(form, "isAdvenirEligible"),
-      },
-    });
-
-    await prisma.productImage.deleteMany({ where: { productId: id } });
-    const KIND_BY_SLOT = ["main", "detail", "closeup", "installation", "detail"];
-    const imageValues = [0, 1, 2, 3, 4]
-      .map(i => text(form.get(`image${i}`)))
-      .filter(Boolean);
-
-    if (imageValues.length) {
-      await prisma.productImage.createMany({
-        data: imageValues.map((url, order) => ({
-          id: crypto.randomUUID(),
-          productId: id,
-          url,
-          alt: text(form.get("name")) || null,
-          isPrimary: order === 0,
-          kind: KIND_BY_SLOT[order] ?? "detail",
-          order,
-        })),
+    const saved = await prisma.$transaction(async (tx) => {
+      // Une vente a pu passer pendant que la fiche était ouverte : le stock n'est écrit que s'il a été modifié ici.
+      if (stockChanged) {
+        const { count } = await tx.product.updateMany({ where: { id, stock: previousStock ?? -1 }, data: { stock } });
+        if (count === 0) return false;
+      }
+      await tx.product.update({
+        where: { id },
+        data: {
+          name,
+          // Vidés par erreur, ces trois champs gardent leur valeur.
+          reference: formText(form, "reference") || undefined,
+          sku: formText(form, "sku") || undefined,
+          slug: slugify(formText(form, "slug"), 200) || undefined,
+          brandId: formText(form, "brandId") || undefined,
+          categoryId: formText(form, "categoryId") || undefined,
+          shortDescription: formText(form, "shortDescription") || null,
+          description,
+          priceTTC,
+          priceHT: priceWithoutVat(priceTTC, vatRate),
+          vatRate,
+          compareAtPrice: formNumber(form, "compareAtPrice") || null,
+          inStock: formBool(form, "inStock"),
+          leadTimeDays: Math.round(formNumber(form, "leadTimeDays") ?? product.leadTimeDays),
+          powerKw: formNumber(form, "powerKw") || null,
+          productType: formText(form, "productType") === "ACCESSORY" ? "ACCESSORY" : "CHARGER",
+          phaseType: formText(form, "phaseType") || undefined,
+          connectorType: formText(form, "connectorType") || undefined,
+          cableLengthMeters: formNumber(form, "cableLengthMeters") || null,
+          ipRating: formText(form, "ipRating") || null,
+          ikRating: formText(form, "ikRating") || null,
+          ocppVersion: formText(form, "ocppVersion") || null,
+          hasDynamicLoad: formBool(form, "hasDynamicLoad"),
+          hasSolarMode: formBool(form, "hasSolarMode"),
+          hasWifi: formBool(form, "hasWifi"),
+          hasRfid: formBool(form, "hasRfid"),
+          has4G: formBool(form, "has4G"),
+          isFeatured: formBool(form, "isFeatured"),
+          isBestSeller: formBool(form, "isBestSeller"),
+          isActive,
+          isAdvenirEligible: formBool(form, "isAdvenirEligible"),
+          updatedAt: new Date(),
+        },
       });
-    }
 
-    return NextResponse.redirect(new URL(`/admin/catalogue/${id}?saved=1`, request.url));
+      await tx.productImage.deleteMany({ where: { productId: id } });
+      await tx.productImage.createMany({
+        data: slots.map(({ url, kind }, order) => {
+          // Une photo déjà en place garde son texte alternatif et son rôle dans la page.
+          const existing = product.images.find((image) => image.url === url);
+          return {
+            id: crypto.randomUUID(),
+            productId: id,
+            url,
+            alt: existing?.alt ?? name,
+            isPrimary: order === 0,
+            kind: order === 0 ? "main" : existing && existing.kind !== "main" ? existing.kind : kind,
+            order,
+          };
+        }),
+      });
+      return true;
+    });
+    return back(saved ? "saved=1" : "error=stock");
   } catch (error) {
-    console.error("ADMIN_PRODUCT_UPDATE", error);
-    return NextResponse.redirect(new URL(`/admin/catalogue/${id}?error=1`, request.url));
+    const duplicate = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+    if (!duplicate) console.error("ADMIN_PRODUCT_UPDATE", error);
+    return back(duplicate ? "error=doublon" : "error=1");
   }
 }
