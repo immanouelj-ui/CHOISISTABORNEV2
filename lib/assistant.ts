@@ -72,12 +72,12 @@ const TOPICS: { title: string; match: RegExp; answer: string }[] = [
   {
     title: "Retour et rétractation",
     match: / (retour\w*|retourner|renvoy\w*|renvoi|retract\w*|rembours\w*|echang\w*|annul\w*) /,
-    answer: `Vous avez ${WITHDRAWAL_DAYS} jours après la réception pour changer d'avis, sans donner de motif. Prévenez-nous par écrit, puis renvoyez le produit sous 14 jours. Les frais de retour sont à votre charge. Une borne installée ou abîmée peut réduire le remboursement. Le détail et le formulaire sont dans [nos conditions de vente](/cgv).`,
+    answer: `Vous avez ${WITHDRAWAL_DAYS} jours après la réception pour changer d'avis, sans donner de motif. Faites-le en ligne avec le bouton [Renoncer au contrat ici](/retractation), puis renvoyez le produit sous 14 jours. Les frais de retour sont à votre charge. Une borne installée ou abîmée peut réduire le remboursement. Produit abîmé, en panne ou erroné : [signalez-le ici](/retours). Le détail est dans [nos conditions de vente](/cgv).`,
   },
   {
     title: "Garantie et panne",
     match: / (garanti\w*|sav|pannes?|defaut\w*|defectueu\w*|casse\w*|marche pas|fonctionne pas) /,
-    answer: `Tous nos produits ont la garantie légale de conformité de deux ans à partir de la livraison. Une garantie du fabricant peut s'y ajouter : elle figure alors sur la fiche du produit. En cas de problème, contactez-nous ${CONTACT}, avec votre numéro de commande. En cas de danger, coupez l'alimentation de la borne et appelez un électricien.`,
+    answer: `Tous nos produits ont la garantie légale de conformité de deux ans à partir de la livraison. Une garantie du fabricant peut s'y ajouter : elle figure alors sur la fiche du produit. En cas de problème, [signalez-le ici](/retours) ou contactez-nous ${CONTACT}, avec votre numéro de commande. En cas de danger, coupez l'alimentation de la borne et appelez un électricien.`,
   },
   {
     title: "Suivi d'une commande",
