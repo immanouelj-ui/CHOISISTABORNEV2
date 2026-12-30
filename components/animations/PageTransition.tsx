@@ -21,6 +21,7 @@ export default function PageTransition() {
   const logo = useRef<HTMLParagraphElement>(null);
   const state = useRef({ ...REST });
   const cover = useRef<gsap.core.Timeline | null>(null);
+  const leaving = useRef<gsap.core.Timeline | null>(null);
   const safety = useRef<ReturnType<typeof setTimeout>>();
 
   const draw = () => {
@@ -34,13 +35,23 @@ export default function PageTransition() {
     cover.current = null;
     clearTimeout(safety.current);
     const leave = () => {
-      gsap.timeline({ onUpdate: draw, onComplete: () => { Object.assign(state.current, REST); draw(); } })
+      leaving.current = gsap
+        .timeline({
+          onUpdate: draw,
+          onComplete: () => {
+            Object.assign(state.current, REST);
+            draw();
+            gsap.set(logo.current, { autoAlpha: 0 });
+          },
+        })
         .to(logo.current, { autoAlpha: 0, y: -16, duration: 0.2 }, 0)
         .to(state.current, { bottom: -15, duration: 0.6, ease: "power3.inOut" }, 0)
         .to(state.current, { bend: 9, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0);
     };
     // Page déjà prête : on laisse la vague finir de monter avant de la retirer.
-    if (entering.isActive()) entering.eventCallback("onComplete", leave);
+    // progress() et non isActive() : une page préchargée arrive avant même le
+    // premier pas de l'animation, et le logo restait alors affiché.
+    if (entering.progress() < 1) entering.eventCallback("onComplete", leave);
     else leave();
   });
 
@@ -54,7 +65,7 @@ export default function PageTransition() {
       if (/^\/(admin|api)(\/|$)/.test(url.pathname) || /\.\w+$/.test(url.pathname)) return;
       if (location.pathname.startsWith("/admin") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      gsap.killTweensOf(state.current);
+      leaving.current?.kill();
       Object.assign(state.current, REST);
       cover.current = gsap.timeline({ onUpdate: draw })
         .to(state.current, { top: -15, duration: 0.42, ease: "power2.inOut" }, 0)
