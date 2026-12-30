@@ -42,8 +42,13 @@ delete from product_images where "productId" in ('cmtbrp9r3000dwtu3ab078673', 'c
 insert into product_images (id, "productId", url, alt, "isPrimary", "order", kind)
 select gen_random_uuid()::text, p.id, i.url, 'Borne Teltonika EVC3 ' || p.kw || ' kW : ' || i.alt, i.ord = 0, i.ord, i.kind
 from (values ('cmtbrp9r3000dwtu3ab078673', '7,4'), ('teltonika-evc3-11', '11'), ('cmtbrpa0u000nwtu3l66vxn4u', '22')) p(id, kw),
-     (values ('/images/products/hd/teltonika-evc3-face.webp', 'façade grise fermée', 0, 'main'),
-             ('/images/products/hd/teltonika-evc3-prise.webp', 'volet ouvert sur la prise', 1, 'detail')) i(url, alt, ord, kind);
+     (values ('/images/products/hd/teltonika-evc3-gris.webp', 'façade grise fermée', 0, 'main'),
+             ('/images/products/hd/teltonika-evc3-t2s.webp', 'volet ouvert sur la prise T2S à obturateurs', 1, 'detail'),
+             ('/images/products/hd/teltocharge-matiere.webp', 'façade sous la pluie', 2, 'closeup'),
+             ('/images/products/hd/teltocharge-parking.webp', 'sur pied dans un parking', 3, 'installation'),
+             ('/images/products/hd/teltonika-evc3-t2s-face.webp', 'prise T2S vue de face', 4, 'detail')) i(url, alt, ord, kind)
+-- La photo de parking ne correspond qu'au modèle pour les professionnels.
+where i.kind <> 'installation' or p.kw = '22';
 
 delete from product_specifications where "productId" in ('cmtbrp9r3000dwtu3ab078673', 'cmtbrpa0u000nwtu3l66vxn4u', 'teltonika-evc3-11', 'acc-teltonika-tore');
 insert into product_specifications (id, "productId", "group", name, value, "order")

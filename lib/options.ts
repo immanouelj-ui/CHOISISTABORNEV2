@@ -17,8 +17,22 @@ export const nameWithColor = (name: string, color?: string) => (color ? `${name}
 /** Pastilles indicatives : la teinte exacte est celle du fabricant. */
 export const COLOR_SWATCHES: Record<string, string> = {
   Noir: "#17181A",
-  Gris: "#4A545B",
-  Bordeaux: "#6B2430",
+  Gris: "#45535C",
+  Bordeaux: "#5E262E",
   Blanc: "#F4F4F1",
-  Marron: "#5B4A40",
+  Marron: "#573A2B",
 };
+
+const EVC3 = "/images/products/hd/teltonika-evc3";
+/** Photo de chaque façade, rangée sous la photo principale de la fiche. Une couleur absente n'a pas encore de photo. */
+const COLOR_PHOTOS: Record<string, Record<string, string>> = {
+  [`${EVC3}-gris.webp`]: {
+    Gris: `${EVC3}-gris.webp`,
+    Bordeaux: `${EVC3}-bordeaux.webp`,
+    Blanc: `${EVC3}-blanc.webp`,
+    Marron: `${EVC3}-marron.webp`,
+  },
+};
+
+export const colorPhoto = (mainPhoto?: string, color?: string): string | undefined =>
+  mainPhoto && color ? COLOR_PHOTOS[mainPhoto]?.[color] : undefined;
