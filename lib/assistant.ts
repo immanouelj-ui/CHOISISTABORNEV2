@@ -82,7 +82,7 @@ const TOPICS: { title: string; match: RegExp; answer: string }[] = [
   {
     title: "Suivi d'une commande",
     match: / (ma commande|mon colis|ma livraison|suivi|suivre|numero de commande|pas recu|facture) /,
-    answer: `Je n'ai pas accès aux commandes. Pour savoir où en est la vôtre, contactez-nous ${CONTACT}, avec votre numéro de commande : il figure dans votre e-mail de confirmation.`,
+    answer: `Je n'ai pas accès aux commandes. À l'expédition, vous recevez un e-mail avec le numéro de suivi Chronopost. Si vous étiez connecté en commandant, il est aussi dans [votre compte](/compte). Une question ? Contactez-nous ${CONTACT}, avec votre numéro de commande : il figure dans votre e-mail de confirmation.`,
   },
   {
     title: "Livraison",

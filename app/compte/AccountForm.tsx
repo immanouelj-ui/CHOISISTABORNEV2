@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import MyOrders from "./MyOrders";
 
 type User = { id: string; name: string | null; email: string; role: string };
 type Mode = "login" | "register";
@@ -100,6 +101,8 @@ export default function AccountForm() {
             Se déconnecter
           </button>
         </div>
+
+        <MyOrders />
       </div>
     );
   }
