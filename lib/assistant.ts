@@ -1,3 +1,4 @@
+import { shippingDelay } from "@/lib/highlight";
 import Anthropic from "@anthropic-ai/sdk";
 import { BUSINESS_GUIDES } from "@/lib/business-guides";
 import type { ChatMessage } from "@/lib/assistant-config";
@@ -172,7 +173,7 @@ function systemPrompt(catalog: CatalogProduct[]) {
     .map((p) =>
       [
         `### ${p.name}`,
-        `Lien : /produits/${p.slug} | Prix : ${formatPrice(p.priceTTC)} TTC | ${stockLabel(p.stock)}${p.stock > 0 ? ` | Expédition estimée sous ${p.leadTimeDays} jours ouvrés` : ""}`,
+        `Lien : /produits/${p.slug} | Prix : ${formatPrice(p.priceTTC)} TTC | ${stockLabel(p.stock)}${p.stock > 0 ? ` | ${shippingDelay(p.brand.slug, p.leadTimeDays)}` : ""}`,
         p.shortDescription,
         p.description.replace(/\s+/g, " "),
         ...p.specifications.map((s) => `- ${s.name} : ${s.value}`),

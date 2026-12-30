@@ -28,11 +28,15 @@ const EVC3 = "/images/products/hd/teltonika-evc3";
 const COLOR_PHOTOS: Record<string, Record<string, string>> = {
   [`${EVC3}-gris.webp`]: {
     Gris: `${EVC3}-gris.webp`,
+    Noir: `${EVC3}-noir.webp`,
     Bordeaux: `${EVC3}-bordeaux.webp`,
     Blanc: `${EVC3}-blanc.webp`,
     Marron: `${EVC3}-marron.webp`,
   },
 };
+
+/** Façades sans photo du fabricant : l'image est une photo recolorée, la fiche le dit. */
+export const ILLUSTRATED_COLORS = ["Noir"];
 
 export const colorPhoto = (mainPhoto?: string, color?: string): string | undefined =>
   mainPhoto && color ? COLOR_PHOTOS[mainPhoto]?.[color] : undefined;

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { OPTION_GROUP, facadeColors } from "@/lib/options";
+import { highlightedFirst } from "@/lib/highlight";
 import { availableStock } from "@/lib/stock";
 import type { ProductDTO } from "@/lib/types";
 
@@ -87,34 +88,6 @@ export async function getAllProducts(): Promise<ProductDTO[]> {
     orderBy: { createdAt: "asc" },
   });
   return products.map((product) => toProductDTO(product as PrismaProduct));
-}
-
-export async function getFeaturedProducts(limit = 5): Promise<ProductDTO[]> {
-  const featured = await prisma.product.findMany({
-    where: { isFeatured: true, isActive: true },
-    include,
-    take: limit,
-    orderBy: { createdAt: "asc" },
-  });
-
-  if (featured.length >= limit) {
-    return featured.map((product) => toProductDTO(product as PrismaProduct));
-  }
-
-  const rest = await prisma.product.findMany({
-    where: {
-      isFeatured: false,
-      isActive: true,
-      id: { notIn: featured.map((product) => product.id) },
-    },
-    include,
-    take: limit - featured.length,
-    orderBy: { createdAt: "asc" },
-  });
-
-  return [...featured, ...rest].map((product) =>
-    toProductDTO(product as PrismaProduct),
-  );
 }
 
 export async function getProductBySlug(
@@ -219,7 +192,9 @@ export async function getFilteredProducts(
     orderBy,
   });
 
-  return products.map((product) => toProductDTO(product as PrismaProduct));
+  const list = products.map((product) => toProductDTO(product as PrismaProduct));
+  // Un tri choisi par le client est respecté ; sinon la marque mise en avant passe en premier.
+  return !filters.sort || filters.sort === "featured" ? highlightedFirst(list) : list;
 }
 
 export async function getBrandsAndCategories() {
@@ -256,7 +231,7 @@ export async function getProductsByCategorySlug(slug: string): Promise<ProductDT
     include,
     orderBy: [{ isFeatured: "desc" }, { createdAt: "asc" }],
   });
-  return products.map((product) => toProductDTO(product as PrismaProduct));
+  return highlightedFirst(products.map((product) => toProductDTO(product as PrismaProduct)));
 }
 
 /**

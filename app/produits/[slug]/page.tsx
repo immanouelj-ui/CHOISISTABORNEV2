@@ -1,3 +1,5 @@
+import TeltonikaStory from "@/components/products/TeltonikaStory";
+import { HIGHLIGHTED_BRAND } from "@/lib/highlight";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductReveal from "@/components/products/ProductReveal";
@@ -107,6 +109,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
       </div>
       <ProductReveal product={product} />
       <ProductGallery product={product} />
+      {isCharger && product.brand.slug === HIGHLIGHTED_BRAND && <TeltonikaStory />}
 
       {completeYourSetup.length > 0 && (
         <section className="bg-ink px-6 pt-24 md:px-12" aria-label={isCharger ? "Compléter votre installation" : "Borne compatible"}>

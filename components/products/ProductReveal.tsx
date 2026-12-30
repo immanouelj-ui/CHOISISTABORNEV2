@@ -9,7 +9,8 @@ import type { ProductDTO } from "@/lib/types";
 import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { COLOR_OPTION, COLOR_SWATCHES, colorPhoto } from "@/lib/options";
+import { COLOR_OPTION, COLOR_SWATCHES, ILLUSTRATED_COLORS, colorPhoto } from "@/lib/options";
+import { shippingDelay } from "@/lib/highlight";
 import { stockLabel, stockTone } from "@/lib/stock";
 import { useCartStore } from "@/lib/cart-store";
 import { FREE_SHIPPING_FROM, SHIPPING_FEES, WITHDRAWAL_DAYS } from "@/lib/shipping";
@@ -140,7 +141,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
               {stockLabel(product.stock)}
             </p>
             <p className="mt-1 pl-4 text-sm text-fog">
-              {inStock ? `Expédition estimée sous ${product.leadTimeDays} jour${product.leadTimeDays > 1 ? "s" : ""} ouvré${product.leadTimeDays > 1 ? "s" : ""}` : "Contactez-nous pour connaître la date de retour en stock."}
+              {inStock ? shippingDelay(product.brand.slug, product.leadTimeDays) : "Contactez-nous pour connaître la date de retour en stock."}
             </p>
           </div>
 
@@ -166,7 +167,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
                   </label>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-fog">Même prix pour toutes les couleurs.{!facade && ` La photo de la façade ${color.toLowerCase()} arrive bientôt : celle affichée montre une autre couleur.`}</p>
+              <p className="mt-2 text-xs text-fog">Même prix pour toutes les couleurs.{!facade && ` La photo de la façade ${color.toLowerCase()} arrive bientôt : celle affichée montre une autre couleur.`}{facade && ILLUSTRATED_COLORS.includes(color) && " L'image de cette couleur est une illustration : la teinte réelle peut varier."}</p>
             </fieldset>
           )}
 

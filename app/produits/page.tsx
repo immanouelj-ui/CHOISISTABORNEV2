@@ -25,7 +25,7 @@ export function generateMetadata({ searchParams }: { searchParams: SearchParams 
   return {
     title: "Bornes de recharge pour voiture électrique : prix et modèles",
     description:
-      "Comparez les bornes de recharge 7,4 kW et 22 kW Schneider, Wallbox, Hager, Legrand, Teltonika et V2C. Prix TTC et paiement sécurisé.",
+      "Comparez les bornes de recharge 7,4, 11 et 22 kW Teltonika, Schneider, Wallbox, Hager, Legrand et V2C. Prix TTC et paiement sécurisé.",
     // Toutes les combinaisons de filtres pointent vers la page sans filtre et ne sont pas indexées.
     alternates: { canonical: "/produits" },
     robots: filtered ? { index: false, follow: true } : undefined,
@@ -61,7 +61,7 @@ export default async function ProduitsPage({ searchParams }: { searchParams: Sea
           Bornes de recharge pour voiture électrique
         </h1>
         <p className="mb-10 max-w-2xl text-base leading-7 text-paper/70">
-          Bornes 7,4 kW monophasées et 22 kW triphasées, pour la maison, la copropriété ou l&apos;entreprise. Vous hésitez ?
+          Bornes 7,4 kW monophasées, 11 et 22 kW triphasées, pour la maison, la copropriété ou l&apos;entreprise. Vous hésitez ?
           Le{" "}
           <Link href="/simulateur" className="underline underline-offset-4 hover:text-paper">simulateur</Link> vous aide à
           choisir, et le{" "}
