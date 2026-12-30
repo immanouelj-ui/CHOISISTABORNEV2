@@ -31,7 +31,7 @@ export const SALES_GUIDES: Record<string, GuideContent> = {
             ["Triphasé", "Environ 4,1 kW", "Il faut 6 ampères sur chacune des trois phases"],
           ],
         },
-        paragraphs: ["Une petite installation solaire atteint donc plus facilement le minimum en monophasé. En dessous, la charge s'arrête ou le réseau complète, selon le réglage choisi."],
+        paragraphs: ["Une petite installation solaire atteint donc plus facilement le minimum en monophasé. En dessous, la charge s'arrête ou le réseau complète, selon le réglage choisi. Certaines bornes triphasées, comme les Wallbox Pulsar Max et Pro, passent sur une seule phase quand le surplus est faible."],
       },
       {
         heading: "Les deux façons de mesurer le surplus",
@@ -112,7 +112,7 @@ export const SALES_GUIDES: Record<string, GuideContent> = {
     title: "Peut-on recharger sa voiture sur une prise domestique classique ?",
     metaTitle: "Recharger sa voiture sur une prise normale : risques",
     metaDescription: "Prise classique, prise renforcée ou borne : puissance, temps de recharge et sécurité. Quand la prise normale suffit et quand il vaut mieux l'éviter.",
-    excerpt: "Oui, en dépannage. Une prise classique délivre environ 2 kW : comptez plus de 24 heures pour une batterie de 50 kWh. Chaque jour, préférez une borne.",
+    excerpt: "Oui, en dépannage. Une prise classique délivre environ 2 kW : comptez 24 heures ou plus pour une batterie de 50 kWh. Chaque jour, préférez une borne.",
     updatedAt: UPDATED_AT,
     sections: [
       {
@@ -120,7 +120,7 @@ export const SALES_GUIDES: Record<string, GuideContent> = {
         table: {
           head: ["Solution", "Puissance", "Batterie de 50 kWh", "Usage conseillé"],
           rows: [
-            ["Prise classique", "Environ 2 kW", "Environ 28 h", "Dépannage, vacances"],
+            ["Prise classique", "2 à 2,3 kW", "24 à 28 h", "Dépannage, vacances"],
             ["Prise renforcée", "Jusqu'à 3,7 kW", "Environ 15 h", "Petits trajets, hybride"],
             ["Borne 7,4 kW", "7,4 kW", "Environ 7 h 30", "Tous les jours"],
           ],
@@ -148,8 +148,8 @@ export const SALES_GUIDES: Record<string, GuideContent> = {
   "borne-recharge-hybride-rechargeable": {
     title: "Quelle borne de recharge pour un véhicule hybride rechargeable ?",
     metaTitle: "Borne de recharge hybride rechargeable : que choisir ?",
-    metaDescription: "Un hybride rechargeable charge souvent à 3,7 kW maximum. Prise renforcée ou borne 7,4 kW : temps de recharge, prix de pose et choix pour l'avenir.",
-    excerpt: "Une prise renforcée peut suffire, car beaucoup d'hybrides sont limités à 3,7 kW. Une borne 7,4 kW a du sens si vous prévoyez une voiture électrique.",
+    metaDescription: "Un hybride rechargeable accepte 3,7 à 7,4 kW, parfois 11 kW. Prise renforcée ou borne 7,4 kW : temps de recharge et conseils pour bien choisir.",
+    excerpt: "Tout dépend de la voiture. Limitée à 3,7 kW, elle se contente d'une prise renforcée. Si elle accepte 7,4 kW, une borne divise le temps de recharge par deux.",
     updatedAt: UPDATED_AT,
     sections: [
       {
@@ -158,7 +158,7 @@ export const SALES_GUIDES: Record<string, GuideContent> = {
           head: ["Batterie", "Prise classique, 2 kW", "3,7 kW", "7,4 kW"],
           rows: [["12 kWh", "6 h 30", "3 h 30", "2 h"], ["20 kWh", "11 h", "6 h", "3 h"]],
         },
-        paragraphs: ["Estimations avec environ 10 % de pertes. La colonne 7,4 kW ne vaut que si votre voiture accepte cette puissance : beaucoup d'hybrides s'arrêtent autour de 3,7 kW, même sur une borne plus puissante."],
+        paragraphs: ["Estimations avec environ 10 % de pertes. La colonne 7,4 kW ne vaut que si votre voiture accepte cette puissance : selon le modèle ou l'option, la limite est de 3,7 kW, 7,4 kW ou parfois 11 kW, même sur une borne plus puissante."],
       },
       {
         heading: "Prise renforcée ou borne ?",
@@ -168,7 +168,7 @@ export const SALES_GUIDES: Record<string, GuideContent> = {
         ],
       },
       { heading: "Où trouver la puissance de votre voiture", paragraphs: ["Cherchez « chargeur embarqué » ou « puissance de charge AC » dans la fiche technique. La valeur dépend du modèle, de l'année et parfois d'une option."] },
-      { heading: "Notre conseil", paragraphs: ["Si vous gardez l'hybride longtemps et roulez peu, commencez par une prise renforcée posée par un électricien. Si vous pensez passer à l'électrique, posez directement une borne 7,4 kW : vous évitez de payer deux fois l'installation."] },
+      { heading: "Notre conseil", paragraphs: ["Si votre hybride est limité à 3,7 kW et que vous le gardez longtemps, commencez par une prise renforcée posée par un électricien. Si vous pensez passer à l'électrique, posez directement une borne 7,4 kW : vous évitez de payer deux fois l'installation."] },
     ],
     faq: [
       { question: "Une borne 7,4 kW peut-elle abîmer un hybride ?", answer: "Non. La voiture limite elle-même la puissance qu'elle reçoit." },
@@ -191,7 +191,7 @@ export const SALES_GUIDES: Record<string, GuideContent> = {
             ["Type 2", "Maison, entreprise, bornes publiques en courant alternatif", "Le standard en Europe"],
             ["Type 1", "Mêmes lieux, avec un câble Type 2 vers Type 1", "Quelques modèles anciens"],
             ["Combo CCS", "Bornes rapides en courant continu", "La plupart des voitures récentes"],
-            ["CHAdeMO", "Certaines bornes rapides", "Des modèles japonais, comme la Nissan Leaf"],
+            ["CHAdeMO", "Certaines bornes rapides", "Quelques modèles japonais, comme les Nissan Leaf vendues avant 2026"],
           ],
         },
       },
