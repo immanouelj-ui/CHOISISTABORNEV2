@@ -2,20 +2,20 @@
 -- Prix donnés par Manu le 30 décembre 2026 : 990 € TTC en monophasé, 1 090 € TTC en triphasé, prise ou câble.
 -- Caractéristiques : fiche technique V2C Trydan (07/2026) et boutique V2C, v2charge.com/store/fr/produit/trydan-iso/.
 -- Version ISO 15118-20 choisie par Manu le 30 décembre 2026 (références V2C en ISO-FR).
--- À COMPLÉTER AVANT APPLICATION : le stock des trois nouvelles versions, à 0 ici. Celui de la version existante n'est pas touché.
+-- Stock donné par Manu le 30 décembre 2026 : 7 de chaque version.
 -- À appliquer APRÈS la mise en ligne du code, qui contient les nouvelles images.
 begin;
 
 update products set
   name = 'Borne V2C Trydan 7,4 kW Monophasé - Câble T2S 5 m',
-  reference = 'TRY32-1-OL5-ISO-FR', sku = 'TRY32-1-OL5-ISO-FR', "priceTTC" = 990, "priceHT" = 825, "connectorType" = 'ATTACHED_CABLE', "cableLengthMeters" = 5, "updatedAt" = now()
+  reference = 'TRY32-1-OL5-ISO-FR', sku = 'TRY32-1-OL5-ISO-FR', "priceTTC" = 990, "priceHT" = 825, stock = 7, "inStock" = true, "connectorType" = 'ATTACHED_CABLE', "cableLengthMeters" = 5, "updatedAt" = now()
 where id = 'cmtbrpa9l0011wtu3gqdimgo4';
 
 insert into products (id, reference, sku, slug, name, "brandId", "categoryId", "productType", "shortDescription", description,
   "priceHT", "priceTTC", "vatRate", stock, "inStock", "leadTimeDays", "powerKw", "phaseType", "connectorType", "cableLengthMeters", "ipRating", "ikRating", "ocppVersion",
   "hasDynamicLoad", "hasSolarMode", "hasWifi", "hasRfid", "has4G", "isFeatured", "isBestSeller", "isActive", "isAdvenirEligible", "createdAt", "updatedAt")
 select v.id, v.ref, v.ref, v.slug, v.name, p."brandId", p."categoryId", 'CHARGER', '', '',
-  v.ht, v.ttc, 20, 0, true, p."leadTimeDays", v.kw, v.phase, v.connector, v.cable, 'IP54', 'IK10', '1.6J',
+  v.ht, v.ttc, 20, 7, true, p."leadTimeDays", v.kw, v.phase, v.connector, v.cable, 'IP54', 'IK10', '1.6J',
   true, true, true, false, false, false, false, true, false, p."createdAt", now()
 from products p,
  (values
