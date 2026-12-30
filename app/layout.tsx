@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import Motion from "@/components/animations/Motion";
-import PageTransition from "@/components/animations/PageTransition";
 import Pointer from "@/components/animations/Pointer";
 import ChatWidget from "@/components/assistant/ChatWidget";
 import AnimatedHeader from "@/components/layout/AnimatedHeader";
@@ -112,7 +111,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GoogleTag />
         <Motion />
         <Pointer />
-        <PageTransition />
       </body>
     </html>
   );
