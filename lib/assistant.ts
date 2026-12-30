@@ -98,7 +98,7 @@ const TOPICS: { title: string; match: RegExp; answer: string }[] = [
   {
     title: "Linky, charge dynamique et heures creuses",
     match: / (linky|tic|delestage|heures creuses|charge dynamique) /,
-    answer: "Un module Linky permet à la borne d'adapter sa puissance à la consommation du logement. Il est intégré aux bornes Hager, Legrand et Schneider. Les bornes Wallbox et V2C n'en ont pas, et nous ne vendons pas de module Linky séparé. Les bornes Teltonika EVC3 n'utilisent pas Linky : elles mesurent la consommation avec un [tore de délestage](/produits/tore-delestage-teltonika-evc3), en option.",
+    answer: "Un module Linky permet à la borne d'adapter sa puissance à la consommation du logement. Il est intégré aux bornes Legrand et Schneider. La Hager Witty One se choisit avec ou sans sa carte Linky (TIC). Les bornes Wallbox et V2C n'en ont pas, et nous ne vendons pas de module Linky séparé. Les bornes Teltonika EVC3 n'utilisent pas Linky : elles mesurent la consommation avec un [tore de délestage](/produits/tore-delestage-teltonika-evc3), en option.",
   },
   {
     title: "Protections électriques",
