@@ -37,7 +37,8 @@ export default function AnimatedMenu({ open, onClose }: { open: boolean; onClose
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!open) {
       if (reduced) tl.progress(0).pause();
-      else tl.timeScale(1.8).reverse();
+      // Fermeture rapide : la page demandée ne doit pas attendre derrière le menu.
+      else tl.timeScale(6).reverse();
       return;
     }
     if (reduced) tl.progress(1);
