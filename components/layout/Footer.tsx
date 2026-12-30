@@ -36,6 +36,7 @@ const COLUMNS = [
     links: [
       { label: "Connexion et commandes", href: "/compte" },
       { label: "Mon panier", href: "/panier" },
+      { label: "Retourner un produit", href: "/retours" },
     ],
   },
 ];
@@ -43,7 +44,7 @@ const COLUMNS = [
 const LEGAL_LINKS = [
   { label: "Mentions légales", href: "/mentions-legales" },
   { label: "CGV", href: "/cgv" },
-  { label: "Livraison et retours", href: "/cgv#retractation" },
+  { label: "Retours", href: "/retours" },
   { label: "Politique de confidentialité", href: "/confidentialite" },
   { label: "Gestion des cookies", href: "/cookies" },
   { label: "Contact", href: "/contact" },
@@ -66,6 +67,7 @@ export default function Footer() {
           <div className="flex flex-wrap gap-3">
             <ButtonLink href="/installation#devis" variant="inverse">Demander un devis</ButtonLink>
             <a href={phoneHref()} className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-6 text-sm font-semibold transition-colors hover:border-white">{COMPANY.phone}</a>
+            <Link href="/retractation" className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-6 text-sm font-semibold transition-colors hover:border-white">Renoncer au contrat ici</Link>
           </div>
         </div>
 

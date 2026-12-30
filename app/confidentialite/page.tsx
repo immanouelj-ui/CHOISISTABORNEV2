@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const crumbs = [{ label: "Accueil", href: "/" }, { label: "Confidentialité" }];
 
 const SECTIONS = [
-  { title: "Données collectées", text: "CHOISISTABORNE collecte les données nécessaires à la gestion des commandes (identité, coordonnées, adresse), à la création d'un compte client et au traitement des demandes d'installation (véhicule, logement, adresse d'intervention)." },
+  { title: "Données collectées", text: "CHOISISTABORNE collecte les données nécessaires à la gestion des commandes (identité, coordonnées, adresse), à la création d'un compte client, aux demandes de retour et au traitement des demandes d'installation (véhicule, logement, adresse d'intervention)." },
   { title: "Finalités", text: "Ces données sont utilisées pour traiter vos commandes, assurer le suivi de vos demandes d'installation, vous contacter et améliorer nos services. Elles ne sont jamais vendues à des tiers." },
   { title: "Base légale", text: "Le traitement repose sur l'exécution du contrat de vente, votre consentement pour les communications commerciales, et l'intérêt légitime de CHOISISTABORNE pour l'amélioration de ses services." },
   { title: "Durée de conservation", text: "Les données sont conservées pendant la durée nécessaire aux finalités poursuivies et dans le respect des obligations légales et comptables." },
