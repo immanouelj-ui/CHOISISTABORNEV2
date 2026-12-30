@@ -11,6 +11,10 @@ import GuideTable from "@/components/guides/GuideTable";
 import ProductGrid from "@/components/products/ProductGrid";
 import { GUIDE_CONTENT } from "@/lib/guide-content";
 import { getChargersForGuide } from "@/lib/products";
+import { GUIDE_META } from "@/lib/guide-meta";
+import { VEHICLE_GUIDES } from "@/lib/vehicle-guides";
+import { selectionsForGuide } from "@/lib/selections";
+import SelectionLinks from "@/components/products/SelectionLinks";
 
 // Page mise en cache et recalculée au plus une fois par heure : réponse rapide pour Google et les visiteurs.
 export const revalidate = 3600;
@@ -23,7 +27,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   if (!post) return {};
   const rich = GUIDE_CONTENT[post.slug];
   const title = rich?.metaTitle ?? post.title;
-  const description = rich?.metaDescription ?? post.metaDescription ?? post.excerpt;
+  const description = rich?.metaDescription ?? GUIDE_META[post.slug] ?? post.metaDescription ?? post.excerpt;
   return {
     // Sans le nom du site : Google coupe les titres au-delà d'environ 60 caractères.
     title: { absolute: title },
@@ -48,6 +52,8 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
     getChargersForGuide(post.slug).catch(() => []),
     getRelatedGuides(post.slug),
   ]);
+
+  const selections = selectionsForGuide(post.slug, post.slug in VEHICLE_GUIDES);
 
   const crumbs = [
     { label: "Accueil", href: "/" },
@@ -145,6 +151,13 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
             <h2 className="mb-6 font-display text-lg text-paper">Bornes en stock</h2>
             <ProductGrid products={chargers} compact />
           </section>
+        )}
+
+        {selections.length > 0 && (
+          <nav className="mt-16" aria-label="Bornes liées à ce guide">
+            <h2 className="mb-6 font-display text-lg text-paper">Voir les bornes par type</h2>
+            <SelectionLinks selections={selections} />
+          </nav>
         )}
 
         {related.length > 0 && (

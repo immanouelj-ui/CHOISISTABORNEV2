@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import LogoMark from "@/components/ui/LogoMark";
 import WaveDivider from "@/components/ui/WaveDivider";
+import { SELECTIONS, SELECTION_GROUPS, selectionHref } from "@/lib/selections";
 import { COMPANY, companyAddress, phoneHref } from "@/lib/company";
 
 const COLUMNS = [
@@ -87,6 +88,19 @@ export default function Footer() {
             </div>
           ))}
         </div>
+
+        <nav aria-label="Bornes par marque, puissance et fonction" className="mt-12 space-y-3 border-t border-white/15 pt-8 text-sm">
+          {SELECTION_GROUPS.map((group) => (
+            <div key={group} className="flex flex-wrap items-baseline gap-x-5">
+              <h3 className="w-full py-1.5 font-semibold text-white md:w-40">Bornes par {group.toLowerCase()}</h3>
+              {SELECTIONS.filter((s) => s.group === group).map((s) => (
+                <Link key={s.slug} href={selectionHref(s)} className="inline-block py-1.5 text-white/75 transition-colors hover:text-white">
+                  {s.label}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </nav>
 
         <div
           className="mt-14 flex flex-col gap-5 border-t border-white/15 pt-6 text-xs text-white/70 md:flex-row md:items-center md:justify-between"

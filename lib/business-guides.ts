@@ -19,7 +19,7 @@ export const BUSINESS_GUIDES: Record<string, GuideContent> = {
   "prix-installation-borne-de-recharge": {
     title: "Prix d'une borne de recharge avec installation",
     metaTitle: "Prix installation borne de recharge : tarifs pose comprise",
-    metaDescription: "Combien coûte une borne de recharge posée à domicile ? Fourchettes par puissance, travaux qui font monter la facture, TVA réduite et points à vérifier dans un devis.",
+    metaDescription: "Combien coûte une borne de recharge posée à domicile ? Prix par puissance, travaux qui font monter la facture, TVA réduite et devis à vérifier.",
     excerpt: "Comptez en général 1 200 à 2 000 € pour une borne 7,4 kW, pose comprise. La distance au tableau électrique est ce qui change le plus le prix.",
     updatedAt: UPDATED_AT,
     sections: [
@@ -92,7 +92,7 @@ export const BUSINESS_GUIDES: Record<string, GuideContent> = {
   "borne-de-recharge-entreprise": {
     title: "Borne de recharge en entreprise : obligations, coût et installation",
     metaTitle: "Borne de recharge entreprise : installation et obligations",
-    metaDescription: "Installer des bornes de recharge sur un parking d'entreprise : qui est obligé, combien de points de charge, quelle puissance, partage d'énergie et étapes du projet.",
+    metaDescription: "Installer des bornes de recharge sur un parking d'entreprise : qui est obligé, combien de points de charge, quelle puissance et quelles étapes.",
     excerpt: "La bonne installation dépend du temps de stationnement plus que de la puissance maximale. Voici les obligations, les choix techniques et les étapes d'un projet.",
     updatedAt: UPDATED_AT,
     sections: [
@@ -147,7 +147,7 @@ export const BUSINESS_GUIDES: Record<string, GuideContent> = {
   "borne-recharge-domicile-collaborateur": {
     title: "Installer une borne au domicile d'un salarié : règles et coût",
     metaTitle: "Borne de recharge au domicile d'un salarié : règles 2026",
-    metaDescription: "L'employeur peut-il payer la borne de recharge au domicile d'un salarié ? Avantage en nature, limites 2026, remboursement de l'électricité et départ du salarié.",
+    metaDescription: "L'employeur peut-il payer la borne de recharge au domicile d'un salarié ? Avantage en nature, limites 2026, remboursement de l'électricité et départ.",
     excerpt: "L'employeur peut financer la borne installée chez un salarié. Le traitement social dépend surtout d'une question : la borne est-elle rendue à la fin du contrat ?",
     updatedAt: UPDATED_AT,
     sections: [

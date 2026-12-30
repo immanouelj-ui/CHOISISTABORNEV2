@@ -11,7 +11,9 @@ import { getCrossSellProducts, getProductBySlug, getProductVariants, getRelatedP
 import { isInternalReference } from "@/lib/product-ids";
 import { SITE_URL } from "@/lib/site";
 import { WITHDRAWAL_DAYS, shippingCostFor } from "@/lib/shipping";
-import { formatPrice } from "@/lib/types";
+import SelectionLinks from "@/components/products/SelectionLinks";
+import { SELECTIONS } from "@/lib/selections";
+import { productSeo } from "@/lib/product-seo";
 
 // Les fiches produits utilisent Prisma/Supabase à la demande.
 // On évite generateStaticParams() afin que Vercel ne lance pas une requête
@@ -19,18 +21,14 @@ import { formatPrice } from "@/lib/types";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-function truncate(text: string, max = 155) {
-  const clean = text.replace(/\s+/g, " ").trim();
-  return clean.length <= max ? clean : `${clean.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
-}
-
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const product = await getProductBySlug(params.slug);
   if (!product) return {};
   const main = product.images.find((i) => i.kind === "main") ?? product.images[0];
-  const description = truncate(product.tagline ?? product.description);
+  const { title, description } = productSeo(product);
   return {
-    title: `${product.name} — ${formatPrice(product.price)}`,
+    // Sans le nom du site : Google coupe les titres au-delà d'environ 60 caractères.
+    title: { absolute: title },
     description,
     openGraph: {
       title: `${product.name} — CHOISISTABORNE`,
@@ -129,6 +127,15 @@ export default async function ProductPage({ params }: { params: { slug: string }
                 : "Cet accessoire fonctionne avec la borne ci-dessous."}
             </p>
             <ProductGrid products={completeYourSetup} />
+          </div>
+        </section>
+      )}
+
+      {isCharger && (
+        <section className="bg-ink px-6 pt-24 md:px-12" aria-label="Comparer avec d'autres bornes">
+          <div className="mx-auto max-w-content">
+            <h2 className="mb-6 font-display text-display-3 font-semibold text-paper">Comparer avec d&apos;autres bornes</h2>
+            <SelectionLinks selections={SELECTIONS.filter((s) => s.match(product))} />
           </div>
         </section>
       )}
