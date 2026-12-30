@@ -462,3 +462,12 @@ model FaqItem {
 
   @@map("faq_items")
 }
+
+/// Réglages secrets, lus uniquement par le serveur.
+model PrivateSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @default(now())
+
+  @@map("private_settings")
+}
