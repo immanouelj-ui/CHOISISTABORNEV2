@@ -63,7 +63,7 @@ const TOPICS: { title: string; match: RegExp; answer: string }[] = [
   {
     title: "Recharge solaire",
     match: / (solaires?|photovoltaique\w*|onduleurs?|autoconsommation) /,
-    answer: "Deux de nos bornes peuvent suivre votre production solaire. La [V2C Trydan](/produits/v2c-trydan-7-4kw-gestion-dynamique-solaire) charge avec le surplus de vos panneaux. La [Wallbox Pulsar Max](/produits/wallbox-pulsar-max-22kw-coul-noir) le fait avec un compteur d'énergie Wallbox, vendu séparément. Vérifiez avec nous la compatibilité de votre onduleur avant d'acheter.",
+    answer: "Nos bornes V2C et Wallbox peuvent suivre votre production solaire. La [V2C Trydan](/produits/v2c-trydan-7-4kw-gestion-dynamique-solaire) charge avec le surplus de vos panneaux. Les Wallbox [Pulsar Max](/produits/wallbox-pulsar-max-22kw-coul-noir) et [Pulsar Pro](/produits/wallbox-pulsar-pro-22kw-prise-t2s) le font avec un compteur d'énergie Wallbox, non inclus. Vérifiez avec nous la compatibilité de votre onduleur avant d'acheter.",
   },
   {
     title: "Norme 2027 (ISO 15118-20)",
