@@ -3,13 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CreditCard, RotateCcw, Truck, Wrench } from "lucide-react";
 import ChargeTime from "@/components/home/ChargeTime";
+import BrandHighlight from "@/components/home/BrandHighlight";
 import MediaStage from "@/components/home/MediaStage";
 import ProductGrid from "@/components/products/ProductGrid";
 import { ButtonLink } from "@/components/ui/Button";
 import WaveDivider from "@/components/ui/WaveDivider";
 import { COMPANY, TRACK_RECORD } from "@/lib/company";
 import { getPostsBySlugs } from "@/lib/content";
-import { getCategoriesWithCounts, getFeaturedProducts } from "@/lib/products";
+import { getAllProducts, getCategoriesWithCounts } from "@/lib/products";
+import { HIGHLIGHTED_BRAND, highlightedFirst } from "@/lib/highlight";
 import { formatPrice } from "@/lib/types";
 import { FREE_SHIPPING_FROM, SHIPPING_FEES } from "@/lib/shipping";
 
@@ -21,7 +23,7 @@ export const revalidate = 0;
 export const metadata: Metadata = {
   title: "Borne de recharge pour voiture électrique : maison et entreprise",
   description:
-    "Achetez votre borne de recharge 7,4 kW ou 22 kW : Schneider, Wallbox, Hager, Legrand, Teltonika, V2C. Prix TTC, conseils et installation sur devis.",
+    "Achetez votre borne de recharge 7,4, 11 ou 22 kW : Teltonika, Schneider, Wallbox, Hager, Legrand, V2C. Prix TTC, conseils et installation sur devis.",
   alternates: { canonical: "/" },
 };
 
@@ -66,8 +68,8 @@ const POPULAR_GUIDES = [
 ];
 
 export default async function HomePage() {
-  const [products, categories, guides] = await Promise.all([
-    getFeaturedProducts(4).catch(() => []),
+  const [catalog, categories, guides] = await Promise.all([
+    getAllProducts().catch(() => []),
     getCategoriesWithCounts().catch(() => []),
     getPostsBySlugs(POPULAR_GUIDES).catch(() => []),
   ]);
@@ -75,7 +77,12 @@ export default async function HomePage() {
   const available = new Set(categories.filter((c) => c.count > 0).map((c) => c.slug));
   const rayons = univers.filter((item) => available.has(item.slug));
 
-  const hero = products[0];
+  const chargers = highlightedFirst(catalog.filter((p) => p.productType === "CHARGER" && p.powerKw));
+  const highlighted = chargers.filter((p) => p.brand.slug === HIGHLIGHTED_BRAND);
+  const others = chargers.filter((p) => p.brand.slug !== HIGHLIGHTED_BRAND);
+  // Les produits cochés « à la une » dans l'administration passent en premier.
+  const products = [...others.filter((p) => p.featured), ...others.filter((p) => !p.featured)].slice(0, 4);
+  const hero = chargers[0];
 
   return (
     <div className="bg-ink text-paper">
@@ -86,7 +93,7 @@ export default async function HomePage() {
               La borne de recharge adaptée à votre voiture et à votre maison
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-paper/75 md:text-lg md:leading-8">
-              Schneider, Wallbox, Hager, Legrand, Teltonika, V2C : comparez, commandez en ligne et demandez un devis
+              Teltonika, Schneider, Wallbox, Hager, Legrand, V2C : comparez, commandez en ligne et demandez un devis
               d&apos;installation si vous en avez besoin.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -140,11 +147,13 @@ export default async function HomePage() {
         </ul>
       </section>
 
+      {highlighted.length > 0 && <BrandHighlight products={highlighted} />}
+
       {products.length > 0 && (
         <section className="px-6 py-16 md:px-12 md:py-24" aria-label="Sélection">
           <div className="mx-auto max-w-content">
             <div className="mb-10 flex items-end justify-between gap-6">
-              <h2 className="font-display text-display-3 font-semibold">Nos bornes de recharge</h2>
+              <h2 className="font-display text-display-3 font-semibold">{highlighted.length > 0 ? "Nos autres bornes de recharge" : "Nos bornes de recharge"}</h2>
               <Link href="/produits" className="shrink-0 py-2 text-sm font-semibold text-charge underline-offset-4 hover:underline">
                 Tout voir
               </Link>

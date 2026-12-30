@@ -76,7 +76,9 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
             <h2 className="mb-4 font-display text-display-3 font-semibold text-paper">
               {product.productType === "CHARGER" ? "Présentation du produit" : "Pensé pour votre quotidien."}
             </h2>
-            <p className="max-w-md text-paper/70">{product.description}</p>
+            <div className="max-w-lg space-y-4 leading-7 text-paper/75">
+              {product.description.split(/\n\s*\n/).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </div>
           </div>
         </section>
       )}
