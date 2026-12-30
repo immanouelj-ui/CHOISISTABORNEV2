@@ -162,7 +162,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
           <ul className="mt-8 space-y-3 border-t border-line pt-8 text-sm text-paper/80">
             <li className="flex items-start gap-3">
               <Truck size={18} className="mt-0.5 shrink-0 text-charge" />
-              {shipping === 0 ? "Livraison Chronopost offerte" : `Livraison Chronopost ${formatPrice(shipping)}, offerte dès ${formatPrice(FREE_SHIPPING_FROM)} d'achats`}
+              {shipping === 0 ? "Livraison Chronopost offerte, à domicile ou en point relais" : `Livraison Chronopost ${formatPrice(shipping)}, à domicile ou en point relais. Offerte dès ${formatPrice(FREE_SHIPPING_FROM)} d'achats`}
             </li>
             <li className="flex items-start gap-3"><RotateCcw size={18} className="mt-0.5 shrink-0 text-charge" /> {WITHDRAWAL_DAYS} jours pour changer d&apos;avis après la livraison</li>
             <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-charge" /> Garantie légale de conformité de 2 ans</li>

@@ -103,6 +103,7 @@ type OrderForEmail = {
   customerEmail: string;
   customerPhone: string | null;
   shippingAddress: string;
+  carrier: string | null;
   shippingCost: number;
   totalTTC: number;
   items: { productName: string; quantity: number; totalTTC: number }[];
@@ -126,7 +127,7 @@ export async function sendOrderConfirmationEmail(order: OrderForEmail) {
       Bonjour ${escapeHtml(order.customerName)}, votre paiement est confirmé pour la commande <strong>${escapeHtml(order.orderNumber)}</strong>.
     </p>
     ${orderTable(order)}
-    <p style="font-size: 15px; line-height: 1.6;"><strong>Livraison :</strong> ${escapeHtml(order.shippingAddress)}</p>
+    <p style="font-size: 15px; line-height: 1.6;"><strong>${escapeHtml(order.carrier || "Livraison")} :</strong> ${escapeHtml(order.shippingAddress)}</p>
     <p style="font-size: 14px; line-height: 1.6;">
       Vous disposez de ${WITHDRAWAL_DAYS} jours à compter de la réception pour vous rétracter. Les conditions et le formulaire
       sont dans nos <a href="https://www.choisistaborne.fr/cgv" style="color: #121418;">conditions générales de vente</a>.
@@ -165,6 +166,7 @@ export async function sendAdminOrderEmail(order: OrderForEmail, shortages: strin
       Client: order.customerName,
       "E-mail": order.customerEmail,
       Téléphone: order.customerPhone,
+      "Mode de livraison": order.carrier,
       Livraison: order.shippingAddress,
     }) + orderTable(order),
     order.customerEmail,
