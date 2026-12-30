@@ -3,6 +3,9 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { COMPANY, companyAddress } from "@/lib/company";
 import { FREE_SHIPPING_FROM, SHIPPING_FEE, WITHDRAWAL_DAYS } from "@/lib/shipping";
+import { WITHDRAWAL_NEXT_STEPS } from "@/lib/returns";
+import { SITE_URL } from "@/lib/site";
+import { ButtonLink } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -17,7 +20,7 @@ const seller = [COMPANY.legalName, COMPANY.legalForm, companyAddress(), COMPANY.
   .filter(Boolean)
   .join(", ");
 
-const SECTIONS: { title: string; text: string[] }[] = [
+const SECTIONS: { id?: string; title: string; text: string[] }[] = [
   {
     title: "Objet et vendeur",
     text: [
@@ -47,11 +50,14 @@ const SECTIONS: { title: string; text: string[] }[] = [
     ],
   },
   {
+    id: "droit-retractation",
     title: "Droit de rétractation",
     text: [
-      `Vous disposez de ${WITHDRAWAL_DAYS} jours après la réception du produit pour changer d'avis, sans donner de motif. Il suffit de nous l'indiquer par écrit, par exemple avec le formulaire en bas de cette page.`,
-      "Renvoyez ensuite le produit sous 14 jours. Les frais de retour sont à votre charge. Vous pouvez examiner le produit, mais une borne installée ou abîmée peut entraîner une réduction du remboursement.",
-      "Nous remboursons le prix et les frais de livraison standard sous 14 jours après votre décision. Le remboursement peut attendre la réception du produit ou la preuve de son expédition. Il utilise le même moyen de paiement que l'achat.",
+      `Vous avez le droit de vous rétracter sans donner de motif dans un délai de ${WITHDRAWAL_DAYS} jours. Ce délai expire ${WITHDRAWAL_DAYS} jours après le jour où vous-même, ou un tiers autre que le transporteur et désigné par vous, prend physiquement possession du bien. Si les biens d'une même commande sont livrés séparément, il court à partir de la réception du dernier.`,
+      `Pour exercer ce droit, notifiez-nous votre décision par une déclaration dénuée d'ambiguïté, par exemple par courrier ou par e-mail : ${[COMPANY.legalName, companyAddress(), COMPANY.phone, COMPANY.email].filter(Boolean).join(", ")}. Vous pouvez utiliser le modèle de formulaire en bas de cette page, mais ce n'est pas obligatoire. Il suffit d'envoyer votre déclaration avant la fin du délai.`,
+      `Vous pouvez également exercer votre droit de rétractation en ligne sur ${SITE_URL}/retractation, avec le bouton « Renoncer au contrat ici » présent en bas de chaque page et dans l'e-mail de confirmation de commande. Si vous utilisez cette fonctionnalité en ligne, nous vous enverrons, dans les meilleurs délais, un accusé de réception de la rétractation sur un support durable (par exemple, par courriel), y compris son contenu ainsi que la date et l'heure de sa soumission.`,
+      ...WITHDRAWAL_NEXT_STEPS,
+      "Votre responsabilité n'est engagée qu'à l'égard de la dépréciation du bien résultant de manipulations autres que celles nécessaires pour établir la nature, les caractéristiques et le bon fonctionnement de ce bien. Une borne déjà posée ou abîmée peut donc entraîner une réduction du remboursement.",
     ],
   },
   {
@@ -88,7 +94,7 @@ export default function CgvPage() {
         <h1 className="font-display text-display-3 font-semibold text-paper">Conditions générales de vente</h1>
         <div className="mt-10 space-y-8">
           {SECTIONS.map((section, index) => (
-            <section key={section.title}>
+            <section key={section.title} id={section.id} className="scroll-mt-28">
               <h2 className="mb-2 font-display text-lg text-paper">{index + 1}. {section.title}</h2>
               <div className="space-y-3 text-paper/75">
                 {section.text.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
@@ -104,6 +110,7 @@ export default function CgvPage() {
             {COMPANY.email ? `à ${COMPANY.email}` : <>depuis la <Link href="/contact" className="underline underline-offset-4">page contact</Link></>}{" "}
             uniquement si vous souhaitez vous rétracter.
           </p>
+          <ButtonLink href="/retractation" size="sm" className="mt-4">Renoncer au contrat ici</ButtonLink>
           <div className="mt-5 space-y-2 text-paper/75">
             <p>À l&apos;attention de {COMPANY.legalName || COMPANY.brand} :</p>
             <p>Je vous notifie par la présente ma rétractation du contrat portant sur la vente du bien ci-dessous :</p>

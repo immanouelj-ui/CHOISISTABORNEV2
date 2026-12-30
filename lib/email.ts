@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import { COMPANY, companyAddress } from "@/lib/company";
 import { formatPrice } from "@/lib/types";
 import { WITHDRAWAL_DAYS } from "@/lib/shipping";
+import { WITHDRAWAL_NEXT_STEPS, WITHDRAWAL_STATEMENT, formatParisDate, formatParisDateTime, refundDeadline } from "@/lib/returns";
 
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -29,11 +30,12 @@ function emailLayout(bodyHtml: string) {
   `;
 }
 
+/** Renvoie true si Resend a accepté l'e-mail. Ne lève jamais d'erreur. */
 async function send(input: { to: string; subject: string; html: string; replyTo?: string }) {
   const client = getClient();
   if (!client) {
     console.warn(`RESEND_API_KEY is not configured — email "${input.subject}" skipped`);
-    return;
+    return false;
   }
 
   try {
@@ -46,8 +48,10 @@ async function send(input: { to: string; subject: string; html: string; replyTo?
       replyTo: input.replyTo,
     });
     if (error) console.error("EMAIL_SEND_ERROR", input.subject, error);
+    return !error;
   } catch (error) {
     console.error("EMAIL_SEND_ERROR", input.subject, error);
+    return false;
   }
 }
 
@@ -129,7 +133,9 @@ export async function sendOrderConfirmationEmail(order: OrderForEmail) {
     <p style="font-size: 15px; line-height: 1.6;"><strong>Livraison :</strong> ${escapeHtml(order.shippingAddress)}</p>
     <p style="font-size: 14px; line-height: 1.6;">
       Vous disposez de ${WITHDRAWAL_DAYS} jours à compter de la réception pour vous rétracter. Les conditions et le formulaire
-      sont dans nos <a href="https://www.choisistaborne.fr/cgv" style="color: #121418;">conditions générales de vente</a>.
+      sont dans nos <a href="https://www.choisistaborne.fr/cgv#droit-retractation" style="color: #121418;">conditions générales de vente</a>.
+      Vous pouvez aussi le faire en ligne :
+      <a href="https://www.choisistaborne.fr/retractation?commande=${encodeURIComponent(order.orderNumber)}" style="color: #121418; font-weight: 600;">renoncer au contrat ici</a>.
     </p>
     ${seller ? `<p style="font-size: 12px; color: #6b7280;">Vendeur : ${seller}</p>` : ""}
   `);
@@ -168,6 +174,64 @@ export async function sendAdminOrderEmail(order: OrderForEmail, shortages: strin
       Livraison: order.shippingAddress,
     }) + orderTable(order),
     order.customerEmail,
+  );
+}
+
+type ReturnForEmail = {
+  reference: string;
+  type: string;
+  orderNumber: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  products: string | null;
+  message: string | null;
+  createdAt: Date;
+};
+
+/** Accusé de réception. Pour une rétractation, contenu, date et heure sont obligatoires (art. D. 221-5). */
+export async function sendReturnAcknowledgementEmail(r: ReturnForEmail) {
+  const withdrawal = r.type === "RETRACTATION";
+  const p = (content: string) => `<p style="font-size: 15px; line-height: 1.6;">${content}</p>`;
+  const html = emailLayout(`
+    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">${withdrawal ? "Accusé de réception de votre rétractation" : "Votre signalement a bien été reçu"}</h1>
+    ${p(`Bonjour ${escapeHtml(r.firstName)}, nous avons bien reçu ${withdrawal ? "votre déclaration de rétractation" : "votre signalement"} le <strong>${formatParisDateTime(r.createdAt)}</strong>.`)}
+    <div style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 18px; margin: 20px 0; font-size: 14px;">
+      ${fieldList({
+        Référence: r.reference,
+        Déclaration: withdrawal ? WITHDRAWAL_STATEMENT : undefined,
+        Nom: `${r.firstName} ${r.lastName}`,
+        "E-mail": r.email,
+        Commande: r.orderNumber,
+        Produits: r.products || (withdrawal ? "Toute la commande" : undefined),
+        Problème: r.message,
+      })}
+    </div>
+    ${withdrawal ? WITHDRAWAL_NEXT_STEPS.map((step) => p(escapeHtml(step))).join("") : p("Gardez le produit et son emballage. Nous revenons vers vous pour la suite. Ne renvoyez rien avant notre réponse.")}
+  `);
+  return send({
+    to: r.email,
+    subject: `${withdrawal ? "Accusé de réception de votre rétractation" : "Votre signalement"} (${r.reference})`,
+    html,
+    replyTo: COMPANY.email || undefined,
+  });
+}
+
+export async function sendAdminReturnEmail(r: ReturnForEmail, orderFound: boolean, ackSent: boolean) {
+  const withdrawal = r.type === "RETRACTATION";
+  await notifyAdmin(
+    `${withdrawal ? "Rétractation" : "Problème produit"} : commande ${r.orderNumber} (${r.reference})`,
+    fieldList({
+      Client: `${r.firstName} ${r.lastName}`,
+      "E-mail": r.email,
+      Commande: `${r.orderNumber}${orderFound ? "" : " (numéro introuvable, à vérifier)"}`,
+      Produits: r.products,
+      Problème: r.message,
+      "Reçu le": formatParisDateTime(r.createdAt),
+      "À rembourser au plus tard le": withdrawal ? formatParisDate(refundDeadline(r.createdAt)) : undefined,
+      Attention: ackSent ? undefined : "l'accusé de réception n'est pas parti, à envoyer toi-même au client",
+    }) + `<p><a href="https://www.choisistaborne.fr/admin/retours">Ouvrir les retours</a></p>`,
+    r.email,
   );
 }
 

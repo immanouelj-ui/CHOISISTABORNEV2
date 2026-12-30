@@ -259,6 +259,7 @@ model Order {
   user     User?       @relation(fields: [userId], references: [id])
   items    OrderItem[]
   payments Payment[]
+  returns  ReturnRequest[]
 
   @@map("orders")
 }
@@ -407,6 +408,33 @@ model BlogPost {
   updatedAt       DateTime
 
   @@map("blog_posts")
+}
+
+/// Rétractation (RETRACTATION) ou produit abîmé, défectueux, erroné (PROBLEME).
+model ReturnRequest {
+  id          String    @id
+  reference   String    @unique
+  type        String
+  /// Numéro saisi par le client ; orderId n'est rempli que s'il existe vraiment.
+  orderNumber String
+  orderId     String?
+  firstName   String
+  lastName    String
+  email       String
+  products    String?
+  message     String?
+  status      String    @default("NOUVEAU")
+  adminNote   String?
+  /// Envoi réussi de l'accusé de réception. Vide = le client n'a rien reçu.
+  ackSentAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime
+
+  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([email, createdAt])
+  @@map("return_requests")
 }
 
 model ContactMessage {
