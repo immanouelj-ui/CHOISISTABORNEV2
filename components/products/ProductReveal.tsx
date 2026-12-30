@@ -9,6 +9,7 @@ import type { ProductDTO } from "@/lib/types";
 import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { COLOR_OPTION, COLOR_SWATCHES } from "@/lib/options";
 import { stockLabel, stockTone } from "@/lib/stock";
 import { useCartStore } from "@/lib/cart-store";
 import { FREE_SHIPPING_FROM, SHIPPING_FEES, WITHDRAWAL_DAYS } from "@/lib/shipping";
@@ -21,6 +22,7 @@ import PaymentBadges from "@/components/checkout/PaymentBadges";
 export default function ProductReveal({ product }: { product: ProductDTO }) {
   const addItem = useCartStore((s) => s.addItem);
   const router = useRouter();
+  const [color, setColor] = useState(product.colors[0]);
   const [active, setActive] = useState(0);
 
   const images = [...product.images].sort((a, b) => (a.kind === "main" ? -1 : b.kind === "main" ? 1 : 0));
@@ -64,6 +66,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
       price: product.price,
       image: main?.url ?? "",
       stock: product.stock,
+      ...(color ? { color } : {}),
     }, 1, openDrawer);
   };
 
@@ -77,6 +80,7 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
       <div className="mx-auto grid max-w-content gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         <div>
           <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-white">
+            {!current && <p className="flex h-full items-center justify-center text-sm text-fog">Photo à venir</p>}
             {current && (
               <Image
                 key={current.url}
@@ -146,6 +150,22 @@ export default function ProductReveal({ product }: { product: ProductDTO }) {
               </p>
             </div>
           ))}
+
+          {product.colors.length > 0 && (
+            <fieldset className="mt-6">
+              <legend className="text-sm font-semibold text-paper">{COLOR_OPTION}</legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {product.colors.map((c) => (
+                  <label key={c} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm transition-colors focus-within:ring-2 focus-within:ring-charge ${c === color ? "border-charge bg-charge-dim font-semibold text-charge-bright" : "border-line bg-white text-paper hover:border-charge/50"}`}>
+                    <input type="radio" name="facade" value={c} checked={c === color} onChange={() => setColor(c)} className="sr-only" />
+                    {COLOR_SWATCHES[c] && <span aria-hidden="true" className="h-4 w-4 rounded-full border border-paper/20" style={{ background: COLOR_SWATCHES[c] }} />}
+                    {c}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-fog">Même prix pour toutes les couleurs. La photo n&apos;en montre qu&apos;une.</p>
+            </fieldset>
+          )}
 
           <div ref={buyRef} className="mt-6 flex flex-col gap-3">
             {inStock ? (

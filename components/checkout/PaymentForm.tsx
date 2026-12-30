@@ -29,7 +29,7 @@ function PayButton({ total, orderNumber, items }: { total: number; orderNumber: 
 
     // Dernier contrôle avant de débiter : le formulaire a pu rester ouvert longtemps.
     const stock = await fetchStock(items.map((i) => i.productId));
-    const missing = stock && items.find((i) => (stock[i.productId] ?? 0) < i.quantity);
+    const missing = stock && items.find((i) => (stock[i.productId] ?? 0) < items.reduce((sum, o) => (o.productId === i.productId ? sum + o.quantity : sum), 0));
     if (missing) {
       setError(`« ${missing.name} » n'est plus disponible en quantité suffisante. Vous n'avez pas été débité. Rechargez la page pour ajuster votre commande.`);
       setLoading(false);

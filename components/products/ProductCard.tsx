@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { Check, ShoppingBag } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import type { ProductDTO } from "@/lib/types";
 import { connectivityLabel, formatPrice, phaseLabel } from "@/lib/types";
 import { stockLabel, stockTone } from "@/lib/stock";
@@ -71,9 +71,11 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
         </p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <span className="font-display text-lg font-bold tracking-tight text-paper sm:text-xl">{formatPrice(product.price)} <span className="text-xs font-normal text-fog">TTC</span></span>
-          <Button size="sm" variant="secondary" onClick={quickAdd} disabled={product.stock <= 0} aria-label={`Ajouter ${product.name} au panier`} className="h-11 w-11 shrink-0 !px-0 sm:w-auto sm:!px-4">
+          {product.colors.length > 0 && product.stock > 0 ? (
+            <ButtonLink href={`/produits/${product.slug}`} size="sm" variant="secondary" className="h-11 shrink-0">Choisir</ButtonLink>
+          ) : <Button size="sm" variant="secondary" onClick={quickAdd} disabled={product.stock <= 0} aria-label={`Ajouter ${product.name} au panier`} className="h-11 w-11 shrink-0 !px-0 sm:w-auto sm:!px-4">
             {added ? <Check size={16} className="pop-in" /> : <ShoppingBag size={16} />}<span className="hidden sm:inline">{added ? "Ajouté" : "Ajouter"}</span>
-          </Button>
+          </Button>}
         </div>
       </div>
     </article>

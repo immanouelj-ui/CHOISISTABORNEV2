@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { useCartStore, cartTotal } from "@/lib/cart-store";
+import { useCartStore, cartTotal, lineKey } from "@/lib/cart-store";
 import { FREE_SHIPPING_FROM } from "@/lib/shipping";
 import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
@@ -17,7 +17,7 @@ export default function CartDrawer() {
   const isOpen = useCartStore((s) => s.isOpen);
   const close = useCartStore((s) => s.close);
   const lines = useCartStore((s) => s.lines);
-  const lastAddedId = useCartStore((s) => s.lastAddedId);
+  const lastAddedKey = useCartStore((s) => s.lastAddedKey);
   const removeItem = useCartStore((s) => s.removeItem);
 
   useCartStock(isOpen);
@@ -100,9 +100,9 @@ export default function CartDrawer() {
             </div>
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
               {lines.map((line) => (
-                <div key={line.productId} className={`flex gap-4 ${isOpen && line.productId === lastAddedId ? "line-in" : ""}`}>
+                <div key={lineKey(line)} className={`flex gap-4 ${isOpen && lineKey(line) === lastAddedKey ? "line-in" : ""}`}>
                   <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-ink">
-                    <Image src={line.image} alt={line.name} fill sizes="96px" className="object-contain p-2" />
+                    {line.image && <Image src={line.image} alt={line.name} fill sizes="96px" className="object-contain p-2" />}
                   </div>
 
                   <div className="flex min-w-0 flex-1 flex-col justify-between">
@@ -110,10 +110,11 @@ export default function CartDrawer() {
                       <div className="min-w-0">
                         <p className="text-xs uppercase tracking-wide text-fog">{line.brand}</p>
                         <p className="truncate font-medium text-paper">{line.name}</p>
+                        {line.color && <p className="text-xs text-paper/70">Façade : {line.color.toLowerCase()}</p>}
                       </div>
                       <button
                         type="button"
-                        onClick={() => removeItem(line.productId)}
+                        onClick={() => removeItem(lineKey(line))}
                         aria-label="Retirer l'article"
                         className="shrink-0 text-fog transition hover:text-paper"
                       >

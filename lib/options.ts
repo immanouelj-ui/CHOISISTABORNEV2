@@ -1,0 +1,24 @@
+/**
+ * Couleurs de façade proposées à la vente. Elles sont saisies dans la fiche, comme une
+ * caractéristique « Option / Couleur de façade » : « Noir, Gris, Blanc ». Même prix et
+ * même stock pour toutes : le choix est seulement noté dans la commande.
+ */
+export const OPTION_GROUP = "Option";
+export const COLOR_OPTION = "Couleur de façade";
+
+export function facadeColors(specifications: { group: string; name: string; value: string }[] = []): string[] {
+  const option = specifications.find((s) => s.group === OPTION_GROUP && s.name === COLOR_OPTION);
+  return option ? option.value.split(",").map((color) => color.trim()).filter(Boolean) : [];
+}
+
+/** Nom enregistré dans la commande, les e-mails et l'administration. */
+export const nameWithColor = (name: string, color?: string) => (color ? `${name} (façade : ${color.toLowerCase()})` : name);
+
+/** Pastilles indicatives : la teinte exacte est celle du fabricant. */
+export const COLOR_SWATCHES: Record<string, string> = {
+  Noir: "#17181A",
+  Gris: "#4A545B",
+  Bordeaux: "#6B2430",
+  Blanc: "#F4F4F1",
+  Marron: "#5B4A40",
+};
