@@ -9,9 +9,9 @@ import { COMPANY, phoneHref } from "@/lib/company";
 
 const LINKS = [
   { href: "/produits", label: "Bornes de recharge" },
-  { href: "/installation", label: "Installation" },
   { href: "/simulateur", label: "Simulateur" },
   { href: "/guides", label: "Conseils" },
+  { href: "/installation", label: "Installation" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -75,7 +75,7 @@ export default function AnimatedMenu({ open, onClose }: { open: boolean; onClose
         ))}
       </nav>
       <div data-item className="mt-8 grid gap-3 border-t border-line pt-6">
-        <ButtonLink href="/installation#devis" onClick={onClose} size="lg">Demander un devis</ButtonLink>
+        <ButtonLink href="/produits" onClick={onClose} size="lg">Acheter une borne</ButtonLink>
         <a href={phoneHref()} className="flex min-h-11 items-center justify-center gap-2 font-medium text-paper"><Phone size={18} className="text-charge" /> {COMPANY.phone}</a>
       </div>
     </div>

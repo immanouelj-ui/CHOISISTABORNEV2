@@ -128,8 +128,8 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
               Posée par un professionnel qualifié IRVE.
             </h2>
             <p className="max-w-md text-paper/70">
-              IRV&apos;OHM, notre entreprise d&apos;installation, étudie votre raccordement et les protections
-              nécessaires, puis vous remet un devis gratuit.
+              Si vous le souhaitez, notre équipe étudie votre raccordement et les protections
+              nécessaires, puis vous remet un devis gratuit, séparé de l&apos;achat.
             </p>
             <div className="mt-8 rounded-2xl border border-charge/30 bg-charge/10 p-6">
               <p className="font-display text-lg text-paper">Cette borne vous intéresse ?</p>

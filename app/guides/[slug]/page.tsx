@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
 import { getBlogPostBySlug, getPriorityCities, getRelatedGuides, withoutNetworkClaims } from "@/lib/content";
-import { COMPANY, TRACK_RECORD } from "@/lib/company";
-import { pickShowcaseImage } from "@/lib/images";
+import { COMPANY } from "@/lib/company";
+import { guideCover } from "@/lib/images";
 import GuideTable from "@/components/guides/GuideTable";
 import ProductGrid from "@/components/products/ProductGrid";
 import { GUIDE_CONTENT } from "@/lib/guide-content";
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     openGraph: {
       title,
       description,
-      images: [post.coverImage ?? pickShowcaseImage(post.slug)],
+      images: [guideCover(post.coverImage, post.slug)],
     },
   };
 }
@@ -55,15 +55,16 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
     { label: title },
   ];
 
+  const cover = guideCover(post.coverImage, post.slug);
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: title,
     description: excerpt,
-    image: post.coverImage ? [new URL(post.coverImage, SITE_URL).toString()] : undefined,
+    image: [new URL(cover, SITE_URL).toString()],
     datePublished: post.publishedAt.toISOString(),
     dateModified: rich ? new Date(rich.updatedAt).toISOString() : post.updatedAt.toISOString(),
-    author: { "@type": "Organization", name: COMPANY.legalName, url: `${SITE_URL}/a-propos` },
+    author: { "@type": "Organization", name: COMPANY.brand, url: `${SITE_URL}/a-propos` },
     publisher: { "@type": "Organization", name: "CHOISISTABORNE", url: SITE_URL },
   };
 
@@ -82,16 +83,14 @@ export default async function GuideArticlePage({ params }: { params: { slug: str
         <h1 className="font-display text-display-2 font-semibold text-paper">{title}</h1>
         <p className="mt-6 text-lg text-paper/70">{excerpt}</p>
         <p className="mt-4 text-sm text-fog">
-          Par <Link href="/a-propos" className="underline underline-offset-4">{COMPANY.legalName}</Link>, installateur de
-          bornes de recharge. {TRACK_RECORD}. Mis à jour le{" "}
+          Par <Link href="/a-propos" className="underline underline-offset-4">{COMPANY.brand}</Link>, boutique en ligne de
+          bornes de recharge. Mis à jour le{" "}
           {new Date(rich?.updatedAt ?? post.updatedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.
         </p>
 
-        {post.coverImage && (
-          <div className="relative mt-10 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-ink-raised">
-            <Image src={post.coverImage} alt={post.title} fill sizes="768px" className="object-cover" priority />
-          </div>
-        )}
+        <div className="relative mt-10 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-ink-raised">
+          <Image src={cover} alt={post.title} fill sizes="768px" className="object-cover" priority />
+        </div>
 
         <article className="prose-invert mt-10 max-w-none space-y-6 text-paper/80">
           {rich

@@ -1,19 +1,30 @@
-export const SHOWCASE_IMAGES = [
-  "/images/gallery/detail-install.webp",
-  "/images/products/delta-ac-mini-installation.webp",
-  "/images/products/wallbox-copper-sb-installation.webp",
-  "/images/products/juicebox-40-installation.webp",
-  "/images/products/abb-terra-ac-main.webp",
-  "/images/products/schneider-evlink-closeup.webp",
-  "/images/products/keba-p30-detail.jpg",
-  "/images/products/hager-witty-closeup.webp",
-  "/images/products/easee-one-main.webp",
-  "/images/products/myenergi-zappi-closeup.webp",
-  "/images/products/circontrol-wallbox-main.webp",
-  "/images/products/legrand-green-up-detail.webp",
-  "/images/products/zaptec-go-2-main.webp",
-  "/images/products/webasto-pure-2-main.webp",
+const HD = "/images/products/hd";
+const SCENES = "/images/scenes";
+
+/** Photos larges, assez grandes pour un bandeau pleine largeur (pages villes et départements). */
+const WIDE_SCENES = [
+  `${HD}/teltocharge-maison.webp`,
+  `${HD}/v2c-trydan-maison.webp`,
+  `${SCENES}/legrand-garage.webp`,
+  `${HD}/teltocharge-parking.webp`,
+  `${SCENES}/schneider-allee.webp`,
+  `${HD}/v2c-trydan-application.webp`,
+  `${SCENES}/legrand-mur-gris.webp`,
 ];
+
+/** Photos plus petites, pour l'image d'un guide. Toutes montrent des marques vendues dans la boutique. */
+const GUIDE_SCENES = [
+  ...WIDE_SCENES,
+  `${SCENES}/wallbox-briques.webp`,
+  `${SCENES}/v2c-terrasse.webp`,
+  `${SCENES}/wallbox-solaire.webp`,
+  `${SCENES}/wallbox-jardin.webp`,
+  `${SCENES}/v2c-usage.webp`,
+  `${SCENES}/wallbox-hiver.webp`,
+];
+
+/** Anciens dessins provisoires (borne au trait sur fond noir) encore cités comme couverture de guides en base. */
+const PLACEHOLDER = /\/(abb-terra-ac|easee-one|zaptec-go-2|myenergi-zappi|legrand-green-up-(detail|main)|delta-ac-mini-installation)[^/]*\.webp$/;
 
 function hashString(value: string): number {
   let h = 0;
@@ -21,11 +32,14 @@ function hashString(value: string): number {
   return h;
 }
 
+const pick = (list: string[], seed: string) => list[hashString(seed) % list.length];
+
 /**
  * Choisit une image de mise en avant de façon déterministe à partir d'un slug,
- * pour varier les visuels d'une page à l'autre (villes, départements, guides)
- * sans dupliquer systématiquement la même image.
+ * pour varier les visuels d'une page à l'autre sans dupliquer la même image.
  */
-export function pickShowcaseImage(seed: string): string {
-  return SHOWCASE_IMAGES[hashString(seed) % SHOWCASE_IMAGES.length];
-}
+export const pickShowcaseImage = (seed: string): string => pick(WIDE_SCENES, seed);
+
+/** Couverture d'un guide : celle de la base, ou une vraie photo si elle manque ou n'est qu'un dessin provisoire. */
+export const guideCover = (cover: string | null, slug: string): string =>
+  !cover || PLACEHOLDER.test(cover) ? pick(GUIDE_SCENES, slug) : cover;

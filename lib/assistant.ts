@@ -113,7 +113,7 @@ const TOPICS: { title: string; match: RegExp; answer: string }[] = [
   {
     title: "Installation",
     match: / (install\w*|pose|poser|posee|electricien\w*|irve|devis|branche\w*|raccord\w*) /,
-    answer: `L'installation n'est pas comprise dans le prix de la borne. IRV'OHM, notre entreprise, étudie votre projet partout en France : le devis est gratuit et sans engagement. Une borne de plus de 3,7 kW doit être posée par un professionnel qualifié IRVE. [Demandez votre devis](/installation#devis).`,
+    answer: `L'installation n'est pas comprise dans le prix de la borne. Notre équipe étudie votre projet partout en France : le devis est gratuit et sans engagement. Une borne de plus de 3,7 kW doit être posée par un professionnel qualifié IRVE. [Demandez votre devis](/installation#devis).`,
   },
   {
     title: "Paiement",
@@ -186,7 +186,7 @@ function systemPrompt(catalog: CatalogProduct[]) {
     .map(([slug, g]) => `### ${g.title} (/guides/${slug})\n${g.excerpt}\n${g.faq.map((f) => `- ${f.question} ${f.answer}`).join("\n")}`)
     .join("\n\n");
 
-  return `Tu es l'assistant automatique de CHOISISTABORNE, une boutique française en ligne de bornes de recharge pour voiture électrique, tenue par ${COMPANY.legalName} (${companyAddress()}). Tu réponds aux visiteurs de la boutique dans une petite fenêtre de discussion.
+  return `Tu es l'assistant automatique de CHOISISTABORNE, une boutique française en ligne de bornes de recharge pour voiture électrique, située ${companyAddress()}. Parle au nom de CHOISISTABORNE. Si on te demande qui est le vendeur, c'est la société ${COMPANY.legalName} : renvoie vers [les mentions légales](/mentions-legales). Tu réponds aux visiteurs de la boutique dans une petite fenêtre de discussion.
 
 # Façon de répondre
 - Réponds en français simple, en vouvoyant, en 80 mots au maximum. Si le visiteur écrit dans une autre langue, réponds dans la sienne.
@@ -203,7 +203,7 @@ function systemPrompt(catalog: CatalogProduct[]) {
 # Informations de la boutique
 ${TOPICS.map((t) => `## ${t.title}\n${t.answer}`).join("\n\n")}
 
-Qualification : ${QUALIFICATION.label}.
+Qualification de la société ${COMPANY.legalName}, à ne citer que si on te la demande : ${QUALIFICATION.label}.
 
 # Catalogue actuel
 ${products}

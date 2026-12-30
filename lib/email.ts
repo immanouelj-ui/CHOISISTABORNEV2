@@ -19,7 +19,9 @@ function getClient() {
 function emailLayout(bodyHtml: string) {
   return `
     <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #121418;">
-      <p style="font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: #6b7280;">CHOISISTABORNE</p>
+      <p style="font-size: 20px; color: #121418; margin: 0 0 20px;">
+        <img src="https://www.choisistaborne.fr/images/misc/logo.png" width="32" height="32" alt="" style="vertical-align: middle; margin-right: 8px;" />choisista<strong>borne</strong>
+      </p>
       ${bodyHtml}
       <p style="font-size: 13px; color: #6b7280; line-height: 1.6; margin-top: 28px;">
         Une question ? <a href="https://www.choisistaborne.fr/contact" style="color: #121418;">Contactez-nous</a> depuis le site.

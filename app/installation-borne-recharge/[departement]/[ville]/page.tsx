@@ -8,7 +8,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { getGuidesForLocalPages, getLocalPage, withoutNetworkClaims } from "@/lib/content";
 import GuideTable from "@/components/guides/GuideTable";
 import { PRICE_TABLE } from "@/lib/business-guides";
-import { COMPANY, QUALIFICATION, TRACK_RECORD, phoneHref } from "@/lib/company";
+import { COMPANY, phoneHref } from "@/lib/company";
 import { pickShowcaseImage } from "@/lib/images";
 
 // Page mise en cache et recalculée au plus une fois par heure : réponse rapide pour Google et les visiteurs.
@@ -26,7 +26,7 @@ export async function generateMetadata({
   if (!result) return {};
   const { city } = result;
   const title = `Installateur borne de recharge ${city.name} (${city.department.code})`;
-  const description = `Faites poser votre borne de recharge à ${city.name} : maison, copropriété ou entreprise. Prix indicatifs dès 1 200 € en 7,4 kW, devis gratuit par IRV'OHM.`;
+  const description = `Faites poser votre borne de recharge à ${city.name} : maison, copropriété ou entreprise. Prix indicatifs dès 1 200 € en 7,4 kW, devis gratuit.`;
   return {
     // Sans le nom du site : Google coupe les titres au-delà d'environ 60 caractères.
     title: { absolute: title },
@@ -76,7 +76,7 @@ export default async function CityInstallationPage({
     name: `Installation de borne de recharge à ${city.name}`,
     serviceType: "Installation de borne de recharge",
     areaServed: { "@type": "City", name: city.name },
-    provider: { "@type": "Organization", name: COMPANY.legalName, telephone: COMPANY.phone, url: SITE_URL },
+    provider: { "@type": "Organization", name: COMPANY.brand, telephone: COMPANY.phone, url: SITE_URL },
     url: `${SITE_URL}/installation-borne-recharge/${city.department.slug}/${city.slug}`,
   };
 
@@ -108,8 +108,8 @@ export default async function CityInstallationPage({
         <h1 className="max-w-3xl font-display text-display-2 font-semibold text-paper">Installateur de borne de recharge à {city.name}</h1>
         <p className="mt-6 max-w-2xl text-lg text-paper/75">{withoutNetworkClaims(localPage.intro)}</p>
         <p className="mt-4 text-sm text-paper/75">
-          {COMPANY.legalName}, basée à {COMPANY.city}. {TRACK_RECORD}.{" "}
-          <a href={QUALIFICATION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{QUALIFICATION.label}</a>
+          Pas encore de borne ?{" "}
+          <Link href="/produits" className="underline underline-offset-4">Voir les bornes et les prix</Link>
         </p>
 
         <div className="mt-8 flex flex-wrap gap-4">

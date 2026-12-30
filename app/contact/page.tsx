@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ContactForm from "@/components/contact/ContactForm";
 import { COMPANY, companyAddress, phoneHref } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Une question sur nos bornes de recharge ou sur l'installation ? Contactez l'équipe CHOISISTABORNE.",
+  description: "Une question sur une borne de recharge ou une commande ? Contactez l'équipe CHOISISTABORNE.",
   alternates: { canonical: "/contact" },
 };
 
@@ -30,7 +31,7 @@ export default function ContactPage() {
               </p>
             )}
             {COMPANY.email && <p><a href={`mailto:${COMPANY.email}`} className="underline underline-offset-4">{COMPANY.email}</a></p>}
-            {companyAddress() && <p className="text-sm text-paper/70">{COMPANY.legalName}<br />{companyAddress()}</p>}
+            {companyAddress() && <p className="text-sm text-paper/70">{COMPANY.brand}<br />{companyAddress()}<br /><Link href="/mentions-legales" className="underline underline-offset-4">Identité du vendeur</Link></p>}
           </address>
         </div>
         <ContactForm />

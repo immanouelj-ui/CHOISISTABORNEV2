@@ -13,7 +13,7 @@ import CookieConsent from "@/components/layout/CookieConsent";
 import GoogleTag from "@/components/layout/GoogleTag";
 
 import { isAiEnabled } from "@/lib/assistant";
-import { COMPANY, COMPANY_PROFILES } from "@/lib/company";
+import { COMPANY } from "@/lib/company";
 import { SITE_URL } from "@/lib/site";
 
 // Fichiers servis par le site : aucune requête vers Google Fonts.
@@ -27,12 +27,12 @@ export const metadata: Metadata = {
     template: "%s — CHOISISTABORNE",
   },
   description:
-    "Bornes de recharge Schneider, Wallbox, Hager, Legrand, Teltonika et V2C pour la maison et l'entreprise. Prix TTC, conseils et installation sur devis.",
+    "Bornes de recharge Schneider, Wallbox, Hager, Legrand, Teltonika et V2C pour la maison et l'entreprise. Prix TTC, stock affiché et livraison Chronopost.",
   openGraph: {
     title: "CHOISISTABORNE — Bornes de recharge pour voiture électrique",
-    description: "Bornes de recharge pour la maison et l'entreprise, conseils et installation sur devis.",
+    description: "Comparez et achetez votre borne de recharge en ligne, pour la maison ou l'entreprise.",
     siteName: "CHOISISTABORNE",
-    images: [{ url: "/images/misc/og-cover.jpg", width: 1200, height: 630, alt: "Borne de recharge CHOISISTABORNE installée sur un mur en briques" }],
+    images: [{ url: "/images/misc/partage.jpg", width: 1200, height: 630, alt: "Logo choisistaborne et quatre bornes de recharge : Teltonika, Schneider, Wallbox et V2C" }],
     locale: "fr_FR",
     type: "website",
   },
@@ -47,12 +47,10 @@ const organizationJsonLd = {
   "@type": "Organization",
   name: "CHOISISTABORNE",
   url: SITE_URL,
-  logo: `${SITE_URL}/images/misc/logo-plug.png`,
-  legalName: COMPANY.legalName || undefined,
+  logo: `${SITE_URL}/images/misc/logo.png`,
   vatID: COMPANY.vatNumber || undefined,
   email: COMPANY.email || undefined,
   telephone: COMPANY.phone || undefined,
-  sameAs: COMPANY_PROFILES,
   address: COMPANY.street
     ? { "@type": "PostalAddress", streetAddress: COMPANY.street, postalCode: COMPANY.postalCode, addressLocality: COMPANY.city, addressCountry: "FR" }
     : undefined,

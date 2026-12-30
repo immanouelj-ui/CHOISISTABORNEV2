@@ -103,11 +103,11 @@ const NETWORK_CLAIM = /notre réseau|installateurs partenaires|nos installateurs
 
 /**
  * Les textes en base parlent d'un « réseau d'installateurs partenaires » qui
- * n'existe pas : la pose est assurée par IRV'OHM. On retire ces phrases à l'affichage.
+ * n'existe pas : la pose est assurée par la société de la boutique. On retire ces phrases à l'affichage.
  */
 export function withoutNetworkClaims(text: string) {
   return text
-    .replace(/couvertes? par notre réseau d'installateurs/gi, "où IRV'OHM étudie vos projets")
+    .replace(/couvertes? par notre réseau d'installateurs/gi, "où nous étudions vos projets")
     .split("\n\n")
     .map((p) => p.split(/(?<=[.!?])\s+/).filter((sentence) => !NETWORK_CLAIM.test(sentence)).join(" "))
     .filter(Boolean)
@@ -127,7 +127,7 @@ export async function getFaqItems(category?: string) {
   });
   return items.map((item) =>
     isNetworkFaq(item)
-      ? { ...item, answer: "La pose est étudiée et assurée par IRV'OHM, entreprise qualifiée IRVE Recharge Élec+ (qualification probatoire). Vous pouvez vérifier cette qualification dans l'annuaire Qualit'EnR." }
+      ? { ...item, answer: "Une borne de plus de 3,7 kW doit être posée par un professionnel qualifié IRVE. Le nom de l'entreprise qui réalise la pose figure sur votre devis : vous pouvez vérifier sa qualification dans l'annuaire Qualit'EnR." }
       : item,
   );
 }
