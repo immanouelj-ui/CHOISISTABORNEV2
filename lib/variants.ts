@@ -11,11 +11,6 @@ const VARIANT_GROUPS: VariantChoice[][] = [
     { slug: "v2c-trydan-22kw-triphase-prise-t2s", power: "Triphasé 22 kW", output: "Prise T2S" },
     { slug: "v2c-trydan-22kw-triphase-cable-5m", power: "Triphasé 22 kW", output: "Câble 5 m" },
   ],
-  // La puissance est écrite dans le choix : la version à câble n'existe qu'en 7,4 kW monophasé.
-  [
-    { slug: "wallbox-pulsar-max-22kw-coul-noir", power: "Pulsar Max", output: "Prise T2S, 7,4 à 22 kW" },
-    { slug: "wallbox-pulsar-max-7-4kw-cable-t2s-5m", power: "Pulsar Max", output: "Câble 5 m, 7,4 kW" },
-  ],
 ];
 
 export const variantGroup = (slug: string): VariantChoice[] =>
