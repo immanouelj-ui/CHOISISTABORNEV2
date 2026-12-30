@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isAiEnabled } from "@/lib/assistant";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 export const metadata: Metadata = {
@@ -15,6 +16,12 @@ const SECTIONS = [
   { title: "Durée de conservation", text: "Les données sont conservées pendant la durée nécessaire aux finalités poursuivies et dans le respect des obligations légales et comptables." },
   { title: "Vos droits", text: "Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et de portabilité de vos données, ainsi que d'un droit d'opposition. Vous pouvez exercer ces droits via la page Contact, et introduire une réclamation auprès de la CNIL (cnil.fr)." },
   { title: "Sous-traitants", text: "Certaines opérations (paiement, hébergement, envoi d'emails) sont confiées à des prestataires tiers soumis à des obligations contractuelles de confidentialité et de sécurité." },
+  {
+    title: "Assistant de la boutique",
+    text: `L'assistant donne des réponses automatiques. Vos messages servent uniquement à vous répondre et ne sont pas enregistrés par CHOISISTABORNE. N'y écrivez pas de données personnelles.${
+      isAiEnabled() ? " Les réponses sont rédigées par une intelligence artificielle : vos messages sont transmis à Anthropic, notre prestataire basé aux États-Unis, qui peut les conserver pour une durée limitée." : ""
+    }`,
+  },
 ];
 
 export default function ConfidentialitePage() {

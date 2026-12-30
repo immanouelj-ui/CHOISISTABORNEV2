@@ -5,12 +5,14 @@ import "./globals.css";
 import Motion from "@/components/animations/Motion";
 import PageTransition from "@/components/animations/PageTransition";
 import Pointer from "@/components/animations/Pointer";
+import ChatWidget from "@/components/assistant/ChatWidget";
 import AnimatedHeader from "@/components/layout/AnimatedHeader";
 import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/layout/CartDrawer";
 import CookieConsent from "@/components/layout/CookieConsent";
 import GoogleTag from "@/components/layout/GoogleTag";
 
+import { isAiEnabled } from "@/lib/assistant";
 import { COMPANY, COMPANY_PROFILES } from "@/lib/company";
 import { SITE_URL } from "@/lib/site";
 
@@ -107,6 +109,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="contenu">{children}</main>
         <Footer />
         <CartDrawer />
+        <ChatWidget ai={isAiEnabled()} />
         <CookieConsent />
         <GoogleTag />
         <Motion />
