@@ -205,7 +205,7 @@ export const SELECTIONS: Selection[] = [
     metaDescription: ({ from }) =>
       `Bornes de recharge 7,4 kW monophasées pour la maison : comparez Teltonika, Schneider, Hager, Legrand, Wallbox et V2C. Dès ${from} TTC, stock affiché.`,
     intro: [
-      "Avec 7,4 kW, une batterie de 50 kWh se recharge en 7 heures environ, soit une nuit. C'est la puissance maximale en monophasé, l'alimentation de la plupart des logements.",
+      "Avec 7,4 kW, une batterie de 50 kWh se recharge en 7 h 30 environ, soit une nuit. C'est la puissance maximale en monophasé, l'alimentation de la plupart des logements.",
       "Cette page réunit les bornes prévues pour 7,4 kW et celles qui se règlent en monophasé ou en triphasé : elles restent utilisables si vous changez d'alimentation plus tard.",
     ],
     guide: {
@@ -234,7 +234,7 @@ export const SELECTIONS: Selection[] = [
     metaDescription: ({ from }) =>
       `Bornes de recharge 11 kW pour maison en triphasé : la puissance acceptée par beaucoup de voitures récentes. Modèles comparés, dès ${from} TTC, stock affiché.`,
     intro: [
-      "Beaucoup de voitures électriques récentes acceptent 11 kW au maximum en courant alternatif. Une borne de 11 kW utilise alors tout leur chargeur : une batterie de 50 kWh se recharge en 4 h 30 environ.",
+      "Beaucoup de voitures électriques récentes acceptent 11 kW au maximum en courant alternatif. Une borne de 11 kW utilise alors tout leur chargeur : une batterie de 50 kWh se recharge en 5 heures environ.",
       "Il faut une alimentation triphasée. Cette page réunit les bornes de 11 kW et celles dont la fiche prévoit un réglage à 11 kW.",
     ],
     guide: {
@@ -273,7 +273,7 @@ export const SELECTIONS: Selection[] = [
       ],
     },
     faq: [
-      { question: "En combien de temps une borne 22 kW recharge-t-elle une voiture ?", answer: "Une batterie de 50 kWh demande un peu plus de 2 heures si la voiture accepte 22 kW, et environ 4 h 30 si elle est limitée à 11 kW." },
+      { question: "En combien de temps une borne 22 kW recharge-t-elle une voiture ?", answer: "Une batterie de 50 kWh demande environ 2 h 30 si la voiture accepte 22 kW, et environ 5 heures si elle est limitée à 11 kW." },
       { question: "Une borne 22 kW fonctionne-t-elle en monophasé ?", answer: "Les modèles « 7,4 à 22 kW » et la Teltonika EVC3 22 kW fonctionnent aussi en monophasé, jusqu'à 7,4 kW. La V2C Trydan 22 kW est réservée au triphasé." },
     ],
     guideSlugs: ["borne-de-recharge-22-kw", "difference-borne-monophasee-triphasee", "partage-de-puissance-bornes-recharge"],
