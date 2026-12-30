@@ -248,8 +248,8 @@ export async function getProductsByCategorySlug(slug: string): Promise<ProductDT
 }
 
 /**
- * Vente additionnelle. Un accessoire signé par un fabricant de bornes (module
- * Linky Wallbox, par exemple) ne fonctionne qu'avec ses propres bornes : on ne
+ * Vente additionnelle. Un accessoire signé par un fabricant de bornes (tore
+ * Teltonika, par exemple) ne fonctionne qu'avec ses propres bornes : on ne
  * le propose que sur la même marque. Les autres accessoires sont universels.
  * Sur une fiche accessoire, on propose les bornes compatibles de la marque.
  */
