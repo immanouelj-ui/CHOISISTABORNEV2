@@ -6,6 +6,7 @@ import { createStripePaymentIntent } from "@/lib/stripe";
 import { getRelay } from "@/lib/chronopost";
 import { relayAddress } from "@/lib/relay";
 import { COLOR_OPTION, OPTION_GROUP, facadeColors, nameWithColor } from "@/lib/options";
+import { parseSiret, parseVatNumber } from "@/lib/business-id";
 import { availableStock } from "@/lib/stock";
 import { DELIVERY_MODES, PICKUP_MAX_ITEMS, shippingCostFor } from "@/lib/shipping";
 
@@ -34,6 +35,12 @@ export async function POST(request: Request) {
     const billingPostalCode = sameBilling ? shippingPostalCode : clean(body.billingPostalCode);
     const billingCity = sameBilling ? shippingCity : clean(body.billingCity);
     const billingAddress = `${billingLine1}, ${billingPostalCode} ${billingCity}, France`;
+    const isB2B = body.isB2B === true;
+    const companyName = isB2B ? clean(body.companyName).slice(0, 200) : null;
+    const siret = isB2B ? parseSiret(clean(body.siret)) : null;
+    const vatInput = isB2B ? clean(body.vatNumber) : "";
+    const vatNumber = siret && vatInput ? parseVatNumber(vatInput, siret) : null;
+    const purchaseOrder = isB2B ? clean(body.purchaseOrder).slice(0, 60) || null : null;
     const requestedUserId = clean(body.userId) || null;
     const items = Array.isArray(body.items) ? body.items : [];
 
@@ -42,6 +49,13 @@ export async function POST(request: Request) {
     }
     if (!name || !shippingLine1 || !shippingPostalCode || !shippingCity || items.length === 0) {
       return NextResponse.json({ error: "Informations client ou panier incomplets." }, { status: 400 });
+    }
+
+    if (isB2B && (!companyName || !siret)) {
+      return NextResponse.json({ error: "Indiquez le nom de votre société et un SIRET valide (14 chiffres)." }, { status: 400 });
+    }
+    if (vatInput && !vatNumber) {
+      return NextResponse.json({ error: "Le numéro de TVA ne correspond pas à votre SIRET. Corrigez-le ou laissez le champ vide." }, { status: 400 });
     }
 
     if (deliveryMode === "pickup" && (!/^[A-Za-z0-9]{1,20}$/.test(relayId) || !phone)) {
@@ -174,6 +188,11 @@ export async function POST(request: Request) {
         customerEmail: email,
         customerName: name,
         customerPhone: phone,
+        isB2B,
+        companyName,
+        siret,
+        vatNumber,
+        purchaseOrder,
         shippingAddress,
         billingAddress,
         carrier,

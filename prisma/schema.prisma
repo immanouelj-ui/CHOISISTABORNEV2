@@ -249,6 +249,8 @@ model Order {
   vatNumber             String?
   shippingAddress       String
   billingAddress        String
+  /// N° de bon de commande du client professionnel, à reprendre sur sa facture.
+  purchaseOrder         String?
   carrier               String?  @default("Chronopost / Geodis IRVE")
   trackingNumber        String?
   installationRequested Boolean  @default(false)
@@ -260,8 +262,26 @@ model Order {
   items    OrderItem[]
   payments Payment[]
   returns  ReturnRequest[]
+  invoice  Invoice?
 
   @@map("orders")
+}
+
+/// Facture émise une seule fois par commande payée. Jamais modifiée ni supprimée ensuite.
+model Invoice {
+  id       String   @id
+  number   String   @unique
+  year     Int
+  sequence Int
+  orderId  String   @unique
+  /// Copie figée du vendeur, du client et des montants (InvoiceData, lib/invoice.ts).
+  data     Json
+  issuedAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([year, sequence])
+  @@map("invoices")
 }
 
 model OrderItem {

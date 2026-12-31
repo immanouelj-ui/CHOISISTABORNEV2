@@ -38,7 +38,7 @@ const ADVANTAGES = [
   "Devis gratuit et sans engagement",
   "Intervention en maison, appartement, copropriété ou entreprise",
   "Éligibilité aux aides à l'installation lorsque votre situation le permet",
-  "Suivi de votre demande directement depuis votre espace client",
+  "Réponse par téléphone ou par e-mail pour préciser votre projet",
 ];
 
 const FAQ = [
