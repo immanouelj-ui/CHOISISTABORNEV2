@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { getAdminStatus } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { CABLE_CATEGORY, CABLE_TYPES } from "@/lib/cables";
 import { CONNECTORS, IMAGE_SLOTS, PHASES, formBool, formNumber, formText, isAllowedImage } from "@/lib/product-form";
 import { firstFree, internalReference, priceWithoutVat, productSlug, slugify } from "@/lib/product-ids";
 
@@ -54,8 +55,12 @@ export async function POST(request: Request) {
       const same = await prisma.product.findUnique({ where: { reference: manufacturerReference }, select: { name: true } });
       if (same) return refuse(`Cette référence du fabricant est déjà utilisée par « ${same.name} ».`, 409);
     }
-    const category = await prisma.category.findUnique({ where: { id: formText(form, "categoryId") }, select: { id: true } });
+    const category = await prisma.category.findUnique({ where: { id: formText(form, "categoryId") }, select: { id: true, slug: true } });
     if (!category) return refuse("Choisis une catégorie.");
+    const isCable = !isCharger && category.slug === CABLE_CATEGORY;
+    const cableType = isCable ? CABLE_TYPES.find((t) => t.id === formText(form, "cableType")) : undefined;
+    const cableLength = formNumber(form, "cableLengthMeters");
+    if (isCable && (!cableType || !cableLength)) return refuse("Indique le type et la longueur du câble.");
     const brand = await resolveBrand(form);
     if (!brand) return refuse("Choisis une marque.");
 
@@ -86,9 +91,9 @@ export async function POST(request: Request) {
             inStock: true,
             isActive: publish,
             leadTimeDays: Math.round(formNumber(form, "leadTimeDays") ?? 5),
-            powerKw,
-            ...(isCharger ? { phaseType, connectorType } : {}),
-            cableLengthMeters: isCharger && connectorType === "ATTACHED_CABLE" ? formNumber(form, "cableLengthMeters") : null,
+            powerKw: cableType?.powerKw ?? powerKw,
+            ...(isCharger ? { phaseType, connectorType } : cableType ? { phaseType: cableType.phaseType } : {}),
+            cableLengthMeters: isCable || (isCharger && connectorType === "ATTACHED_CABLE") ? cableLength : null,
             hasWifi: isCharger && formBool(form, "hasWifi"),
             has4G: isCharger && formBool(form, "has4G"),
             hasRfid: isCharger && formBool(form, "hasRfid"),

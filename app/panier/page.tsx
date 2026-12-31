@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { useCartStore, cartTotal, lineKey } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/types";
 import { FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, SHIPPING_FEES, shippingCostFor } from "@/lib/shipping";
+import CartCableOffer from "@/components/cables/CartCableOffer";
 import CartNotices from "@/components/cart/CartNotices";
 import QuantityStepper from "@/components/cart/QuantityStepper";
 import { useCartStock } from "@/components/cart/useCartStock";
@@ -57,6 +58,7 @@ export default function PanierPage() {
                 </div>
               ))}
 
+              <CartCableOffer />
               <CartInstallCrossSell productId={lines[0]?.productId} productName={lines[0]?.name} />
             </div>
 

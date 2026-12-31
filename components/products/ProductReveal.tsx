@@ -4,12 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, RotateCcw, ShieldCheck, Truck, Wrench } from "lucide-react";
+import { AlertTriangle, Cable, RotateCcw, ShieldCheck, Truck, Wrench } from "lucide-react";
 import type { ProductDTO } from "@/lib/types";
 import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { COLOR_OPTION, COLOR_SWATCHES, ILLUSTRATED_COLORS, colorPhoto } from "@/lib/options";
+import CablePicker from "@/components/cables/CablePicker";
+import { CABLE_GUIDE, cableLine, needsCable, type CableOption } from "@/lib/cables";
 import { variantOptions, type VariantChoice } from "@/lib/variants";
 import { shippingDelay } from "@/lib/highlight";
 import { stockLabel, stockTone } from "@/lib/stock";
@@ -21,11 +23,13 @@ import PaymentBadges from "@/components/checkout/PaymentBadges";
  * En-tête de fiche produit : photo à gauche, prix et achat à droite, visibles
  * sans scroller. (Avant : photo plein écran avec le prix sous le pli.)
  */
-export default function ProductReveal({ product, variants = [] }: { product: ProductDTO; variants?: VariantChoice[] }) {
+export default function ProductReveal({ product, variants = [], cables = [] }: { product: ProductDTO; variants?: VariantChoice[]; cables?: CableOption[] }) {
   const addItem = useCartStore((s) => s.addItem);
   const router = useRouter();
   const [color, setColor] = useState(product.colors[0]);
   const [active, setActive] = useState(0);
+  const [cableId, setCableId] = useState("");
+  const cable = cables.find((c) => c.id === cableId);
 
   const sorted = [...product.images].sort((a, b) => (a.kind === "main" ? -1 : b.kind === "main" ? 1 : 0));
   // La photo principale suit la couleur choisie, quand cette façade a une photo.
@@ -60,7 +64,7 @@ export default function ProductReveal({ product, variants = [] }: { product: Pro
     };
   }, [showBar]);
 
-  const freeShipping = product.price >= FREE_SHIPPING_FROM;
+  const freeShipping = product.price + (cable?.price ?? 0) >= FREE_SHIPPING_FROM;
 
   const addToCart = (openDrawer = true) => {
     addItem({
@@ -73,6 +77,7 @@ export default function ProductReveal({ product, variants = [] }: { product: Pro
       stock: product.stock,
       ...(color ? { color } : {}),
     }, 1, openDrawer);
+    if (cable) addItem(cableLine(cable), 1, openDrawer);
   };
 
   const buyNow = () => {
@@ -192,6 +197,13 @@ export default function ProductReveal({ product, variants = [] }: { product: Pro
             </fieldset>
           )}
 
+          {inStock && cables.length > 0 && <CablePicker cables={cables} selected={cableId} onSelect={setCableId} />}
+          {cable && (
+            <p aria-live="polite" className="mt-4 flex items-baseline justify-between text-sm text-paper">
+              Total avec le câble <strong className="font-display text-xl font-semibold">{formatPrice(product.price + cable.price)}</strong>
+            </p>
+          )}
+
           <div ref={buyRef} className="mt-6 flex flex-col gap-3">
             {inStock ? (
               <>
@@ -211,6 +223,17 @@ export default function ProductReveal({ product, variants = [] }: { product: Pro
             </li>
             <li className="flex items-start gap-3"><RotateCcw size={18} className="mt-0.5 shrink-0 text-charge" /> {WITHDRAWAL_DAYS} jours pour changer d&apos;avis après la livraison</li>
             <li className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-charge" /> Garantie légale de conformité de 2 ans</li>
+            {needsCable(product) && cables.length === 0 && (
+              <li className="flex items-start gap-3">
+                <Cable size={18} className="mt-0.5 shrink-0 text-charge" />
+                <span>
+                  Câble de recharge Type 2 non fourni :{" "}
+                  <Link href={CABLE_GUIDE} className="font-medium text-charge underline-offset-4 hover:underline">
+                    lequel choisir
+                  </Link>
+                </span>
+              </li>
+            )}
             {isCharger && (
               <li className="flex items-start gap-3">
                 <Wrench size={18} className="mt-0.5 shrink-0 text-charge" />
@@ -230,7 +253,7 @@ export default function ProductReveal({ product, variants = [] }: { product: Pro
           {...inertWhen(!showBar)}
           className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-ink-soft px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,26,63,0.08)] transition-transform duration-500 ease-premium lg:hidden ${showBar ? "translate-y-0" : "translate-y-full"}`}
         >
-          <span className="font-display text-xl font-semibold text-paper">{formatPrice(product.price)}</span>
+          <span className="font-display text-xl font-semibold text-paper">{formatPrice(product.price + (cable?.price ?? 0))}</span>
           <Button onClick={() => addToCart()}>Ajouter au panier</Button>
         </div>
       )}

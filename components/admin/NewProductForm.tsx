@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import { Check, Field, NumberField, Section, Select, TextArea } from "@/components/admin/fields";
+import { CABLE_CATEGORY, CABLE_TYPES } from "@/lib/cables";
 import { CONNECTORS, IMAGE_SLOTS, PHASES, PRODUCT_TYPES } from "@/lib/product-form";
 import { internalReference, priceWithoutVat, productSlug } from "@/lib/product-ids";
 
@@ -29,6 +30,7 @@ export default function NewProductForm({ brands, categories }: { brands: Option[
 
   const brand = brandId === NEW_BRAND ? newBrand : brands.find((b) => b.id === brandId)?.name ?? "";
   const ready = Boolean(name.trim() && brand.trim());
+  const isCable = type === "ACCESSORY" && categories.find((c) => c.id === categoryId)?.slug === CABLE_CATEGORY;
   const priceTTC = Number(price);
   const input = "w-full rounded-xl border border-line bg-ink px-4 py-3 text-base outline-none focus:border-charge";
   const onBusyChange = (busy: boolean) => setUploads((n) => n + (busy ? 1 : -1));
@@ -142,6 +144,15 @@ export default function NewProductForm({ brands, categories }: { brands: Option[
             <Check name="hasRfid" label="Badge RFID" />
             <Check name="hasDynamicLoad" label="Gestion dynamique" />
             <Check name="hasSolarMode" label="Mode solaire" />
+          </div>
+        </Section>
+      )}
+
+      {isCable && (
+        <Section title="Le câble" hint="Recopie l'étiquette du câble. Il sera proposé tout seul avec les bornes à prise.">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Select name="cableType" label="Type de câble" options={CABLE_TYPES.map((t) => [t.id, t.label])} placeholder="Choisir" required />
+            <NumberField name="cableLengthMeters" label="Longueur (m)" step="0.1" min="0.1" required />
           </div>
         </Section>
       )}

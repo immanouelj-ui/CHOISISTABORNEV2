@@ -96,6 +96,11 @@ const TOPICS: { title: string; match: RegExp; answer: string }[] = [
     answer: "Le crédit d'impôt pour les bornes s'est arrêté le 31 décembre 2025. La TVA à 5,5 % peut s'appliquer quand un professionnel fournit et pose la borne, sous conditions. Une borne achetée seule reste à 20 %. Tout est expliqué dans [notre guide des aides](/guides/aides-et-primes-borne-de-recharge).",
   },
   {
+    title: "Câble de recharge",
+    match: /^(?!.* (bloqu\w*|coince\w*|linky|tic) ).* cables? /,
+    answer: "Nos bornes à prise T2S sont livrées sans câble : il vous faut un câble Type 2, celui de la voiture ou un câble acheté à part. Un câble triphasé 32 A convient aussi à une borne monophasée. La V2C Trydan existe en version avec câble de 5 m fixé à la borne. [Notre guide](/guides/cable-de-recharge-type-2) vous aide à choisir.",
+  },
+  {
     title: "Linky, charge dynamique et heures creuses",
     match: / (linky|tic|delestage|heures creuses|charge dynamique) /,
     answer: "Un module Linky permet à la borne d'adapter sa puissance à la consommation du logement. Il est intégré aux bornes Legrand et Schneider. La Hager Witty One se choisit avec ou sans sa carte Linky (TIC). Les bornes Wallbox et V2C n'en ont pas, et nous ne vendons pas de module Linky séparé. Les bornes Teltonika EVC3 n'utilisent pas Linky : elles mesurent la consommation avec un [tore de délestage](/produits/tore-delestage-teltonika-evc3), en option.",

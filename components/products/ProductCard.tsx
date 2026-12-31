@@ -8,6 +8,7 @@ import { Check, ShoppingBag } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import type { ProductDTO } from "@/lib/types";
 import { connectivityLabel, formatPrice, phaseLabel } from "@/lib/types";
+import { decimal, isCable } from "@/lib/cables";
 import { COLOR_SWATCHES, cardPhoto } from "@/lib/options";
 import { stockLabel, stockTone } from "@/lib/stock";
 import { useCartStore } from "@/lib/cart-store";
@@ -21,7 +22,9 @@ export default function ProductCard({ product }: { product: ProductDTO }) {
   const others = product.images.filter((i) => i.url !== photo?.url);
   const secondary = others.find((i) => i.kind === "detail") ?? others.find((i) => i !== main);
   const tone = stockTone(product.stock);
-  const specs = product.powerKw
+  const specs = isCable(product)
+    ? [`${decimal(product.cableLengthMeters!)} m`, `${decimal(product.powerKw!)} kW`, phaseLabel[product.phase]].join(" · ")
+    : product.powerKw
     ? [`${String(product.powerKw).replace(".", ",")} kW`, phaseLabel[product.phase], product.connectivity !== "none" && connectivityLabel[product.connectivity]].filter(Boolean).join(" · ")
     : "";
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGsapContext } from "@/components/animations/useGsapContext";
+import { decimal, isCable } from "@/lib/cables";
 import type { ProductDTO } from "@/lib/types";
 import { connectivityLabel, phaseLabel } from "@/lib/types";
 import { ButtonLink } from "@/components/ui/Button";
@@ -57,6 +58,13 @@ export default function ProductGallery({ product }: { product: ProductDTO }) {
           { label: "Raccordement au véhicule", value: connector },
         ]
       : [
+          ...(isCable(product)
+            ? [
+                { label: "Longueur", value: `${decimal(product.cableLengthMeters!)} m` },
+                { label: "Puissance maximale", value: `${decimal(product.powerKw!)} kW` },
+                { label: "Alimentation", value: phaseLabel[product.phase] ?? product.phase },
+              ]
+            : []),
           { label: "Marque", value: product.brand.name },
           { label: "Référence", value: product.reference },
           { label: "Disponibilité", value: stockLabel(product.stock) },
