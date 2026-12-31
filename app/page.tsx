@@ -40,6 +40,11 @@ const univers = [
     description: "Bornes avec badge RFID, 4G et supervision pour plusieurs utilisateurs.",
   },
   {
+    title: "Câbles de recharge",
+    slug: "cables-de-recharge",
+    description: "Câbles Type 2 pour brancher la voiture à une borne à prise.",
+  },
+  {
     title: "Ranger son câble",
     slug: "enrouleurs-cable-recharge",
     description: "Enrouleurs, supports muraux et organiseurs pour câble de recharge.",

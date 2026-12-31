@@ -7,7 +7,8 @@ import ProductReveal from "@/components/products/ProductReveal";
 import ProductGallery from "@/components/products/ProductGallery";
 import ProductGrid from "@/components/products/ProductGrid";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
-import { getCrossSellProducts, getProductBySlug, getProductVariants, getRelatedProducts } from "@/lib/products";
+import { isCable } from "@/lib/cables";
+import { getCablesForCharger, getCrossSellProducts, getProductBySlug, getProductVariants, getRelatedProducts } from "@/lib/products";
 import { isInternalReference } from "@/lib/product-ids";
 import { SITE_URL } from "@/lib/site";
 import { WITHDRAWAL_DAYS, shippingCostFor } from "@/lib/shipping";
@@ -43,10 +44,11 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const product = await getProductBySlug(params.slug);
   if (!product) notFound();
 
-  const [related, crossSell, variants] = await Promise.all([
+  const [related, crossSell, variants, cables] = await Promise.all([
     getRelatedProducts(product, 4),
     getCrossSellProducts(product, 4),
     getProductVariants(product.slug),
+    getCablesForCharger(product),
   ]);
   const relatedIds = new Set(related.map((p) => p.id));
   const completeYourSetup = crossSell.filter((p) => !relatedIds.has(p.id));
@@ -112,21 +114,23 @@ export default async function ProductPage({ params }: { params: { slug: string }
           <Breadcrumbs items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { label: c.label } : c))} />
         </div>
       </div>
-      <ProductReveal key={product.id} product={product} variants={variants} />
+      <ProductReveal key={product.id} product={product} variants={variants} cables={cables} />
       <ProductGallery product={product} />
       {isCharger && product.brand.slug === HIGHLIGHTED_BRAND && <TeltonikaStory />}
       {isCharger && product.brand.slug === "v2c" && <TrydanStory hasCable={product.connectorType === "ATTACHED_CABLE"} />}
 
       {completeYourSetup.length > 0 && (
-        <section className="bg-ink px-6 pt-24 md:px-12" aria-label={isCharger ? "Compléter votre installation" : "Borne compatible"}>
+        <section className="bg-ink px-6 pt-24 md:px-12" aria-label={isCharger ? "Compléter votre installation" : isCable(product) ? "Bornes compatibles" : "Borne compatible"}>
           <div className="mx-auto max-w-content">
             <h2 className="mb-3 font-display text-display-3 font-semibold text-paper">
-              {isCharger ? "Complétez votre installation" : "Borne compatible"}
+              {isCharger ? "Complétez votre installation" : isCable(product) ? "Bornes compatibles" : "Borne compatible"}
             </h2>
             <p className="mb-10 max-w-xl text-sm text-paper/60">
               {isCharger
                 ? "Les accessoires compatibles avec cette borne."
-                : "Cet accessoire fonctionne avec la borne ci-dessous."}
+                : isCable(product)
+                  ? "Ces bornes ont une prise Type 2 : ce câble s'y branche."
+                  : "Cet accessoire fonctionne avec la borne ci-dessous."}
             </p>
             <ProductGrid products={completeYourSetup} />
           </div>

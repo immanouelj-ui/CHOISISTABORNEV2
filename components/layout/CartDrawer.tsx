@@ -8,6 +8,7 @@ import { useCartStore, cartTotal, lineKey } from "@/lib/cart-store";
 import { FREE_SHIPPING_FROM } from "@/lib/shipping";
 import { inertWhen } from "@/lib/inert";
 import { formatPrice } from "@/lib/types";
+import CartCableOffer from "@/components/cables/CartCableOffer";
 import CartNotices from "@/components/cart/CartNotices";
 import QuantityStepper from "@/components/cart/QuantityStepper";
 import { useCartStock } from "@/components/cart/useCartStock";
@@ -129,6 +130,7 @@ export default function CartDrawer() {
                   </div>
                 </div>
               ))}
+              <CartCableOffer active={isOpen} />
             </div>
 
             <div className="shrink-0 border-t border-line bg-ink-soft px-6 py-6">

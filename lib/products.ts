@@ -3,6 +3,7 @@ import { OPTION_GROUP, facadeColors } from "@/lib/options";
 import { highlightedFirst } from "@/lib/highlight";
 import { availableStock } from "@/lib/stock";
 import { variantGroup, type VariantChoice } from "@/lib/variants";
+import { CABLE_CATEGORY, cableOptions, isCable, needsCable, powerWithCable, type CableOption } from "@/lib/cables";
 import type { ProductDTO } from "@/lib/types";
 
 const include = {
@@ -189,6 +190,8 @@ export async function getFilteredProducts(
 
   if (filters.minPower) {
     where.powerKw = { gte: filters.minPower };
+    // Un câble a aussi une puissance : ce filtre ne cherche que des bornes.
+    where.productType = "CHARGER";
   }
 
   if (filters.maxPrice) {
@@ -267,8 +270,13 @@ export async function getProductsByCategorySlug(slug: string): Promise<ProductDT
  * Teltonika, par exemple) ne fonctionne qu'avec ses propres bornes : on ne
  * le propose que sur la même marque. Les autres accessoires sont universels.
  * Sur une fiche accessoire, on propose les bornes compatibles de la marque.
+ * Les câbles suivent leur propre règle : ils vont avec toute borne à prise, quelle que soit la marque.
  */
 export async function getCrossSellProducts(product: ProductDTO, limit = 4): Promise<ProductDTO[]> {
+  if (isCable(product)) {
+    const chargers = await getAllProducts();
+    return highlightedFirst(chargers.filter((c) => needsCable(c) && c.stock > 0 && powerWithCable(c, product) > 0)).slice(0, limit);
+  }
   const items = await prisma.product.findMany({
     where:
       product.productType === "ACCESSORY"
@@ -276,6 +284,8 @@ export async function getCrossSellProducts(product: ProductDTO, limit = 4): Prom
         : {
             isActive: true,
             productType: "ACCESSORY",
+            // Proposés à part, à côté du bouton d'achat.
+            category: { slug: { not: CABLE_CATEGORY } },
             NOT: { id: product.id },
             OR: [{ brandId: product.brand.id }, { brand: { products: { none: { productType: "CHARGER" } } } }],
           },
@@ -284,6 +294,27 @@ export async function getCrossSellProducts(product: ProductDTO, limit = 4): Prom
     orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
   });
   return items.map((item) => toProductDTO(item as PrismaProduct));
+}
+
+async function getCables(): Promise<ProductDTO[]> {
+  const cables = await prisma.product.findMany({
+    where: { isActive: true, productType: "ACCESSORY", category: { slug: CABLE_CATEGORY } },
+    include,
+  });
+  return cables.map((cable) => toProductDTO(cable as PrismaProduct));
+}
+
+/** Câbles en stock qui vont avec cette borne ; aucun si elle a déjà un câble attaché. */
+export async function getCablesForCharger(product: ProductDTO): Promise<CableOption[]> {
+  return needsCable(product) ? cableOptions([product], await getCables()) : [];
+}
+
+/** Câbles à proposer pour les articles d'un panier. */
+export async function getCablesForCart(ids: string[]): Promise<CableOption[]> {
+  const items = (await prisma.product.findMany({ where: { id: { in: ids }, isActive: true }, include })).map((p) => toProductDTO(p as PrismaProduct));
+  const chargers = items.filter(needsCable);
+  if (chargers.length === 0 || items.some((p) => p.category.slug === CABLE_CATEGORY)) return [];
+  return cableOptions(chargers, await getCables());
 }
 
 /** Bornes en stock à proposer sous un guide : modèles partagés pour les sujets pro, résidentiels sinon. */
