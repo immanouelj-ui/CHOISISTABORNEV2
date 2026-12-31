@@ -162,7 +162,7 @@ export default function ProductReveal({ product, variants = [] }: { product: Pro
               {stockLabel(product.stock)}
             </p>
             <p className="mt-1 pl-4 text-sm text-fog">
-              {inStock ? shippingDelay(product.brand.slug, product.leadTimeDays) : "Contactez-nous pour connaître la date de retour en stock."}
+              {inStock ? shippingDelay(product.leadTimeDays) : "Contactez-nous pour connaître la date de retour en stock."}
             </p>
           </div>
 

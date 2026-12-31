@@ -1,6 +1,6 @@
 import TeltonikaStory from "@/components/products/TeltonikaStory";
 import TrydanStory from "@/components/products/TrydanStory";
-import { HIGHLIGHTED_BRAND } from "@/lib/highlight";
+import { HIGHLIGHTED_BRAND, deliveryTimeJsonLd } from "@/lib/highlight";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductReveal from "@/components/products/ProductReveal";
@@ -51,6 +51,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const relatedIds = new Set(related.map((p) => p.id));
   const completeYourSetup = crossSell.filter((p) => !relatedIds.has(p.id));
   const isCharger = product.productType === "CHARGER";
+  const available = product.inStock && product.stock > 0;
 
   const crumbs = [
     { label: "Accueil", href: "/" },
@@ -77,8 +78,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
         priceCurrency: "EUR",
         price: product.price,
         itemCondition: "https://schema.org/NewCondition",
-        availability:
-          product.inStock && product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        availability: available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
         url: `${SITE_URL}/produits/${product.slug}`,
         seller: { "@type": "Organization", name: "CHOISISTABORNE" },
         shippingDetails: {
@@ -86,6 +86,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
           // Le tarif à domicile : Google ne doit jamais annoncer moins que le prix payé.
           shippingRate: { "@type": "MonetaryAmount", value: shippingCostFor(product.price, "home"), currency: "EUR" },
           shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" },
+          // En rupture, la fiche n'annonce aucun délai : Google non plus.
+          deliveryTime: available ? deliveryTimeJsonLd(product.leadTimeDays) : undefined,
         },
         hasMerchantReturnPolicy: {
           "@type": "MerchantReturnPolicy",
