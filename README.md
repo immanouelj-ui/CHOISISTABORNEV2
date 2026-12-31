@@ -46,6 +46,13 @@ Complétez `lib/company.ts` (raison sociale, SIRET, adresse, téléphone, e-mail
 obligatoires et alimentent toutes les pages légales, le pied de page et les e-mails. Renseignez aussi
 `ADMIN_NOTIFICATION_EMAIL` pour être prévenu des ventes, devis et messages.
 
+## Demandes d'avis Google
+
+Chaque jour, `/api/cron/avis` (tâche planifiée dans `vercel.json`) écrit une seule fois à **chaque** client dont la
+commande est expédiée depuis 10 à 30 jours. Rien ne part sans `COMPANY.googleReviewUrl` (`lib/company.ts`) et
+`CRON_SECRET`. Google interdit les récompenses et le tri des clients contents : ne pas ajouter de filtre sur la satisfaction.
+Si un client refuse cet e-mail, renseignez `reviewRequestedAt` sur sa commande.
+
 ## Stripe — configuration
 
 Les clés Stripe ne doivent **jamais** être commitées dans GitHub. Copiez `.env.example` vers `.env.local` et renseignez :

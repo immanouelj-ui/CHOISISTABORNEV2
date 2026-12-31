@@ -37,6 +37,11 @@ export const COMPANY = {
   /** Obligatoire : tout vendeur aux particuliers doit adhérer à un médiateur de la consommation. */
   mediatorName: "",
   mediatorUrl: "",
+  /**
+   * Lien « Obtenir plus d'avis » de la fiche Google de la société. Tant qu'il est
+   * vide, aucune demande d'avis ne part (voir lib/reviews.ts).
+   */
+  googleReviewUrl: "",
 };
 
 /**

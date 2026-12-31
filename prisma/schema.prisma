@@ -251,6 +251,8 @@ model Order {
   billingAddress        String
   carrier               String?  @default("Chronopost / Geodis IRVE")
   trackingNumber        String?
+  shippedAt             DateTime?
+  reviewRequestedAt     DateTime?
   installationRequested Boolean  @default(false)
   notes                 String?
   createdAt             DateTime @default(now())
