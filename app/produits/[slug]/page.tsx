@@ -87,7 +87,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
           shippingRate: { "@type": "MonetaryAmount", value: shippingCostFor(product.price, "home"), currency: "EUR" },
           shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" },
           // En rupture, la fiche n'annonce aucun délai : Google non plus.
-          deliveryTime: available ? deliveryTimeJsonLd(product.brand.slug, product.leadTimeDays) : undefined,
+          deliveryTime: available ? deliveryTimeJsonLd(product.leadTimeDays) : undefined,
         },
         hasMerchantReturnPolicy: {
           "@type": "MerchantReturnPolicy",

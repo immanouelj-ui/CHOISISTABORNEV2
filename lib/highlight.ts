@@ -9,24 +9,22 @@ export function highlightedFirst(products: ProductDTO[]): ProductDTO[] {
   return [...products].sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b)));
 }
 
-/** Teltonika : expédition sous 48 h et livraison le lendemain, délai donné par la boutique. Inconnu pour les autres marques. */
-const isNextDayDelivery = (brandSlug: string, leadTimeDays: number) => brandSlug === HIGHLIGHTED_BRAND && leadTimeDays === 2;
+/** Transport en Chrono 18, délai donné par la boutique : livraison le lendemain de l'expédition. */
+const TRANSIT_DAYS = 1;
 
 /** Délai affiché au client. */
-export function shippingDelay(brandSlug: string, leadTimeDays: number): string {
-  if (isNextDayDelivery(brandSlug, leadTimeDays)) {
-    return "Expédition sous 48 h (jours ouvrés), livraison le lendemain de l'expédition";
-  }
+export function shippingDelay(leadTimeDays: number): string {
   const s = leadTimeDays > 1 ? "s" : "";
-  return `Expédition estimée sous ${leadTimeDays} jour${s} ouvré${s}`;
+  const dispatch = leadTimeDays === 2 ? "Expédition sous 48 h (jours ouvrés)" : `Expédition estimée sous ${leadTimeDays} jour${s} ouvré${s}`;
+  return `${dispatch}, livraison le lendemain de l'expédition`;
 }
 
-/** Le même délai pour Google : préparation, puis transport seulement s'il est annoncé au client. */
-export function deliveryTimeJsonLd(brandSlug: string, leadTimeDays: number) {
+/** Le même délai pour Google : préparation, puis transport. */
+export function deliveryTimeJsonLd(leadTimeDays: number) {
   const days = (minValue: number, maxValue: number) => ({ "@type": "QuantitativeValue", minValue, maxValue, unitCode: "DAY" });
   return {
     "@type": "ShippingDeliveryTime",
     handlingTime: days(0, leadTimeDays),
-    transitTime: isNextDayDelivery(brandSlug, leadTimeDays) ? days(1, 1) : undefined,
+    transitTime: days(TRANSIT_DAYS, TRANSIT_DAYS),
   };
 }

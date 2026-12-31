@@ -173,7 +173,7 @@ function systemPrompt(catalog: CatalogProduct[]) {
     .map((p) =>
       [
         `### ${p.name}`,
-        `Lien : /produits/${p.slug} | Prix : ${formatPrice(p.priceTTC)} TTC | ${stockLabel(p.stock)}${p.stock > 0 ? ` | ${shippingDelay(p.brand.slug, p.leadTimeDays)}` : ""}`,
+        `Lien : /produits/${p.slug} | Prix : ${formatPrice(p.priceTTC)} TTC | ${stockLabel(p.stock)}${p.stock > 0 ? ` | ${shippingDelay(p.leadTimeDays)}` : ""}`,
         p.shortDescription,
         p.description.replace(/\s+/g, " "),
         ...p.specifications.map((s) => `- ${s.name} : ${s.value}`),
