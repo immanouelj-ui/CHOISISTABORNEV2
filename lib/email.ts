@@ -76,6 +76,40 @@ export async function sendWelcomeEmail(input: { to: string; name: string }) {
   await send({ to: input.to, subject: "Bienvenue chez CHOISISTABORNE", html });
 }
 
+export async function sendPasswordResetEmail(input: { to: string; url: string }) {
+  const html = emailLayout(`
+    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">Choisissez un nouveau mot de passe</h1>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Vous avez demandé à changer le mot de passe de votre compte CHOISISTABORNE.
+      Ce lien est valable 1 heure et ne sert qu'une fois.
+    </p>
+    <p style="margin: 28px 0;">
+      <a href="${escapeHtml(input.url)}" style="background: #121418; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 600;">
+        Choisir mon mot de passe
+      </a>
+    </p>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Vous n'avez rien demandé ? Ignorez cet e-mail : votre mot de passe ne change pas.
+    </p>
+  `);
+
+  await send({ to: input.to, subject: "Choisissez un nouveau mot de passe CHOISISTABORNE", html });
+}
+
+export async function sendPasswordChangedEmail(input: { to: string }) {
+  const html = emailLayout(`
+    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">Votre mot de passe a été changé</h1>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Le mot de passe de votre compte CHOISISTABORNE vient d'être modifié et vos autres appareils ont été déconnectés.
+    </p>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Ce n'était pas vous ? <a href="https://www.choisistaborne.fr/compte/mot-de-passe-oublie" style="color: #121418;">Choisissez tout de suite un autre mot de passe</a>.
+    </p>
+  `);
+
+  await send({ to: input.to, subject: "Votre mot de passe CHOISISTABORNE a été changé", html });
+}
+
 export async function sendQuoteRequestConfirmationEmail(input: {
   to: string;
   firstName: string;
