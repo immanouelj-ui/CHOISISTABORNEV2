@@ -4,6 +4,7 @@ import { requireAdminPage } from "@/lib/admin-auth";
 import { formatSiret } from "@/lib/business-id";
 import { ORDER_STATUS_LABELS } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
+import { formatParisDate } from "@/lib/returns";
 import { formatPrice } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,7 @@ export default async function AdminCommandesPage({ searchParams }: { searchParam
               </div>
               {order.returns.length > 0 && <p className="mt-3 text-sm text-amber-700">Demande de retour en cours ou passée ({order.returns.map((r) => r.reference).join(", ")}) : <Link href="/admin/retours" className="underline underline-offset-4">vérifie-la avant d&apos;expédier</Link>.</p>}
               {order.paymentStatus === "PAID" && <a href={`/api/factures/${order.id}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center text-sm text-charge underline underline-offset-4">Ouvrir la facture</a>}
+              {order.reviewRequestedAt && <p className="mt-3 text-sm text-paper/60">Avis Google demandé par e-mail le {formatParisDate(order.reviewRequestedAt)}.</p>}
               {order.paymentStatus === "PAID" && (order.status === "PAID" || order.status === "SHIPPED") && <ShippingControl id={order.id} trackingNumber={order.trackingNumber} customerEmail={order.customerEmail} refreshOnSave={!active.status} />}
             </div>
           ))}

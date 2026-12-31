@@ -1,3 +1,4 @@
+import { unstable_noStore as noStore } from "next/cache";
 import { Resend } from "resend";
 import { COMPANY, companyAddress } from "@/lib/company";
 import { formatSiret } from "@/lib/business-id";
@@ -43,6 +44,9 @@ async function send(input: { to: string; subject: string; html: string; replyTo?
   }
 
   try {
+    // Sans cela, Next garde en cache la réponse de Resend : un e-mail identique à un
+    // précédent serait annoncé comme envoyé alors qu'il ne part pas.
+    noStore();
     // Le SDK Resend renvoie ses erreurs au lieu de les lever.
     const { error } = await client.emails.send({
       from: FROM_ADDRESS,
@@ -76,6 +80,40 @@ export async function sendWelcomeEmail(input: { to: string; name: string }) {
   `);
 
   await send({ to: input.to, subject: "Bienvenue chez CHOISISTABORNE", html });
+}
+
+export async function sendPasswordResetEmail(input: { to: string; url: string }) {
+  const html = emailLayout(`
+    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">Choisissez un nouveau mot de passe</h1>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Vous avez demandé à changer le mot de passe de votre compte CHOISISTABORNE.
+      Ce lien est valable 1 heure et ne sert qu'une fois.
+    </p>
+    <p style="margin: 28px 0;">
+      <a href="${escapeHtml(input.url)}" style="background: #121418; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 600;">
+        Choisir mon mot de passe
+      </a>
+    </p>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Vous n'avez rien demandé ? Ignorez cet e-mail : votre mot de passe ne change pas.
+    </p>
+  `);
+
+  await send({ to: input.to, subject: "Choisissez un nouveau mot de passe CHOISISTABORNE", html });
+}
+
+export async function sendPasswordChangedEmail(input: { to: string }) {
+  const html = emailLayout(`
+    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">Votre mot de passe a été changé</h1>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Le mot de passe de votre compte CHOISISTABORNE vient d'être modifié et vos autres appareils ont été déconnectés.
+    </p>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Ce n'était pas vous ? <a href="https://www.choisistaborne.fr/compte/mot-de-passe-oublie" style="color: #121418;">Choisissez tout de suite un autre mot de passe</a>.
+    </p>
+  `);
+
+  await send({ to: input.to, subject: "Votre mot de passe CHOISISTABORNE a été changé", html });
 }
 
 export async function sendQuoteRequestConfirmationEmail(input: {
@@ -181,6 +219,38 @@ export async function sendShippingEmail(order: OrderForEmail, trackingNumbers: s
   return send({
     to: order.customerEmail,
     subject: isUpdate ? `Suivi de votre commande ${order.orderNumber}` : `Commande ${order.orderNumber} expédiée`,
+    html,
+    replyTo: COMPANY.email || undefined,
+  });
+}
+
+/** Demande d'avis Google, la même pour tous les clients. Renvoie true si l'e-mail est parti. */
+export async function sendReviewRequestEmail(order: OrderForEmail, reviewUrl: string) {
+  const html = emailLayout(`
+    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">Votre avis sur votre commande</h1>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Bonjour ${escapeHtml(order.customerName)}, nous avons expédié votre commande <strong>${escapeHtml(order.orderNumber)}</strong> il y a quelques jours :
+    </p>
+    <p style="font-size: 15px; line-height: 1.6;">${order.items.map((i) => `${escapeHtml(i.productName)} × ${i.quantity}`).join("<br>")}</p>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Si vous l'avez reçue, racontez votre expérience sur Google, avec ses points forts et ses points faibles. Votre avis aide les prochains clients à choisir et nous aide à progresser.
+    </p>
+    <p style="margin: 28px 0;">
+      <a href="${escapeHtml(reviewUrl)}" style="display: inline-block; background: #121418; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 600;">
+        Donner mon avis sur Google
+      </a>
+    </p>
+    <p style="font-size: 14px; line-height: 1.6;">
+      La fiche Google est au nom de ${escapeHtml(COMPANY.legalName)}, la société qui gère la boutique ${escapeHtml(COMPANY.brand)}.
+    </p>
+    <p style="font-size: 14px; line-height: 1.6;">
+      Colis non reçu ou problème avec le produit ? <a href="https://www.choisistaborne.fr/retours" style="color: #121418;">Signalez-le ici</a>, que vous laissiez un avis ou non.
+    </p>
+    <p style="font-size: 13px; line-height: 1.6; color: #6b7280;">Votre avis est libre et sans contrepartie. Nous ne vous enverrons pas de relance.</p>
+  `);
+  return send({
+    to: order.customerEmail,
+    subject: `Votre avis sur votre commande ${order.orderNumber}`,
     html,
     replyTo: COMPANY.email || undefined,
   });

@@ -253,6 +253,8 @@ model Order {
   purchaseOrder         String?
   carrier               String?  @default("Chronopost / Geodis IRVE")
   trackingNumber        String?
+  shippedAt             DateTime?
+  reviewRequestedAt     DateTime?
   installationRequested Boolean  @default(false)
   notes                 String?
   createdAt             DateTime @default(now())
@@ -490,4 +492,16 @@ model PrivateSetting {
   updatedAt DateTime @default(now())
 
   @@map("private_settings")
+}
+
+/// Liens « mot de passe oublié ». Le compte lui-même est dans auth.users (Supabase).
+model PasswordReset {
+  tokenHash String    @id
+  userId    String    @db.Uuid
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([userId, createdAt])
+  @@map("password_resets")
 }
