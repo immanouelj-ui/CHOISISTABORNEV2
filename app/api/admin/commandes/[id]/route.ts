@@ -21,11 +21,11 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   }
 
   try {
-    const before = await prisma.order.findUnique({ where: { id: params.id }, select: { status: true } });
+    const before = await prisma.order.findUnique({ where: { id: params.id }, select: { status: true, shippedAt: true } });
     // Une commande non payée ne doit jamais partir.
     const updated = await prisma.order.updateMany({
       where: { id: params.id, paymentStatus: "PAID", status: { in: ["PAID", "SHIPPED"] } },
-      data: { trackingNumber: numbers.join(", "), status: "SHIPPED", updatedAt: new Date() },
+      data: { trackingNumber: numbers.join(", "), status: "SHIPPED", shippedAt: before?.shippedAt ?? new Date(), updatedAt: new Date() },
     });
     if (updated.count === 0) return NextResponse.json({ error: "Seule une commande payée peut être expédiée." }, { status: 409 });
 
@@ -44,7 +44,7 @@ export async function DELETE(_request: Request, { params }: { params: { id: stri
   try {
     await prisma.order.updateMany({
       where: { id: params.id, status: "SHIPPED" },
-      data: { trackingNumber: null, status: "PAID", updatedAt: new Date() },
+      data: { trackingNumber: null, shippedAt: null, status: "PAID", updatedAt: new Date() },
     });
     return NextResponse.json({ ok: true });
   } catch (error) {
