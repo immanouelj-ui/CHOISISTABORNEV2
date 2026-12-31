@@ -18,6 +18,7 @@ import { stockLabel, stockTone } from "@/lib/stock";
 import { useCartStore } from "@/lib/cart-store";
 import { FREE_SHIPPING_FROM, SHIPPING_FEES, WITHDRAWAL_DAYS } from "@/lib/shipping";
 import PaymentBadges from "@/components/checkout/PaymentBadges";
+import StockAlertForm from "@/components/products/StockAlertForm";
 
 /**
  * En-tête de fiche produit : photo à gauche, prix et achat à droite, visibles
@@ -167,7 +168,7 @@ export default function ProductReveal({ product, variants = [], cables = [] }: {
               {stockLabel(product.stock)}
             </p>
             <p className="mt-1 pl-4 text-sm text-fog">
-              {inStock ? shippingDelay(product.leadTimeDays) : "Contactez-nous pour connaître la date de retour en stock."}
+              {inStock ? shippingDelay(product.leadTimeDays) : "Laissez votre e-mail ci-dessous : nous vous écrirons à son retour."}
             </p>
           </div>
 
@@ -211,7 +212,10 @@ export default function ProductReveal({ product, variants = [], cables = [] }: {
                 <Button onClick={buyNow} variant="secondary" size="lg" className="w-full">Acheter maintenant</Button>
               </>
             ) : (
-              <ButtonLink href="/contact" size="lg" className="w-full">Demander la disponibilité</ButtonLink>
+              <>
+                <StockAlertForm productId={product.id} />
+                <ButtonLink href="/contact" variant="secondary" size="lg" className="w-full">Nous poser une question</ButtonLink>
+              </>
             )}
           </div>
           <PaymentBadges className="mt-4" />

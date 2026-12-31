@@ -1,9 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { stockTone } from "@/lib/stock";
+import { notifiedText, stockTone } from "@/lib/stock";
 
-type Saved = { stock: number; inStock: boolean };
+export type Saved = { stock: number; inStock: boolean; waiting?: number };
 
 export default function StockEditor({ id, name, stock, inStock, onSaved }: Saved & {
   id: string;
@@ -37,7 +37,11 @@ export default function StockEditor({ id, name, stock, inStock, onSaved }: Saved
         return;
       }
       if ("stock" in body) setDraft(null);
-      onSaved(data, message(data));
+      let text = message(data);
+      if (data.notified > 0) text += ` ${notifiedText(data.notified)}`;
+      // Le produit est achetable mais des clients attendent encore : l'envoi a échoué.
+      if (data.waiting > 0 && data.isActive && data.inStock && data.stock > 0) text += " L'e-mail aux clients qui attendent n'est pas parti : coupe puis rouvre la vente pour réessayer.";
+      onSaved(data, text);
     } catch {
       setError("Pas de connexion. Rien n'a été enregistré.");
     } finally {

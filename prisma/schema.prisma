@@ -132,6 +132,7 @@ model Product {
   cartItems      CartItem[]
   orderItems     OrderItem[]
   installationRequests InstallationRequest[]
+  stockAlerts    StockAlert[]
 
   @@map("products")
 }
@@ -457,6 +458,20 @@ model ReturnRequest {
   @@index([orderId])
   @@index([email, createdAt])
   @@map("return_requests")
+}
+
+/// Client à prévenir quand un produit revient en stock. La ligne est effacée après l'e-mail.
+model StockAlert {
+  id        String   @id
+  productId String
+  email     String
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, email])
+  @@index([email])
+  @@map("stock_alerts")
 }
 
 model ContactMessage {

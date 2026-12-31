@@ -9,7 +9,7 @@ export const revalidate = 0;
 export default async function AdminCataloguePage({ searchParams }: { searchParams: { ajoute?: string } }) {
   await requireAdminPage();
   const products = await prisma.product.findMany({
-    include: { brand: true, category: true, images: { orderBy: { order: "asc" }, take: 1 } },
+    include: { brand: true, category: true, images: { orderBy: { order: "asc" }, take: 1 }, _count: { select: { stockAlerts: true } } },
     orderBy: { createdAt: "desc" },
   });
   const added = products.find((p) => p.id === searchParams.ajoute);
@@ -33,7 +33,7 @@ export default async function AdminCataloguePage({ searchParams }: { searchParam
         <CatalogueList
           products={products.map((p) => ({
             id: p.id, name: p.name, sku: p.sku, brand: p.brand.name, category: p.category.name,
-            priceTTC: p.priceTTC, stock: p.stock, inStock: p.inStock, isActive: p.isActive, image: p.images[0]?.url ?? null,
+            priceTTC: p.priceTTC, stock: p.stock, inStock: p.inStock, isActive: p.isActive, waiting: p._count.stockAlerts, image: p.images[0]?.url ?? null,
           }))}
         />
       </div>

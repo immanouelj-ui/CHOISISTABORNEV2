@@ -4,6 +4,7 @@ import { getAdminStatus } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { IMAGE_SLOTS, formBool, formNumber, formText, isAllowedImage } from "@/lib/product-form";
 import { priceWithoutVat, slugify } from "@/lib/product-ids";
+import { notifyBackInStock } from "@/lib/stock-alerts";
 
 export const runtime = "nodejs";
 
@@ -97,7 +98,9 @@ export async function POST(request: Request) {
       });
       return true;
     });
-    return back(saved ? "saved=1" : "error=stock");
+    if (!saved) return back("error=stock");
+    const { notified } = await notifyBackInStock(id);
+    return back(`saved=1${notified > 0 ? `&prevenus=${notified}` : ""}`);
   } catch (error) {
     const duplicate = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
     if (!duplicate) console.error("ADMIN_PRODUCT_UPDATE", error);

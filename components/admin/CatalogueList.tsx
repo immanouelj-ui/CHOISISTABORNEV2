@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import StockEditor from "@/components/admin/StockEditor";
+import StockEditor, { type Saved } from "@/components/admin/StockEditor";
 import { LOW_STOCK } from "@/lib/stock";
 
 export type CatalogueItem = {
@@ -16,6 +16,8 @@ export type CatalogueItem = {
   stock: number;
   inStock: boolean;
   isActive: boolean;
+  /** Clients à prévenir au retour en stock. */
+  waiting: number;
   image: string | null;
 };
 
@@ -42,8 +44,8 @@ export default function CatalogueList({ products }: { products: CatalogueItem[] 
     return test(p) && words.every((word) => haystack.includes(word));
   });
 
-  function update(item: CatalogueItem, next: { stock: number; inStock: boolean }, text?: string) {
-    setItems((list) => list.map((p) => (p.id === item.id ? { ...p, stock: next.stock, inStock: next.inStock } : p)));
+  function update(item: CatalogueItem, next: Saved, text?: string) {
+    setItems((list) => list.map((p) => (p.id === item.id ? { ...p, stock: next.stock, inStock: next.inStock, waiting: next.waiting ?? p.waiting } : p)));
     setMessage(text ? `${item.name} : ${text}` : "");
   }
 
@@ -86,6 +88,7 @@ export default function CatalogueList({ products }: { products: CatalogueItem[] 
                 <p className="font-medium leading-snug">{p.name}</p>
                 <p className="mt-1 break-words text-xs text-paper/60">{p.sku} · {p.category}</p>
                 {!p.isActive && <span className="mt-2 inline-block rounded-full bg-ink-raised px-2.5 py-1 text-xs font-medium">Brouillon, pas visible sur le site</span>}
+                {p.waiting > 0 && <span className="mt-2 block text-xs font-medium text-amber-700">{p.waiting > 1 ? `${p.waiting} clients attendent son retour` : "1 client attend son retour"}</span>}
               </div>
             </div>
             <p className="text-sm font-medium">{p.priceTTC.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}</p>

@@ -144,6 +144,59 @@ export async function sendQuoteRequestConfirmationEmail(input: {
   await send({ to: input.to, subject: "Votre demande de devis CHOISISTABORNE a bien été reçue", html });
 }
 
+/** Retour en stock, un e-mail par client. Renvoie le nombre d'e-mails acceptés, ou null si rien n'est parti. */
+export async function sendBackInStockEmails(
+  recipients: string[],
+  product: { name: string; slug: string; priceTTC: number },
+  idempotencyKey: string,
+): Promise<number | null> {
+  const client = getClient();
+  if (!client) {
+    console.warn("RESEND_API_KEY is not configured — back in stock emails skipped");
+    return null;
+  }
+  const html = emailLayout(`
+    <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">De nouveau en stock</h1>
+    <p style="font-size: 15px; line-height: 1.6;">
+      Bonjour, vous nous aviez demandé de vous prévenir : <strong>${escapeHtml(product.name)}</strong> est de nouveau disponible,
+      au prix de ${formatPrice(product.priceTTC)} TTC.
+    </p>
+    <p style="margin: 28px 0;">
+      <a href="https://www.choisistaborne.fr/produits/${encodeURIComponent(product.slug)}" style="display: inline-block; background: #121418; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 600;">
+        Voir le produit
+      </a>
+    </p>
+    <p style="font-size: 14px; line-height: 1.6; color: #6b7280;">
+      La quantité est limitée et cet e-mail ne réserve pas le produit. Votre adresse est maintenant effacée de la liste d'attente :
+      vous ne recevrez pas d'autre message à ce sujet.
+    </p>
+  `);
+
+  try {
+    noStore(); // Même raison que dans send().
+    const { data, error } = await client.batch.send(
+      recipients.map((to) => ({
+        from: FROM_ADDRESS,
+        to,
+        subject: `De nouveau en stock : ${product.name}`,
+        html,
+        replyTo: COMPANY.email || undefined,
+      })),
+      // Permissif : une adresse refusée ne bloque pas les autres clients.
+      { idempotencyKey, batchValidation: "permissive" },
+    );
+    if (error || !data) {
+      console.error("EMAIL_SEND_ERROR", "back in stock", error);
+      return null;
+    }
+    if (data.errors?.length) console.error("EMAIL_SEND_ERROR", "back in stock", data.errors);
+    return recipients.length - (data.errors?.length ?? 0);
+  } catch (error) {
+    console.error("EMAIL_SEND_ERROR", "back in stock", error);
+    return null;
+  }
+}
+
 type OrderForEmail = {
   orderNumber: string;
   customerName: string;
