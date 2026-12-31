@@ -41,7 +41,7 @@ export const COMPANY = {
    * Lien « Obtenir plus d'avis » de la fiche Google de la société. Tant qu'il est
    * vide, aucune demande d'avis ne part (voir lib/reviews.ts).
    */
-  googleReviewUrl: "",
+  googleReviewUrl: "https://search.google.com/local/writereview?placeid=ChIJQ_okxWpr5kcREKBv2MHYCd4",
 };
 
 /**
