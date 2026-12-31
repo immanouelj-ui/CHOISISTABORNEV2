@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAdminStatus } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { notifyBackInStock } from "@/lib/stock-alerts";
 
 export const runtime = "nodejs";
 
@@ -30,7 +31,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
             data: { inStock: body.data.inStock, updatedAt: new Date() },
           });
 
-    const product = await prisma.product.findUnique({ where: { id: params.id }, select: { stock: true, inStock: true } });
+    const product = await prisma.product.findUnique({ where: { id: params.id }, select: { stock: true, inStock: true, isActive: true } });
     if (!product) return NextResponse.json({ error: "Article introuvable." }, { status: 404 });
     if (count === 0) {
       return NextResponse.json(
@@ -38,7 +39,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
         { status: 409 },
       );
     }
-    return NextResponse.json(product);
+    return NextResponse.json({ ...product, ...(await notifyBackInStock(params.id)) });
   } catch (error) {
     console.error("ADMIN_STOCK_UPDATE", error);
     return NextResponse.json({ error: "Enregistrement impossible. Réessaie." }, { status: 500 });

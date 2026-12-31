@@ -4,6 +4,7 @@ import ImageUploadField from "@/components/admin/ImageUploadField";
 import { Check, Field, NumberField, Section, Select, TextArea } from "@/components/admin/fields";
 import { requireAdminPage } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { notifiedText } from "@/lib/stock";
 import { CONNECTORS, IMAGE_SLOTS, PHASES, PRODUCT_TYPES } from "@/lib/product-form";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ const ERRORS: Record<string, string> = {
 /** Garde la valeur actuelle dans la liste, même si elle n'est pas prévue. */
 const withCurrent = (options: string[][], value: string) => (options.some(([id]) => id === value) ? options : [...options, [value, value]]);
 
-export default async function EditProductPage({ params, searchParams }: { params: { id: string }; searchParams: { saved?: string; error?: string } }) {
+export default async function EditProductPage({ params, searchParams }: { params: { id: string }; searchParams: { saved?: string; error?: string; prevenus?: string } }) {
   await requireAdminPage();
   const [product, brands, categories] = await Promise.all([
     prisma.product.findUnique({ where: { id: params.id }, include: { images: { orderBy: { order: "asc" } } } }),
@@ -37,7 +38,7 @@ export default async function EditProductPage({ params, searchParams }: { params
         <p className="mb-8 mt-2 text-paper/60">
           {product.name}{product.isActive && <> · <Link href={`/produits/${product.slug}`} className="underline">Voir la page</Link></>}
         </p>
-        {searchParams.saved && <p role="status" className="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">C&apos;est enregistré.</p>}
+        {searchParams.saved && <p role="status" className="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">C&apos;est enregistré.{Number(searchParams.prevenus) > 0 && ` Retour en stock : ${notifiedText(Number(searchParams.prevenus))}`}</p>}
         {searchParams.error && <p role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{ERRORS[searchParams.error] ?? "Rien n'a été enregistré. Réessaie dans un instant."}</p>}
 
         {/* La clé remet les champs à jour avec les valeurs relues en base après un enregistrement. */}

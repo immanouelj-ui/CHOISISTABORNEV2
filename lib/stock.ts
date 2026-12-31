@@ -9,6 +9,9 @@ export function stockLabel(stock: number) {
   return stock <= LOW_STOCK ? `Seulement ${stock} en stock` : "En stock";
 }
 
+/** Clients prévenus par e-mail du retour en stock, pour l'administration. */
+export const notifiedText = (count: number) => (count > 1 ? `${count} clients prévenus par e-mail.` : "1 client prévenu par e-mail.");
+
 export const stockTone = (stock: number) =>
   stock <= 0
     ? { text: "text-fog", dot: "bg-fog" }
