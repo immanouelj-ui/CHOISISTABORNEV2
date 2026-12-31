@@ -294,9 +294,6 @@ export async function sendReviewRequestEmail(order: OrderForEmail, reviewUrl: st
       </a>
     </p>
     <p style="font-size: 14px; line-height: 1.6;">
-      La fiche Google est au nom de ${escapeHtml(COMPANY.legalName)}, la société qui gère la boutique ${escapeHtml(COMPANY.brand)}.
-    </p>
-    <p style="font-size: 14px; line-height: 1.6;">
       Colis non reçu ou problème avec le produit ? <a href="https://www.choisistaborne.fr/retours" style="color: #121418;">Signalez-le ici</a>, que vous laissiez un avis ou non.
     </p>
     <p style="font-size: 13px; line-height: 1.6; color: #6b7280;">Votre avis est libre et sans contrepartie. Nous ne vous enverrons pas de relance.</p>

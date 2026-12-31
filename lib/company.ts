@@ -38,10 +38,10 @@ export const COMPANY = {
   mediatorName: "",
   mediatorUrl: "",
   /**
-   * Lien « Obtenir plus d'avis » de la fiche Google de la société. Tant qu'il est
+   * Lien « Obtenir plus d'avis » de la fiche Google ChoisisTaBorne. Tant qu'il est
    * vide, aucune demande d'avis ne part (voir lib/reviews.ts).
    */
-  googleReviewUrl: "https://search.google.com/local/writereview?placeid=ChIJQ_okxWpr5kcREKBv2MHYCd4",
+  googleReviewUrl: "https://search.google.com/local/writereview?placeid=ChIJF1gZ1p0dZQURq0wQkQkeNv8",
 };
 
 /**
