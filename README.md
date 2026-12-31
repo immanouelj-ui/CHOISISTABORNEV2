@@ -50,8 +50,8 @@ obligatoires et alimentent toutes les pages légales, le pied de page et les e-m
 ## Demandes d'avis Google
 
 Chaque jour, `/api/cron/avis` (tâche planifiée dans `vercel.json`) écrit une seule fois à **chaque** client dont la
-commande est expédiée depuis 10 à 30 jours. Rien ne part sans `COMPANY.googleReviewUrl` (`lib/company.ts`) et
-`CRON_SECRET`. Google interdit les récompenses et le tri des clients contents : ne pas ajouter de filtre sur la satisfaction.
+commande est expédiée depuis 10 à 30 jours. Rien ne part sans `COMPANY.googleReviewUrl` (`lib/company.ts`).
+Google interdit les récompenses et le tri des clients contents : ne pas ajouter de filtre sur la satisfaction.
 Si un client refuse cet e-mail, renseignez `reviewRequestedAt` sur sa commande.
 
 ## Stripe — configuration
