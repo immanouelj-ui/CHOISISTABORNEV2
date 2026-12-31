@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductReveal from "@/components/products/ProductReveal";
 import ProductGallery from "@/components/products/ProductGallery";
+import ProductNotices from "@/components/products/ProductNotices";
 import ProductGrid from "@/components/products/ProductGrid";
 import Breadcrumbs, { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { getCrossSellProducts, getProductBySlug, getProductVariants, getRelatedProducts } from "@/lib/products";
@@ -114,6 +115,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
       </div>
       <ProductReveal key={product.id} product={product} variants={variants} />
       <ProductGallery product={product} />
+      <ProductNotices slug={product.slug} brand={product.brand.name} />
       {isCharger && product.brand.slug === HIGHLIGHTED_BRAND && <TeltonikaStory />}
       {isCharger && product.brand.slug === "v2c" && <TrydanStory hasCable={product.connectorType === "ATTACHED_CABLE"} />}
 
