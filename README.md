@@ -25,6 +25,7 @@ Le site est accessible sur **http://localhost:3000**.
 - **Checkout client** (`/commande`) : coordonnées, adresse de livraison/facturation et validation du panier côté serveur.
 - **Paiement Stripe Checkout** : création d'une commande en base avant redirection Stripe, prix recalculés depuis PostgreSQL et contrôle du stock côté serveur.
 - **Webhook Stripe** (`/api/stripe/webhook`) : confirmation du paiement, passage de la commande à `PAID`, mise à jour du paiement et décrément du stock de manière transactionnelle et idempotente.
+- **Factures** (`lib/invoice.ts`) : une facture PDF numérotée par commande payée, jointe à l'e-mail de confirmation et téléchargeable dans l'espace client et l'administration.
 - **Confirmation** (`/paiement/succes`) et **annulation** (`/paiement/annule`) du paiement.
 - **Installation & génération de leads** (`/installation`) : formulaire de demande de devis, cross-sell sur le panier et les fiches produit, CRM interne (`/admin/prospects`) avec statuts et notes.
 - **SEO local** (`/installation-borne-recharge/[departement]/[ville]`) : pages locales éditoriales par département et par ville, avec FAQ et Service JSON-LD, listées en base (`Department`, `City`, `LocalPage`).
@@ -37,7 +38,7 @@ Le site est accessible sur **http://localhost:3000**.
 
 Compte tenu de l'ampleur du cahier des charges, cette itération priorise le cœur e-commerce déjà en place et le
 moteur stratégique de génération de leads d'installation + SEO local/contenu. Restent notamment à développer :
-facturation PDF automatique, envoi d'emails transactionnels, gestion fine du stock (mouvements, seuils), variantes
+gestion fine du stock (mouvements, seuils), variantes
 produits, promotions/codes promo côté admin, avis clients avec formulaire de dépôt, et intégration Analytics/GTM.
 
 ## Identité de l'entreprise

@@ -10,6 +10,7 @@ import { DELIVERY_MODES, FREE_SHIPPING_FROM, PICKUP_MAX_ITEMS, WITHDRAWAL_DAYS, 
 import CartNotices from "@/components/cart/CartNotices";
 import { useCartStock } from "@/components/cart/useCartStock";
 import { searchAddress, type AddressMatch } from "@/lib/address";
+import { parseSiret, parseVatNumber } from "@/lib/business-id";
 import type { Relay } from "@/lib/relay";
 import AddressFields, { type AddressValue } from "@/components/checkout/AddressFields";
 import RelayPicker from "@/components/checkout/RelayPicker";
@@ -30,6 +31,8 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
     email: "",
     phone: "",
   });
+  const [isB2B, setIsB2B] = useState(false);
+  const [business, setBusiness] = useState({ companyName: "", siret: "", vatNumber: "", purchaseOrder: "" });
   const [shipping, setShipping] = useState<AddressValue>(EMPTY_ADDRESS);
   const [billing, setBilling] = useState<AddressValue>(EMPTY_ADDRESS);
   const [relay, setRelay] = useState<Relay | null>(null);
@@ -57,6 +60,17 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
       setError("Choisissez un point relais dans la liste.");
       return;
     }
+    if (isB2B) {
+      const siret = parseSiret(business.siret);
+      if (!siret) {
+        setError("Vérifiez votre SIRET : il a 14 chiffres et figure sur vos factures ou sur votre avis de situation Insee.");
+        return;
+      }
+      if (business.vatNumber.trim() && !parseVatNumber(business.vatNumber, siret)) {
+        setError("Le numéro de TVA ne correspond pas à votre SIRET. Corrigez-le ou laissez le champ vide.");
+        return;
+      }
+    }
     setLoading(true);
     try {
       // Un seul avertissement : un second clic confirme l'adresse telle quelle.
@@ -73,6 +87,8 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          isB2B,
+          ...(isB2B ? business : {}),
           shippingLine1: shipping.line1,
           shippingPostalCode: shipping.postalCode,
           shippingCity: shipping.city,
@@ -113,6 +129,7 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
     );
   }
 
+  const updateBusiness = (key: keyof typeof business, value: string) => setBusiness((current) => ({ ...current, [key]: value }));
   const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const recapLines = payment ? checkoutLines : lines;
   const recapSubtotal = cartTotal(recapLines);
@@ -134,8 +151,24 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
               <fieldset disabled={!!payment} className="space-y-8 disabled:opacity-50">
                 <section className="rounded-3xl border border-line p-7 md:p-9">
                   <h2 className="mb-6 font-display text-2xl">Coordonnées</h2>
+                  <div role="radiogroup" aria-label="Vous commandez en tant que" className="mb-6 grid gap-3 sm:grid-cols-2">
+                    {[{ b2b: false, label: "Particulier" }, { b2b: true, label: "Professionnel" }].map((option) => (
+                      <label key={option.label} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 font-semibold text-paper transition-colors ${isB2B === option.b2b ? "border-charge bg-charge-dim" : "border-line"}`}>
+                        <input type="radio" name="customerType" checked={isB2B === option.b2b} onChange={() => setIsB2B(option.b2b)} className="h-4 w-4 shrink-0 accent-charge" />
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
                   <div className="grid gap-5 md:grid-cols-2">
-                    <label className="md:col-span-2">Nom complet<input required autoComplete="name" value={form.name} onChange={(e) => update("name", e.target.value)} className="checkout-input" /></label>
+                    {isB2B && (
+                      <>
+                        <label className="md:col-span-2">Société<input required maxLength={200} autoComplete="organization" value={business.companyName} onChange={(e) => updateBusiness("companyName", e.target.value)} className="checkout-input" /></label>
+                        <label>SIRET <span className="text-xs text-fog">(14 chiffres)</span><input required inputMode="numeric" maxLength={20} value={business.siret} onChange={(e) => updateBusiness("siret", e.target.value)} className="checkout-input" /></label>
+                        <label>N° de TVA <span className="text-xs text-fog">(si votre société en a un)</span><input maxLength={20} placeholder="FR…" value={business.vatNumber} onChange={(e) => updateBusiness("vatNumber", e.target.value)} className="checkout-input" /></label>
+                        <label className="md:col-span-2">Votre n° de bon de commande <span className="text-xs text-fog">(facultatif, repris sur la facture)</span><input maxLength={60} value={business.purchaseOrder} onChange={(e) => updateBusiness("purchaseOrder", e.target.value)} className="checkout-input" /></label>
+                      </>
+                    )}
+                    <label className="md:col-span-2">{isB2B ? "Nom du contact" : "Nom complet"}<input required autoComplete="name" value={form.name} onChange={(e) => update("name", e.target.value)} className="checkout-input" /></label>
                     <label>E-mail<input required type="email" autoComplete="email" value={form.email} onChange={(e) => update("email", e.target.value)} className="checkout-input" /></label>
                     <label>Téléphone <span className="text-xs text-fog">{isPickup ? "(pour vous prévenir de l’arrivée du colis)" : "(pour le transporteur)"}</span><input required={isPickup} type="tel" autoComplete="tel" value={form.phone} onChange={(e) => update("phone", e.target.value)} className="checkout-input" /></label>
                   </div>
@@ -162,7 +195,7 @@ export default function CheckoutPage({ relayEnabled }: { relayEnabled: boolean }
                   </div>
                   {isPickup && <h3 className="mb-4 font-semibold text-paper">Votre adresse</h3>}
                   <AddressFields autoCompletePrefix="shipping" value={shipping} onChange={changeShipping} />
-                  <label className="mt-6 flex items-center gap-3 text-sm text-paper/80"><input type="checkbox" checked={sameBilling} onChange={(e) => setSameBilling(e.target.checked)} /> Adresse de facturation identique</label>
+                  <label className="mt-6 flex items-center gap-3 text-sm text-paper/80"><input type="checkbox" checked={sameBilling} onChange={(e) => setSameBilling(e.target.checked)} /> {isB2B ? "La facture est à la même adresse" : "Adresse de facturation identique"}</label>
                   {!sameBilling && (
                     <div className="mt-6">
                       <AddressFields autoCompletePrefix="billing" label="Adresse de facturation" value={billing} onChange={setBilling} />

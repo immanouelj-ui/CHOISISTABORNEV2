@@ -561,7 +561,7 @@ async function main() {
     { category: "Livraison", order: 1, question: "Puis-je suivre ma commande ?", answer: "Un numéro de suivi vous est communiqué dès l'expédition de votre commande, consultable depuis votre espace client." },
     { category: "Installation", order: 0, question: "Dois-je acheter ma borne pour demander une installation ?", answer: "Non, vous pouvez demander un devis d'installation même si vous possédez déjà votre borne : indiquez-le simplement dans le formulaire." },
     { category: "Installation", order: 1, question: "Les installateurs sont-ils qualifiés IRVE ?", answer: "Oui, notre réseau est composé exclusivement de professionnels qualifiés IRVE, seuls habilités à réaliser une installation conforme et éligible aux aides." },
-    { category: "Compte", order: 0, question: "Comment suivre mes demandes d'installation ?", answer: "Votre espace client centralise vos commandes, factures et demandes d'installation avec leur statut d'avancement." },
+    { category: "Compte", order: 0, question: "Comment suivre mes demandes d'installation ?", answer: "Nous vous recontactons par téléphone ou par e-mail pour établir votre devis. Pour savoir où en est votre demande, écrivez-nous depuis la page Contact. Votre espace client regroupe vos commandes et vos factures, si vous étiez connecté en commandant." },
   ];
 
   for (const item of faqItems) {

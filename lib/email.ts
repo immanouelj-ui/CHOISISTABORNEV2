@@ -1,6 +1,7 @@
 import { unstable_noStore as noStore } from "next/cache";
 import { Resend } from "resend";
 import { COMPANY, companyAddress } from "@/lib/company";
+import { formatSiret } from "@/lib/business-id";
 import { formatPrice } from "@/lib/types";
 import { deliveryPlace, trackingUrl } from "@/lib/orders";
 import { WITHDRAWAL_DAYS } from "@/lib/shipping";
@@ -35,7 +36,7 @@ function emailLayout(bodyHtml: string) {
 }
 
 /** Renvoie true si Resend a accepté l'e-mail. Ne lève jamais d'erreur. */
-async function send(input: { to: string; subject: string; html: string; replyTo?: string }) {
+async function send(input: { to: string; subject: string; html: string; replyTo?: string; attachments?: { filename: string; content: Buffer }[] }) {
   const client = getClient();
   if (!client) {
     console.warn(`RESEND_API_KEY is not configured — email "${input.subject}" skipped`);
@@ -53,6 +54,7 @@ async function send(input: { to: string; subject: string; html: string; replyTo?
       subject: input.subject,
       html: input.html,
       replyTo: input.replyTo,
+      attachments: input.attachments,
     });
     if (error) console.error("EMAIL_SEND_ERROR", input.subject, error);
     return !error;
@@ -147,6 +149,8 @@ type OrderForEmail = {
   customerName: string;
   customerEmail: string;
   customerPhone: string | null;
+  companyName: string | null;
+  siret: string | null;
   shippingAddress: string;
   carrier: string | null;
   shippingCost: number;
@@ -164,12 +168,12 @@ function orderTable(order: OrderForEmail) {
   </table>`;
 }
 
-export async function sendOrderConfirmationEmail(order: OrderForEmail) {
+export async function sendOrderConfirmationEmail(order: OrderForEmail, invoice: { number: string; pdf: Uint8Array } | null) {
   const seller = [COMPANY.legalName, companyAddress(), COMPANY.phone, COMPANY.email].filter(Boolean).map(escapeHtml).join(" · ");
   const html = emailLayout(`
     <h1 style="font-size: 24px; font-weight: 500; margin: 12px 0 20px;">Merci pour votre commande</h1>
     <p style="font-size: 15px; line-height: 1.6;">
-      Bonjour ${escapeHtml(order.customerName)}, votre paiement est confirmé pour la commande <strong>${escapeHtml(order.orderNumber)}</strong>.
+      Bonjour ${escapeHtml(order.customerName)}, votre paiement est confirmé pour la commande <strong>${escapeHtml(order.orderNumber)}</strong>.${invoice ? ` Votre facture ${escapeHtml(invoice.number)} est jointe à cet e-mail.` : ""}
     </p>
     ${orderTable(order)}
     <p style="font-size: 15px; line-height: 1.6;"><strong>${escapeHtml(order.carrier || "Livraison")} :</strong> ${escapeHtml(order.shippingAddress)}</p>
@@ -185,6 +189,7 @@ export async function sendOrderConfirmationEmail(order: OrderForEmail) {
     to: order.customerEmail,
     subject: `Commande ${order.orderNumber} confirmée`,
     html,
+    attachments: invoice ? [{ filename: `facture-${invoice.number}.pdf`, content: Buffer.from(invoice.pdf) }] : undefined,
     replyTo: COMPANY.email || undefined,
   });
 }
@@ -273,6 +278,7 @@ export async function sendAdminOrderEmail(order: OrderForEmail, shortages: strin
     fieldList({
       "Stock insuffisant, à réapprovisionner ou à rembourser": shortages.join(", "),
       Client: order.customerName,
+      Société: order.companyName && `${order.companyName}${order.siret ? ` (SIRET ${formatSiret(order.siret)})` : ""}`,
       "E-mail": order.customerEmail,
       Téléphone: order.customerPhone,
       "Mode de livraison": order.carrier,

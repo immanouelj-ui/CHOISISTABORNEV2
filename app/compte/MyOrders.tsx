@@ -34,7 +34,7 @@ export default function MyOrders() {
       {!failed && !orders && <p className="mt-4 text-sm text-paper/70">Chargement…</p>}
       {orders?.length === 0 && (
         <p className="mt-4 text-sm text-paper/70">
-          Aucune commande payée avec ce compte. Si vous avez commandé sans vous connecter, le numéro de suivi vous est envoyé par e-mail.
+          Aucune commande payée avec ce compte. Si vous avez commandé sans vous connecter, la facture et le numéro de suivi vous sont envoyés par e-mail.
         </p>
       )}
       <ul className="mt-5 space-y-4">
@@ -56,6 +56,9 @@ export default function MyOrders() {
                 Suivre mon colis {number}
               </a>
             ))}
+            <a href={`/api/factures/${order.id}`} target="_blank" rel="noreferrer" className="mt-3 flex min-h-11 items-center justify-center rounded-xl border border-line px-4 py-2 text-center font-semibold text-paper transition hover:bg-paper/5">
+              Télécharger ma facture<span className="sr-only"> pour la commande {order.orderNumber}</span>
+            </a>
           </li>
         ))}
       </ul>

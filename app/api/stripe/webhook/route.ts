@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendAdminOrderEmail, sendOrderConfirmationEmail } from "@/lib/email";
+import { ensureInvoice } from "@/lib/invoice";
+import { invoicePdf } from "@/lib/invoice-pdf";
 import { verifyStripeWebhookSignature } from "@/lib/stripe";
 
 export const runtime = "nodejs";
@@ -78,7 +80,13 @@ export async function POST(request: Request) {
       });
 
       // Hors transaction ; send() n'échoue jamais, la vente reste enregistrée.
-      if (paid) await Promise.all([sendOrderConfirmationEmail(paid.order), sendAdminOrderEmail(paid.order, paid.shortages)]);
+      if (paid) {
+        // Une facture en échec ne bloque pas la vente : elle est créée à la première ouverture dans l'espace client ou l'administration.
+        const invoice = await ensureInvoice(paid.order.id)
+          .then(async (created) => created && { number: created.number, pdf: await invoicePdf(created) })
+          .catch((error) => (console.error("INVOICE_ERROR", paid.order.orderNumber, error), null));
+        await Promise.all([sendOrderConfirmationEmail(paid.order, invoice), sendAdminOrderEmail(paid.order, paid.shortages)]);
+      }
     }
 
     if (event.type === "payment_intent.payment_failed") {

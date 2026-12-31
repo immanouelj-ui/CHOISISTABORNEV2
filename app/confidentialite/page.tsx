@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const crumbs = [{ label: "Accueil", href: "/" }, { label: "Confidentialité" }];
 
 const SECTIONS = [
-  { title: "Données collectées", text: "CHOISISTABORNE collecte les données nécessaires à la gestion des commandes (identité, coordonnées, adresse), à la création d'un compte client, aux demandes de retour et au traitement des demandes d'installation (véhicule, logement, adresse d'intervention)." },
+  { title: "Données collectées", text: "CHOISISTABORNE collecte les données nécessaires à la gestion des commandes (identité, coordonnées, adresse, et pour les professionnels société, SIRET et numéro de TVA), à la création d'un compte client, aux demandes de retour et au traitement des demandes d'installation (véhicule, logement, adresse d'intervention)." },
   { title: "Finalités", text: "Ces données sont utilisées pour traiter vos commandes, assurer le suivi de vos demandes d'installation, vous contacter et améliorer nos services. Elles ne sont jamais vendues à des tiers." },
   { title: "Base légale", text: "Le traitement repose sur l'exécution du contrat de vente, votre consentement pour les communications commerciales, et l'intérêt légitime de CHOISISTABORNE pour l'amélioration de ses services." },
   { title: "Demande d'avis", text: "Après l'expédition d'une commande, nous pouvons vous écrire une seule fois pour vous demander un avis sur Google, sur la base de notre intérêt légitime à connaître votre expérience. Donner un avis est libre et sans contrepartie. Vous pouvez refuser cet e-mail à tout moment via la page Contact." },
